@@ -503,3 +503,7 @@ secrets.json
 # Raw hardware dumps (may contain serial numbers). Only anonymized dumps go to tests/fixtures/dumps/.
 *.rawdump.json
 dumps-raw/
+
+# Maintainer working notes (CLAUDE.md, PROGRESS.md, docs/*.md) stay local, only the README is public.
+*.md
+!/README.md
