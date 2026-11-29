@@ -273,7 +273,7 @@ internal static class UpdateCommand
             else if (result != RestorePointResult.Created)
             {
                 Console.Error.WriteLine(result == RestorePointResult.Disabled
-                    ? "Error: System Restore is turned off, so no restore point can be created. Nothing was installed. Turn System Restore on, or run again with --skip-restore-point."
+                    ? $"Error: {error}, so no restore point can be created. Nothing was installed. Turn System Restore on, or run again with --skip-restore-point."
                     : $"Error: could not create a restore point ({error}). Nothing was installed. Run again with --skip-restore-point to install without one.");
                 foreach (var p in ready)
                 {

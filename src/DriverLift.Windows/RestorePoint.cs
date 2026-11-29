@@ -22,7 +22,7 @@ public enum RestorePointResult
     /// </summary>
     Reused,
 
-    /// <summary>System Restore is turned off (STATEMGRSTATUS ERROR_SERVICE_DISABLED).</summary>
+    /// <summary>System Restore is turned off (STATEMGRSTATUS ERROR_SERVICE_DISABLED, or ERROR_ACCESS_DISABLED_BY_POLICY).</summary>
     Disabled,
 
     Failed,
@@ -152,9 +152,14 @@ public static unsafe class RestorePoint
                 : (RestorePointResult.Reused, new RestorePointHandle(reused.SequenceNumber, CreatedHere: false, reused.CreationTime), null);
         }
 
-        return status.nStatus == WIN32_ERROR.ERROR_SERVICE_DISABLED
-            ? (RestorePointResult.Disabled, null, "System Restore is turned off")
-            : (RestorePointResult.Failed, null, $"System Restore error {(uint)status.nStatus}");
+        // WHY 1260: not in the SRSetRestorePoint error list, but it is what the call returns when the
+        // "Turn off System Restore" policy (Policies\Microsoft\Windows NT\SystemRestore DisableSR = 1) is set.
+        return status.nStatus switch
+        {
+            WIN32_ERROR.ERROR_SERVICE_DISABLED => (RestorePointResult.Disabled, null, "System Restore is turned off"),
+            WIN32_ERROR.ERROR_ACCESS_DISABLED_BY_POLICY => (RestorePointResult.Disabled, null, "System Restore is turned off by a policy"),
+            _ => (RestorePointResult.Failed, null, $"System Restore error {(uint)status.nStatus}"),
+        };
     }
 
     /// <summary>
