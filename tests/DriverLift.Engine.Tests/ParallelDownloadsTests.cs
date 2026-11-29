@@ -109,6 +109,52 @@ public class ParallelDownloadsTests
         }
     }
 
+    [Fact]
+    public async Task NoLookupWhileEverySlotIsBusy()
+    {
+        int lookups = 0;
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var run = ParallelDownloads.Start(
+            [0, 1, 2],
+            maxParallel: 1,
+            (item, _, _) =>
+            {
+                Interlocked.Increment(ref lookups);
+                return Task.FromResult(item);
+            },
+            async (item, _, _, _) =>
+            {
+                await release.Task;
+                return item;
+            },
+            TestContext.Current.CancellationToken);
+
+        // The first download holds the only slot; the next lookup waits for it, so a stop now costs no quota.
+        await WaitUntil(() => Volatile.Read(ref lookups) == 1);
+        await Task.Delay(50, TestContext.Current.CancellationToken);
+        Assert.Equal(1, Volatile.Read(ref lookups));
+
+        release.SetResult();
+        await run.Completion.WaitAsync(_timeout, TestContext.Current.CancellationToken);
+        Assert.Equal(3, lookups);
+    }
+
+    [Fact]
+    public async Task FailedLookupFreesItsSlot()
+    {
+        var run = ParallelDownloads.Start(
+            [0, 1, 2],
+            maxParallel: 1,
+            (item, _, _) => item == 1 ? Task.FromException<int>(new IOException("lookup failed")) : Task.FromResult(item),
+            (_, _, found, _) => Task.FromResult(found * 10),
+            TestContext.Current.CancellationToken);
+
+        await run.Completion.WaitAsync(_timeout, TestContext.Current.CancellationToken);
+        Assert.Equal(0, await run.Items[0]);
+        await Assert.ThrowsAsync<IOException>(() => run.Items[1]);
+        Assert.Equal(20, await run.Items[2]);
+    }
+
     private static void InterlockedMax(ref int target, int value)
     {
         int current;

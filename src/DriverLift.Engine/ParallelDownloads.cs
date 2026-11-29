@@ -56,14 +56,26 @@ public static class ParallelDownloads
                     continue;
                 }
 
-                TLookup found;
                 try
                 {
-                    found = await lookup(items[i], i, ct).ConfigureAwait(false);
+                    // WHY the slot before the lookup: a lookup costs catalog quota, and a run stopped while it waits
+                    // for a slot must not have spent it.
                     await gate.WaitAsync(ct).ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
+                    SetFailed(results[i], ex, ct);
+                    continue;
+                }
+
+                TLookup found;
+                try
+                {
+                    found = await lookup(items[i], i, ct).ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    gate.Release();
                     SetFailed(results[i], ex, ct);
                     continue;
                 }
