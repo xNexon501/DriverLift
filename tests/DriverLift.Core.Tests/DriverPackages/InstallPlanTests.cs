@@ -44,6 +44,28 @@ public class InstallPlanTests
     }
 
     [Fact]
+    public void SharingId_FindsOtherDevicesByHardwareOrCompatibleId()
+    {
+        var target = new Device { InstanceId = "PCI\\A\\1", HardwareIds = ["PCI\\VEN_8086&DEV_1234&SUBSYS_1"], CompatibleIds = ["PCI\\VEN_8086&DEV_1234"] };
+        var twin = new Device { InstanceId = "PCI\\A\\2", HardwareIds = ["pci\\ven_8086&dev_1234&subsys_1"] };
+        var sibling = new Device { InstanceId = "PCI\\B\\1", HardwareIds = ["PCI\\VEN_8086&DEV_1234&SUBSYS_2"], CompatibleIds = ["PCI\\VEN_8086&DEV_1234"] };
+        var other = new Device { InstanceId = "PCI\\C\\1", HardwareIds = ["PCI\\VEN_10EC&DEV_8168"] };
+        Device[] present = [target, twin, sibling, other];
+
+        Assert.Equal(["PCI\\A\\2"], InstallPlan.SharingId(target, "PCI\\VEN_8086&DEV_1234&SUBSYS_1", present).Select(d => d.InstanceId));
+        Assert.Equal(["PCI\\B\\1"], InstallPlan.SharingId(target, "PCI\\VEN_8086&DEV_1234", present).Select(d => d.InstanceId));
+    }
+
+    [Fact]
+    public void SharingId_IgnoresTheDeviceItselfInAnyCase()
+    {
+        var target = new Device { InstanceId = "USB\\X\\1", HardwareIds = ["USB\\VID_1&PID_2"] };
+        var sameDeviceRescanned = new Device { InstanceId = "usb\\x\\1", HardwareIds = ["USB\\VID_1&PID_2"] };
+
+        Assert.Empty(InstallPlan.SharingId(target, "USB\\VID_1&PID_2", [target, sameDeviceRescanned]));
+    }
+
+    [Fact]
     public void Select_NamedDeviceWithoutUpdate_IsReported()
     {
         var plan = InstallPlan.Select(_checks, ["UPTODATE-1", "NOPE"], out var unknown);

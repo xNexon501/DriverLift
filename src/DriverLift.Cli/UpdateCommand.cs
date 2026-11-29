@@ -109,16 +109,31 @@ internal static class UpdateCommand
 
         var check = await CheckCommand.CheckAsync(dump, platform, fromDump: false, options.Log, ct).ConfigureAwait(false);
         bool incomplete = PrintCheckGaps(check);
-        var plan = InstallPlan.Select(check.Results.Select(r => r.Check).OfType<DeviceUpdateCheck>(), options.DeviceIds, out var unknown);
+        var selected = InstallPlan.Select(check.Results.Select(r => r.Check).OfType<DeviceUpdateCheck>(), options.DeviceIds, out var unknown);
         foreach (string id in unknown)
         {
             Console.Error.WriteLine($"Warning: no update for device '{id}'.");
         }
 
+        // WHY before the prompt: the user should see what will be left out before confirming. The fresh scan right
+        // before the install checks it again.
+        var plan = new List<DeviceUpdateCheck>();
+        foreach (var item in selected)
+        {
+            if (SharedIdError(item.Device, item.Best!.MatchedId, dump.Devices) is { } shared)
+            {
+                Console.Error.WriteLine($"Skipped {item.Device.DisplayName}: {shared}.");
+            }
+            else
+            {
+                plan.Add(item);
+            }
+        }
+
         if (plan.Count == 0)
         {
             Console.WriteLine(incomplete ? "Nothing to install among the devices that could be checked." : "Nothing to install.");
-            return unknown.Count > 0 ? 1 : 0;
+            return unknown.Count > 0 || selected.Count > 0 ? 1 : 0;
         }
 
         PrintPlan(plan, check.Results.Count(r => r.Check is { Status: UpdateStatus.UpdateAvailable, ManualOnly: true }), options.DeviceIds is null);
@@ -145,7 +160,7 @@ internal static class UpdateCommand
     private sealed record Prepared(DeviceUpdateCheck Check, VerifiedPackage? Package, string Source, string? Error);
 
     private static async Task<List<Prepared>> PrepareAsync(
-        IReadOnlyList<DeviceUpdateCheck> plan, TargetPlatform platform, string runDir, Action<string>? log, CancellationToken ct)
+        List<DeviceUpdateCheck> plan, TargetPlatform platform, string runDir, Action<string>? log, CancellationToken ct)
     {
         using var catalog = new MicrosoftUpdateCatalogSource(ResponseCache.Default("microsoft-catalog"), CatalogQuota.Default(), log);
         using var downloader = new PackageDownloader(MicrosoftUpdateCatalogSource.DownloadHosts);
@@ -191,7 +206,9 @@ internal static class UpdateCommand
             {
                 string packageDir = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(cab)!, "package")).FullName;
                 var package = PackageVerifier.Verify(cab, packageDir, device, offer, platform, ExpectedSigner.MicrosoftWhql);
-                prepared.Add(new Prepared(item with { Device = device }, package, source, null));
+                prepared.Add(SharedIdError(device, package.Offer.MatchedId, now.Values) is { } shared
+                    ? new Prepared(item, null, source, shared)
+                    : new Prepared(item with { Device = device }, package, source, null));
             }
             catch (Exception ex) when (ex is PackageVerificationException or InfFormatException or IOException)
             {
@@ -200,6 +217,15 @@ internal static class UpdateCommand
         }
 
         return prepared;
+    }
+
+    /// <summary>Why a package with this matched ID can't be installed on the device, or null when no other device shares it.</summary>
+    private static string? SharedIdError(Device device, string matchedId, IEnumerable<Device> present)
+    {
+        int count = InstallPlan.SharingId(device, matchedId, present).Count;
+        return count == 0
+            ? null
+            : $"{count} other device(s) share the ID {matchedId} and Windows would replace their driver too, without a backup, so it is not installed";
     }
 
     /// <summary>

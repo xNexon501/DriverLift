@@ -1,4 +1,5 @@
 using DriverLift.Core.Drivers;
+using DriverLift.Core.Hardware;
 
 namespace DriverLift.Core.DriverPackages;
 
@@ -27,6 +28,23 @@ public static class InstallPlan
         var selected = updates.Where(c => wanted.Contains(c.Device.InstanceId)).ToList();
         unknownIds = [.. deviceIds.Where(id => !selected.Any(c => string.Equals(c.Device.InstanceId, id, StringComparison.OrdinalIgnoreCase)))];
         return Order(selected);
+    }
+
+    /// <summary>
+    /// The other present devices that list <paramref name="matchedId"/> among their hardware or compatible IDs.
+    /// WHY: the PnP update call installs on every present device that matches the ID, and Windows offers no way to
+    /// install a driver from a package onto one device only. Any device listed here would get the new driver too,
+    /// without a backup or a history entry, so a package with a shared ID is not installed at all.
+    /// </summary>
+    public static IReadOnlyList<Device> SharingId(Device device, string matchedId, IEnumerable<Device> present)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        ArgumentException.ThrowIfNullOrEmpty(matchedId);
+        ArgumentNullException.ThrowIfNull(present);
+        return [.. present.Where(d =>
+            !string.Equals(d.InstanceId, device.InstanceId, StringComparison.OrdinalIgnoreCase)
+            && (d.HardwareIds.Contains(matchedId, StringComparer.OrdinalIgnoreCase)
+                || d.CompatibleIds.Contains(matchedId, StringComparer.OrdinalIgnoreCase)))];
     }
 
     /// <summary>
