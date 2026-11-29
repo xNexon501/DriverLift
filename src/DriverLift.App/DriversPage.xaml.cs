@@ -15,6 +15,7 @@ public sealed partial class DriversPage : Page
     private readonly DispatcherQueueTimer _quotaTimer;
     private CancellationTokenSource? _cancel;
     private List<ResultGroup> _groups = [];
+    private CheckResults? _results;
     private bool _updatingSelection;
 
     public DriversPage()
@@ -29,6 +30,9 @@ public sealed partial class DriversPage : Page
             WarningBar.IsOpen = true;
         }
     }
+
+    /// <summary>What the last check found; the update plan is made from it.</summary>
+    private sealed record CheckResults(HardwareDump Dump, TargetPlatform Platform, CheckRun Run);
 
     private async void OnScanClick(object sender, RoutedEventArgs e)
     {
@@ -51,7 +55,7 @@ public sealed partial class DriversPage : Page
 
             var progress = new Progress<CheckEvent>(OnCheckEvent);
             var run = await Task.Run(() => UpdateChecker.CheckAsync(dump, platform, fromDump: false, progress, log: null, cancel.Token), cancel.Token);
-            ShowResults(dump, run);
+            ShowResults(dump, platform, run);
         }
         catch (OperationCanceledException)
         {
@@ -93,8 +97,9 @@ public sealed partial class DriversPage : Page
         }
     }
 
-    private void ShowResults(HardwareDump dump, CheckRun run)
+    private void ShowResults(HardwareDump dump, TargetPlatform platform, CheckRun run)
     {
+        _results = new CheckResults(dump, platform, run);
         _groups = DeviceRow.Build(run, dump.Devices);
         foreach (var row in _groups.SelectMany(g => g.Rows))
         {
@@ -200,7 +205,7 @@ public sealed partial class DriversPage : Page
 
     private void Show(FrameworkElement panel)
     {
-        foreach (var p in (FrameworkElement[])[StartPanel, CheckingPanel, ResultsPanel])
+        foreach (var p in (FrameworkElement[])[StartPanel, CheckingPanel, ResultsPanel, UpdatePanel])
         {
             p.Visibility = p == panel ? Visibility.Visible : Visibility.Collapsed;
         }

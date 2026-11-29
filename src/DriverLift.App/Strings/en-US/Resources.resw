@@ -130,4 +130,181 @@
   <data name="Details_Update" xml:space="preserve">
     <value>Update</value>
   </data>
+  <data name="Update_Stop.Content" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Update_RestartNow.Content" xml:space="preserve">
+    <value>Restart now</value>
+  </data>
+  <data name="Update_ScanAgain.Content" xml:space="preserve">
+    <value>Scan again</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Confirm_Title" xml:space="preserve">
+    <value>Install {0} driver update(s)?</value>
+  </data>
+  <data name="Confirm_More" xml:space="preserve">
+    <value>- and {0} more</value>
+  </data>
+  <data name="Confirm_Body" xml:space="preserve">
+    <value>DriverLift creates a System Restore point first and backs up every driver it replaces. While a driver is replaced, its device may stop for a moment: the screen may flicker and the network may drop briefly.</value>
+  </data>
+  <data name="Confirm_StorageWarning" xml:space="preserve">
+    <value>A storage controller driver is selected. If it does not work with your PC, Windows may not start. The restore point can undo it.</value>
+  </data>
+  <data name="Confirm_AutoRestart" xml:space="preserve">
+    <value>Restart automatically when finished</value>
+  </data>
+  <data name="Confirm_Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="RestoreOff_Title" xml:space="preserve">
+    <value>System Restore is turned off</value>
+  </data>
+  <data name="RestoreOff_Body" xml:space="preserve">
+    <value>DriverLift creates a restore point before it installs drivers, so Windows can be put back the way it was. System Restore is turned off on this PC. Turn it on for the system drive? Windows then sets aside some disk space for restore points.</value>
+  </data>
+  <data name="RestoreOff_PolicyBody" xml:space="preserve">
+    <value>System Restore is turned off by a policy on this PC (set by an administrator or your organization), so DriverLift will not turn it on. You can install without a restore point: DriverLift still backs up every driver it replaces.</value>
+  </data>
+  <data name="RestoreOff_TurnOn" xml:space="preserve">
+    <value>Turn on and continue</value>
+  </data>
+  <data name="RestoreOff_Without" xml:space="preserve">
+    <value>Continue without restore point</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Updating {0} driver(s)</value>
+  </data>
+  <data name="Update_Starting" xml:space="preserve">
+    <value>Downloading...</value>
+  </data>
+  <data name="Update_Installing" xml:space="preserve">
+    <value>Installing {0}...</value>
+  </data>
+  <data name="Update_Stopping" xml:space="preserve">
+    <value>Stopping after the current install...</value>
+  </data>
+  <data name="Item_Queued" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Item_Downloading" xml:space="preserve">
+    <value>Downloading...</value>
+  </data>
+  <data name="Item_DownloadingOf" xml:space="preserve">
+    <value>Downloading {0} of {1} MB</value>
+  </data>
+  <data name="Item_DownloadingBytes" xml:space="preserve">
+    <value>Downloading {0} MB</value>
+  </data>
+  <data name="Item_Downloaded" xml:space="preserve">
+    <value>Downloaded, waiting for its turn</value>
+  </data>
+  <data name="Item_Verifying" xml:space="preserve">
+    <value>Checking hash, signatures and INF...</value>
+  </data>
+  <data name="Item_WaitingForDownloads" xml:space="preserve">
+    <value>Waiting for the other downloads (the network may drop during this install)</value>
+  </data>
+  <data name="Item_Installing" xml:space="preserve">
+    <value>Installing...</value>
+  </data>
+  <data name="Result_Installed" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="Result_RebootRequired" xml:space="preserve">
+    <value>Installed, restart needed</value>
+  </data>
+  <data name="Result_KeptCurrent" xml:space="preserve">
+    <value>Not installed, Windows kept the current driver</value>
+  </data>
+  <data name="Result_Failed" xml:space="preserve">
+    <value>Not installed</value>
+  </data>
+  <data name="RestorePoint_Creating" xml:space="preserve">
+    <value>Creating a restore point...</value>
+  </data>
+  <data name="RestorePoint_TurningOn" xml:space="preserve">
+    <value>Turning System Restore on...</value>
+  </data>
+  <data name="RestorePoint_Created" xml:space="preserve">
+    <value>Restore point created.</value>
+  </data>
+  <data name="RestorePoint_Reused" xml:space="preserve">
+    <value>Windows creates at most one restore point per 24 hours, so it kept the one from {0}. It also covers this update.</value>
+  </data>
+  <data name="RestorePoint_ReusedNoTime" xml:space="preserve">
+    <value>Windows creates at most one restore point per 24 hours, so it kept an earlier one. It also covers this update.</value>
+  </data>
+  <data name="RestorePoint_Skipped" xml:space="preserve">
+    <value>No restore point (your choice).</value>
+  </data>
+  <data name="Warning_RestorePointNotClosed" xml:space="preserve">
+    <value>The restore point could not be closed. Windows may drop it.</value>
+  </data>
+  <data name="Warning_WorkFolder" xml:space="preserve">
+    <value>Could not delete {0}: {1}</value>
+  </data>
+  <data name="Summary_Installed" xml:space="preserve">
+    <value>{0} updated</value>
+  </data>
+  <data name="Summary_RebootRequired" xml:space="preserve">
+    <value>{0} need a restart</value>
+  </data>
+  <data name="Summary_KeptCurrent" xml:space="preserve">
+    <value>{0} kept the current driver</value>
+  </data>
+  <data name="Summary_Failed" xml:space="preserve">
+    <value>{0} not installed</value>
+  </data>
+  <data name="Summary_Done" xml:space="preserve">
+    <value>Done: {0}</value>
+  </data>
+  <data name="Summary_Stopped" xml:space="preserve">
+    <value>Stopped: {0}</value>
+  </data>
+  <data name="Summary_NoRestorePoint" xml:space="preserve">
+    <value>Nothing was installed</value>
+  </data>
+  <data name="Summary_NoRestorePointWhy" xml:space="preserve">
+    <value>No restore point could be created ({0}).</value>
+  </data>
+  <data name="Summary_RestartToFinish" xml:space="preserve">
+    <value>Restart Windows to finish the update.</value>
+  </data>
+  <data name="Restart_Title" xml:space="preserve">
+    <value>Restarting Windows</value>
+  </data>
+  <data name="Restart_Countdown" xml:space="preserve">
+    <value>Windows restarts in {0} seconds to finish the driver update. Save your work in other apps.</value>
+  </data>
+  <data name="Restart_Now" xml:space="preserve">
+    <value>Restart now</value>
+  </data>
+  <data name="Error_LockHeld" xml:space="preserve">
+    <value>Another DriverLift update or rollback is running.</value>
+  </data>
+  <data name="Error_History" xml:space="preserve">
+    <value>The update history could not be read, so nothing was installed: {0}</value>
+  </data>
+  <data name="Error_Restart" xml:space="preserve">
+    <value>Windows could not be restarted: {0}. Restart it from the Start menu.</value>
+  </data>
+  <data name="Result_Cancelled" xml:space="preserve">
+    <value>Cancelled, not installed</value>
+  </data>
+  <data name="Result_NoRestorePoint" xml:space="preserve">
+    <value>Not installed: no restore point</value>
+  </data>
+  <data name="RestorePoint_Off" xml:space="preserve">
+    <value>System Restore is turned off.</value>
+  </data>
+  <data name="RestorePoint_OffByPolicy" xml:space="preserve">
+    <value>System Restore is turned off by a policy.</value>
+  </data>
+  <data name="RestorePoint_None" xml:space="preserve">
+    <value>No restore point was created.</value>
+  </data>
 </root>

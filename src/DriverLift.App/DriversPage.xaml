@@ -115,8 +115,55 @@
                 </Grid.ColumnDefinitions>
                 <CheckBox x:Name="SelectAllBox" x:Uid="Results_SelectAll" VerticalAlignment="Center" Click="OnSelectAllClick" />
                 <TextBlock x:Name="SelectionText" Grid.Column="1" VerticalAlignment="Center" />
-                <Button x:Name="UpdateButton" Grid.Column="2" x:Uid="Results_UpdateSelected" Style="{StaticResource AccentButtonStyle}" Padding="24,10" />
+                <Button x:Name="UpdateButton" Grid.Column="2" x:Uid="Results_UpdateSelected" Style="{StaticResource AccentButtonStyle}" Padding="24,10" Click="OnUpdateClick" />
             </Grid>
+        </Grid>
+
+        <!-- Update run: overall progress, then one line per package; turns into the summary at the end. -->
+        <Grid x:Name="UpdatePanel" Grid.Row="1" Visibility="Collapsed" RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="UpdateTitle" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+                <TextBlock x:Name="UpdateStatus" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+                <TextBlock x:Name="RestorePointText" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+            <ProgressBar x:Name="UpdateProgress" Grid.Row="1" />
+
+            <ScrollViewer Grid.Row="2">
+                <ItemsControl x:Name="UpdateList" Margin="0,0,16,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="local:UpdateItem">
+                            <Grid ColumnSpacing="12" Padding="12,8" Margin="0,0,0,4" CornerRadius="4"
+                                  Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" AutomationProperties.Name="{x:Bind Name}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind Status, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                                               AutomationProperties.Name="{x:Bind Status, Mode=OneWay}" />
+                                    <ProgressBar Visibility="{x:Bind BarVisibility, Mode=OneWay}" IsIndeterminate="{x:Bind IsIndeterminate, Mode=OneWay}"
+                                                 Value="{x:Bind Percent, Mode=OneWay}" Maximum="100" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{x:Bind Versions}" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                <Button x:Name="StopButton" x:Uid="Update_Stop" Click="OnStopClick" />
+                <Button x:Name="RestartButton" x:Uid="Update_RestartNow" Style="{StaticResource AccentButtonStyle}" Visibility="Collapsed" Click="OnRestartClick" />
+                <Button x:Name="DoneButton" x:Uid="Update_ScanAgain" Visibility="Collapsed" Click="OnScanClick" />
+            </StackPanel>
         </Grid>
     </Grid>
 </Page>

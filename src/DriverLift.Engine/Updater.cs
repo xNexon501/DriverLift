@@ -102,7 +102,11 @@ public sealed record UpdateOutcome(
 /// </summary>
 public static class Updater
 {
-    private const string CancelledReason = "cancelled, not installed";
+    /// <summary>History message of an item a cancelled run did not install.</summary>
+    public const string CancelledReason = "cancelled, not installed";
+
+    /// <summary>History message of an item not installed because no restore point could be created.</summary>
+    public const string NoRestorePointReason = "no restore point";
 
     /// <summary>WHY retries: turning System Restore on returns before protection is fully on.</summary>
     private const int RetriesAfterTurningOn = 5;
@@ -243,7 +247,7 @@ public static class Updater
 
         UpdateOutcome RestoreStop(int from, RestorePointStep step) => step.Stop == UpdateStop.Cancelled
             ? StopHere(from, UpdateStop.Cancelled, CancelledReason, null)
-            : StopHere(from, UpdateStop.NoRestorePoint, "no restore point", null, step);
+            : StopHere(from, UpdateStop.NoRestorePoint, NoRestorePointReason, null, step);
 
         RestorePointHandle? point = null;
         bool restoreReady = false;
