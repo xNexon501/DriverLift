@@ -19,7 +19,14 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SelfContained>true</SelfContained>
+
+    <!-- Own Main in Program.cs: COM security must be set before WinUI starts. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DriverLift.Engine\DriverLift.Engine.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- Only the WinUI part of the Windows App SDK: the Microsoft.WindowsAppSDK metapackage also pulls the AI, ML
