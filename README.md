@@ -2,7 +2,7 @@
 
 **Open-source driver updater for Windows 10/11. No ads, no tracking.**
 
-DriverLift scans your hardware, finds newer drivers from official sources (Microsoft Update Catalog and the hardware vendors themselves) and installs them through the standard Windows Plug and Play mechanism. It is a free and honest alternative to commercial driver updaters.
+DriverLift scans your hardware, finds newer drivers from official sources (Windows Update, the Microsoft Update Catalog and the hardware vendors themselves) and installs them through the standard Windows Plug and Play mechanism. It is a free and honest alternative to commercial driver updaters.
 
 > **Status: early development.** Nothing usable yet. Do not run it on a machine you care about.
 

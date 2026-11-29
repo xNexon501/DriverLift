@@ -42,8 +42,9 @@ static int PrintUsage(TextWriter writer, int exitCode)
     writer.WriteLine("      Save a hardware dump to a JSON file. Serial numbers, MAC addresses and");
     writer.WriteLine("      personal device names are removed unless --no-anonymize is given.");
     writer.WriteLine("  driverlift check [--json] [--from-dump <file>] [--verbose]");
-    writer.WriteLine("      Look for newer drivers in the Microsoft Update Catalog. Read-only: nothing is");
-    writer.WriteLine("      downloaded or installed. --from-dump checks a saved dump instead of this PC.");
+    writer.WriteLine("      Look for newer drivers via Windows Update and the Microsoft Update Catalog.");
+    writer.WriteLine("      Read-only: nothing is downloaded or installed. --from-dump checks a saved dump's");
+    writer.WriteLine("      devices against the catalog only (Windows Update can only check this PC).");
     writer.WriteLine("      --verbose logs every catalog request to stderr.");
     writer.WriteLine("  driverlift --version");
     return exitCode;
