@@ -3,7 +3,37 @@
     x:Class="DriverLift.App.DriversPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:DriverLift.App"
     Background="Transparent">
+
+    <Page.Resources>
+        <DataTemplate x:Key="RowTemplate" x:DataType="local:DeviceRow">
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,4" AutomationProperties.Name="{x:Bind Name}">
+                <Expander.Header>
+                    <Grid ColumnSpacing="12" Padding="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}" Visibility="{x:Bind CheckBoxVisibility}"
+                                  MinWidth="0" VerticalAlignment="Center" AutomationProperties.Name="{x:Bind Name}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind Note}" Visibility="{x:Bind NoteVisibility}" Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource SystemFillColorCautionBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="2">
+                            <TextBlock Text="{x:Bind Versions}" HorizontalAlignment="Right" />
+                            <TextBlock Text="{x:Bind Source}" Style="{StaticResource CaptionTextBlockStyle}" HorizontalAlignment="Right"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </Expander.Header>
+                <TextBlock Text="{x:Bind Details}" IsTextSelectionEnabled="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12" />
+            </Expander>
+        </DataTemplate>
+    </Page.Resources>
 
     <Grid Padding="32,24">
         <Grid.RowDefinitions>
@@ -34,16 +64,59 @@
             <Button x:Name="CancelCheckButton" x:Uid="Common_Cancel" HorizontalAlignment="Center" Click="OnCancelCheckClick" />
         </StackPanel>
 
-        <!-- Results: filled in by code. -->
+        <!-- Results: sections filled in by code. -->
         <Grid x:Name="ResultsPanel" Grid.Row="1" Visibility="Collapsed" RowSpacing="12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock x:Name="ResultsSummary" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
-                <Button x:Uid="Results_ScanAgain" Click="OnScanClick" VerticalAlignment="Center" />
-            </StackPanel>
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="2">
+                    <TextBlock x:Name="ResultsSummary" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock x:Name="ResultsDetail" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" x:Uid="Results_ScanAgain" Click="OnScanClick" VerticalAlignment="Center" />
+            </Grid>
+
+            <InfoBar x:Name="NotCheckedBar" Grid.Row="1" Severity="Informational" IsOpen="False" IsClosable="False">
+                <InfoBar.ActionButton>
+                    <Button x:Name="CheckRestButton" x:Uid="Results_CheckRest" Click="OnScanClick" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <ScrollViewer Grid.Row="2">
+                <ItemsControl x:Name="SectionsList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="local:ResultGroup">
+                            <StackPanel Margin="0,0,16,16">
+                                <Expander IsExpanded="{x:Bind IsExpanded}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                    <Expander.Header>
+                                        <TextBlock Text="{x:Bind Header}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    </Expander.Header>
+                                    <ItemsControl ItemsSource="{x:Bind Rows}" ItemTemplate="{StaticResource RowTemplate}" />
+                                </Expander>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <Grid Grid.Row="3" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <CheckBox x:Name="SelectAllBox" x:Uid="Results_SelectAll" VerticalAlignment="Center" Click="OnSelectAllClick" />
+                <TextBlock x:Name="SelectionText" Grid.Column="1" VerticalAlignment="Center" />
+                <Button x:Name="UpdateButton" Grid.Column="2" x:Uid="Results_UpdateSelected" Style="{StaticResource AccentButtonStyle}" Padding="24,10" />
+            </Grid>
         </Grid>
     </Grid>
 </Page>

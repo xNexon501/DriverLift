@@ -42,9 +42,6 @@
   <data name="Check_Catalog" xml:space="preserve">
     <value>Checking {0} devices in the Microsoft Update Catalog...</value>
   </data>
-  <data name="Results_Summary" xml:space="preserve">
-    <value>{0} devices scanned, {1} updates found</value>
-  </data>
   <data name="Warning_ComSecurity" xml:space="preserve">
     <value>Windows security settings for this app could not be prepared, so creating a restore point may fail.</value>
   </data>
@@ -53,5 +50,84 @@
   </data>
   <data name="Error_Architecture" xml:space="preserve">
     <value>This processor architecture ({0}) is not supported.</value>
+  </data>
+
+  <data name="Results_CheckRest.Content" xml:space="preserve">
+    <value>Check the rest</value>
+  </data>
+  <data name="Results_SelectAll.Content" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Results_UpdateSelected.Content" xml:space="preserve">
+    <value>Update selected</value>
+  </data>
+  <data name="Results_Updates" xml:space="preserve">
+    <value>{0} driver updates found</value>
+  </data>
+  <data name="Results_NoUpdates" xml:space="preserve">
+    <value>No driver updates found</value>
+  </data>
+  <data name="Results_Detail" xml:space="preserve">
+    <value>{0} devices checked: {1} up to date, {2} with no newer driver from the official sources.</value>
+  </data>
+  <data name="Results_Failed" xml:space="preserve">
+    <value>The check failed for {0} devices.</value>
+  </data>
+  <data name="Results_NotChecked" xml:space="preserve">
+    <value>{0} devices were not checked yet: the Microsoft Update Catalog only answers a few requests every 5 minutes. You can check the rest when the button becomes active.</value>
+  </data>
+  <data name="Results_Selected" xml:space="preserve">
+    <value>{0} selected</value>
+  </data>
+  <data name="Warning_WindowsUpdateFailed" xml:space="preserve">
+    <value>Windows Update could not be asked, so its drivers are missing from this list.</value>
+  </data>
+  <data name="Section_MissingDriver" xml:space="preserve">
+    <value>Missing drivers</value>
+  </data>
+  <data name="Section_Recommended" xml:space="preserve">
+    <value>Recommended updates</value>
+  </data>
+  <data name="Section_Optional" xml:space="preserve">
+    <value>Optional</value>
+  </data>
+  <data name="Section_UpToDate" xml:space="preserve">
+    <value>Up to date</value>
+  </data>
+  <data name="Section_NoDriverFound" xml:space="preserve">
+    <value>Problem devices without a driver offer</value>
+  </data>
+  <data name="Row_NoDriver" xml:space="preserve">
+    <value>no driver</value>
+  </data>
+  <data name="Row_SharedId" xml:space="preserve">
+    <value>Can't be installed here: {0} other device(s) share this hardware ID and Windows would change their driver too, without a backup.</value>
+  </data>
+  <data name="Row_ManualOnly" xml:space="preserve">
+    <value>Storage controller: update only if you need to. A wrong storage driver can stop Windows from starting.</value>
+  </data>
+  <data name="Row_CheckFailed" xml:space="preserve">
+    <value>The check failed: {0}</value>
+  </data>
+  <data name="Row_NotChecked" xml:space="preserve">
+    <value>Not checked yet</value>
+  </data>
+  <data name="Details_Device" xml:space="preserve">
+    <value>Device</value>
+  </data>
+  <data name="Details_Class" xml:space="preserve">
+    <value>Class</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="Details_Package" xml:space="preserve">
+    <value>Package</value>
+  </data>
+  <data name="Details_MatchedId" xml:space="preserve">
+    <value>Matched ID</value>
+  </data>
+  <data name="Details_Update" xml:space="preserve">
+    <value>Update</value>
   </data>
 </root>
