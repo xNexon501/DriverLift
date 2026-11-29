@@ -34,6 +34,9 @@ public sealed record RestorePointStarted : UpdateEvent;
 /// <summary>The user agreed, and System Restore is being turned on for the system drive.</summary>
 public sealed record RestorePointTurningOn : UpdateEvent;
 
+/// <summary>System Restore is off; the caller is asked once the first package has passed verification.</summary>
+public sealed record RestorePointOff(bool ByPolicy) : UpdateEvent;
+
 /// <summary>The user chose to install without a restore point.</summary>
 public sealed record RestorePointSkipped : UpdateEvent;
 
@@ -146,14 +149,15 @@ public static class Updater
         {
             // WHY begun first: it can take a while, and it must exist before the first install; the downloads run
             // meanwhile.
-            restore = plan.Count == 0 ? Task.FromResult(new RestorePointStep(null)) : RestorePointAsync(options, progress, stop.Token);
+            var firstVerified = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            restore = plan.Count == 0 ? Task.FromResult(new RestorePointStep(null)) : RestorePointAsync(options, firstVerified.Task, progress, stop.Token);
             downloads = ParallelDownloads.Start(
                 plan,
                 options.MaxParallelDownloads,
                 (item, _, token) => LookupAsync(catalog, item, platform, token),
                 (item, index, found, token) => DownloadAsync(catalog, downloader, item, index, plan.Count, found, run.FullName, progress, token),
                 stop.Token);
-            return await InstallAsync(plan, platform, downloads, restore, history, progress, ct).ConfigureAwait(false);
+            return await InstallAsync(plan, platform, downloads, restore, firstVerified, history, progress, ct).ConfigureAwait(false);
         }
         finally
         {
@@ -222,6 +226,7 @@ public static class Updater
         TargetPlatform platform,
         DownloadRun<Fetched> downloads,
         Task<RestorePointStep> restore,
+        TaskCompletionSource firstVerified,
         HistoryFile history,
         IProgress<UpdateEvent>? progress,
         CancellationToken ct)
@@ -306,6 +311,8 @@ public static class Updater
             {
                 continue;
             }
+
+            firstVerified.TrySetResult();
 
             try
             {
@@ -428,7 +435,7 @@ public static class Updater
     /// Begins the run's restore point. When System Restore is off, asks the caller; with the user's consent turns it
     /// on and tries again. Never throws for System Restore errors: they end up in the returned step.
     /// </summary>
-    private static async Task<RestorePointStep> RestorePointAsync(UpdateOptions options, IProgress<UpdateEvent>? progress, CancellationToken ct)
+    private static async Task<RestorePointStep> RestorePointAsync(UpdateOptions options, Task firstVerified, IProgress<UpdateEvent>? progress, CancellationToken ct)
     {
         if (options.SkipRestorePoint)
         {
@@ -443,9 +450,13 @@ public static class Updater
         if (result is (RestorePointResult.Disabled or RestorePointResult.DisabledByPolicy) && options.AskWhenRestoreOff is { } ask)
         {
             bool byPolicy = result == RestorePointResult.DisabledByPolicy;
+            progress?.Report(new RestorePointOff(byPolicy));
             RestorePointChoice choice;
             try
             {
+                // WHY wait for a verified package: a run that ends up installing nothing (every lookup failed) must
+                // not ask, and must not turn System Restore on. If none ever verifies, the run's end cancels this.
+                await firstVerified.WaitAsync(ct).ConfigureAwait(false);
                 choice = await ask(byPolicy, ct).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)

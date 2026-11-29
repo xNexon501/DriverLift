@@ -271,6 +271,10 @@ public sealed partial class DriversPage
             case RestorePointStarted:
                 RestorePointText.Text = Strings.Get("RestorePoint_Creating");
                 break;
+            case RestorePointOff off:
+                // The question itself comes once the first package has passed verification.
+                RestorePointText.Text = Strings.Get(off.ByPolicy ? "RestorePoint_OffByPolicy" : "RestorePoint_Off");
+                break;
             case RestorePointTurningOn:
                 RestorePointText.Text = Strings.Get("RestorePoint_TurningOn");
                 break;
