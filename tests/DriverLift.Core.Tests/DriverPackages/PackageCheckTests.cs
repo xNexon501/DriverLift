@@ -1,0 +1,189 @@
+using DriverLift.Core.DriverPackages;
+using DriverLift.Core.Drivers;
+using DriverLift.Core.Hardware;
+using DriverLift.Core.Inf;
+
+namespace DriverLift.Core.Tests.DriverPackages;
+
+public class PackageCheckTests
+{
+    private static readonly TargetPlatform _win11 = new("amd64", 10, 0, 26300);
+
+    // Intel AX210 on the dev PC: driver 24.40.0.4 (2026-04-13), matched on ...&SUBSYS_00208086.
+    private const string Ax210Subsys = "PCI\\VEN_8086&DEV_2725&SUBSYS_00208086";
+    private const string Ax210Dev = "PCI\\VEN_8086&DEV_2725";
+
+    private static readonly Lazy<HardwareDump> _devPc = new(() => FixtureDumps.Load(FixtureDumps.DevPc));
+
+    private static Device Ax210() => FixtureDumps.DeviceWithHardwareId(_devPc.Value, Ax210Subsys);
+
+    // Hand-written in the shape of a real vendor Wi-Fi INF (real vendor INFs are not committed).
+    private static string Inf(
+        string version = "24.80.0.1",
+        string date = "06/01/2026",
+        string ids = Ax210Subsys,
+        string catalog = "CatalogFile.NTamd64 = netwtw.cat",
+        string files = "Netwtw.sys = 1\r\nNetwtw.dat = 1,fw") => $$"""
+        [Version]
+        Signature   = "$WINDOWS NT$"
+        Class       = Net
+        ClassGuid   = {4d36e972-e325-11ce-bfc1-08002be10318}
+        Provider    = %Intel%
+        CatalogFile = wrong.cat
+        {{catalog}}
+        DriverVer   = {{date}},{{version}}
+
+        [Manufacturer]
+        %Intel% = Intel, NTamd64.10.0...19041
+
+        [Intel.NTamd64.10.0...19041]
+        %Ax210.Desc% = Install, {{ids}}
+
+        [SourceDisksNames]
+        1 = %Disk%,,,\drivers
+
+        [SourceDisksFiles]
+        {{files}}
+
+        [Strings]
+        Intel = "Intel Corporation"
+        Ax210.Desc = "Intel(R) Wi-Fi 6E AX210 160MHz"
+        Disk = "Intel Wi-Fi driver disk"
+        """;
+
+    private static readonly string[] _files = ["netwtw.inf", "netwtw.cat", "drivers\\Netwtw.sys", "drivers\\fw\\Netwtw.dat", "readme.txt"];
+
+    private static PackageInf Read(string text, string path = "netwtw.inf") =>
+        PackageInf.Read(path, DriverInf.FromFile(InfFile.Parse(text)), _win11);
+
+    /// <summary>The offer the catalog made, ranked the normal way against the real device.</summary>
+    private static DriverOffer CatalogOffer(string version = "24.80.0.1", string date = "2026-06-01")
+    {
+        var candidate = new DriverCandidate
+        {
+            Source = "Microsoft Update Catalog",
+            Id = "guid",
+            Title = $"Intel net Driver Update ({version})",
+            Version = DriverVersion.ParseOrNull(version)!.Value,
+            Date = DateOnly.Parse(date, System.Globalization.CultureInfo.InvariantCulture),
+            Architectures = ["amd64"],
+            MinOsBuild = 26100,
+            HardwareIds = [Ax210Subsys],
+        };
+        return DriverRanker.Check(Ax210(), _win11, [candidate]).Best!;
+    }
+
+    private static PackageChoice? Choose(PackageInf inf, out string? reason, DriverOffer? offer = null, string[]? files = null) =>
+        PackageCheck.Choose([inf], files ?? _files, Ax210(), offer ?? CatalogOffer(), _win11, out reason);
+
+    [Fact]
+    public void Read_TakesTheArchitectureCatalogAndResolvesDiskPaths()
+    {
+        var inf = Read(Inf());
+
+        Assert.Equal("netwtw.cat", inf.CatalogFile);
+        Assert.Equal(["drivers\\Netwtw.sys", "drivers\\fw\\Netwtw.dat"], inf.SourceFiles);
+        Assert.Equal([Ax210Subsys], inf.HardwareIds);
+    }
+
+    [Fact]
+    public void Read_InfInASubfolder_ResolvesNextToIt()
+    {
+        var inf = Read(Inf(), "pkg\\netwtw.inf");
+
+        Assert.Equal("pkg\\netwtw.cat", inf.CatalogFile);
+        Assert.Equal("pkg\\drivers\\Netwtw.sys", inf.SourceFiles[0]);
+    }
+
+    [Theory]
+    [InlineData("..\\..\\Windows\\System32\\evil.sys = 1")]
+    [InlineData("evil.sys = 1,..\\..")]
+    [InlineData("evil.sys = 1,C:\\Windows")]
+    public void Read_FileOutsideThePackage_Throws(string files) =>
+        Assert.Throws<InfFormatException>(() => Read(Inf(files: files)));
+
+    [Fact]
+    public void Choose_MatchingPackage_ReRanksOnTheSameId()
+    {
+        var choice = Choose(Read(Inf()), out string? reason);
+
+        Assert.Null(reason);
+        Assert.NotNull(choice);
+        Assert.Equal(Ax210Subsys, choice.Offer.MatchedId, StringComparer.OrdinalIgnoreCase);
+        Assert.Equal(new DateOnly(2026, 6, 1), choice.Offer.Candidate.Date);
+        Assert.Equal("Intel Corporation", choice.Offer.Candidate.Provider);
+    }
+
+    [Fact]
+    public void Choose_VersionDiffersFromTheOffer_IsRefused()
+    {
+        Assert.Null(Choose(Read(Inf(version: "24.80.0.2")), out string? reason));
+        Assert.Contains("version", reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Choose_InfIsADowngrade_IsRefusedEvenIfTheOfferSaidOtherwise()
+    {
+        // A tampered cache could offer anything; the INF decides. 24.30 is older than the installed 24.40.0.4.
+        var offer = CatalogOffer() with { Candidate = CatalogOffer().Candidate with { Version = new DriverVersion(24, 30, 0, 1) } };
+
+        Assert.Null(Choose(Read(Inf(version: "24.30.0.1")), out string? reason, offer));
+        Assert.Contains("not an update", reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Choose_InfDateOlderThanInstalled_IsRefused()
+    {
+        Assert.Null(Choose(Read(Inf(date: "01/01/2025")), out string? reason));
+        Assert.Contains("OlderDate", reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Choose_InfOnlyListsALessSpecificId_IsRefused()
+    {
+        Assert.Null(Choose(Read(Inf(ids: Ax210Dev)), out string? reason));
+        Assert.Contains("no INF", reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Choose_CatalogNotInThePackage_IsRefused()
+    {
+        Assert.Null(Choose(Read(Inf()), out string? reason, files: ["netwtw.inf", "drivers\\Netwtw.sys", "drivers\\fw\\Netwtw.dat"]));
+        Assert.Contains("catalog", reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Choose_NoCatalogNamed_IsRefused()
+    {
+        string text = Inf(catalog: "").Replace("CatalogFile = wrong.cat", "", StringComparison.Ordinal);
+
+        Assert.Null(Choose(Read(text), out string? reason));
+        Assert.Contains("no catalog", reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Choose_SourceFileMissing_IsRefused()
+    {
+        Assert.Null(Choose(Read(Inf()), out string? reason, files: ["netwtw.inf", "netwtw.cat", "drivers\\Netwtw.sys"]));
+        Assert.Contains("Netwtw.dat", reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Choose_TwoInfsListTheId_IsRefused()
+    {
+        var a = Read(Inf(), "a\\netwtw.inf");
+        var b = Read(Inf(), "b\\netwtw.inf");
+
+        Assert.Null(PackageCheck.Choose([a, b], _files, Ax210(), CatalogOffer(), _win11, out string? reason));
+        Assert.Contains("2 INFs", reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Choose_ModelsOnlyForArm64_IsRefused()
+    {
+        string text = Inf().Replace("NTamd64.10.0...19041", "NTarm64.10.0...19041", StringComparison.Ordinal);
+
+        Assert.Null(Choose(Read(text), out string? reason));
+        Assert.Contains("no INF", reason, StringComparison.Ordinal);
+    }
+}
