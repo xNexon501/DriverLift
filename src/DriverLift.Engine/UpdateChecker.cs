@@ -1,0 +1,181 @@
+using DriverLift.Core;
+using DriverLift.Core.Drivers;
+using DriverLift.Core.Hardware;
+using DriverLift.Core.Inf;
+using DriverLift.Sources;
+using DriverLift.Sources.MicrosoftCatalog;
+using DriverLift.Sources.WindowsUpdate;
+using DriverLift.Windows;
+
+namespace DriverLift.Engine;
+
+/// <summary>Progress of an update check.</summary>
+public abstract record CheckEvent;
+
+public sealed record WindowsUpdateStarted(int DeviceCount) : CheckEvent;
+
+public sealed record WindowsUpdateFailed(string Message) : CheckEvent;
+
+public sealed record CatalogStarted(int DeviceCount, int RequestsLeft) : CheckEvent;
+
+public sealed record CatalogProgressed(int Done, int Total) : CheckEvent;
+
+public sealed record CatalogFinished : CheckEvent;
+
+public enum DeviceStatus
+{
+    UpdateAvailable,
+    UpToDate,
+
+    /// <summary>No source offered anything usable.</summary>
+    NotFound,
+
+    /// <summary>The catalog's request budget ran out before this device's turn.</summary>
+    NotChecked,
+
+    /// <summary>A source failed for this device.</summary>
+    Error,
+}
+
+/// <param name="NotChecked">The catalog's request budget ran out before this device's turn.</param>
+public sealed record DeviceResult(Device Device, DeviceUpdateCheck? Check, string? Error, bool NotChecked)
+{
+    public DeviceStatus Status =>
+        Error is not null ? DeviceStatus.Error
+        : Check!.Status == UpdateStatus.UpdateAvailable ? DeviceStatus.UpdateAvailable
+        : NotChecked ? DeviceStatus.NotChecked
+        : Check.Status == UpdateStatus.UpToDate ? DeviceStatus.UpToDate
+        : DeviceStatus.NotFound;
+}
+
+/// <param name="Notes">Source failures and skipped offers that don't belong to a single device.</param>
+public sealed record CheckRun(IReadOnlyList<DeviceResult> Results, IReadOnlyList<string> Notes, bool WuaFailed);
+
+/// <summary>The read-only update check (Windows Update first, then the catalog budget). Never downloads or installs.</summary>
+public static class UpdateChecker
+{
+    /// <summary>A fresh hardware scan of this PC.</summary>
+    public static HardwareDump TakeDump() => new()
+    {
+        CreatedUtc = DateTimeOffset.UtcNow,
+        ToolVersion = ProductInfo.Version,
+        System = SystemInfoReader.Read(),
+        Devices = DeviceScanner.Scan(),
+    };
+
+    /// <param name="fromDump">The dump is a saved one from another PC: Windows Update can only check this PC, so it is skipped.</param>
+    /// <param name="log">Per-request diagnostics (catalog requests), or null.</param>
+    public static async Task<CheckRun> CheckAsync(
+        HardwareDump dump, TargetPlatform platform, bool fromDump, IProgress<CheckEvent>? progress, Action<string>? log, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(dump);
+        var devices = dump.Devices.Where(d => d.HardwareIds.Count > 0).ToList();
+        var candidates = devices.ToDictionary(d => d, _ => new List<DriverCandidate>());
+        var errors = new Dictionary<Device, string>();
+        var notChecked = new HashSet<Device>();
+        var notes = new List<string>();
+        var wuaFailed = false;
+        if (!fromDump)
+        {
+            wuaFailed = !await AskWindowsUpdateAsync(devices, platform, candidates, notes, progress, ct).ConfigureAwait(false);
+        }
+        else
+        {
+            notes.Add($"{WindowsUpdateSource.SourceName} skipped: it can only check the PC DriverLift runs on, not a saved dump.");
+        }
+
+        await AskCatalogAsync(devices, platform, candidates, errors, notChecked, progress, log, ct).ConfigureAwait(false);
+
+        var results = devices
+            .Select(d => new DeviceResult(
+                d,
+                errors.ContainsKey(d) ? null : DriverRanker.Check(d, platform, candidates[d]),
+                errors.GetValueOrDefault(d),
+                notChecked.Contains(d)))
+            .ToArray();
+        return new CheckRun(results, notes, wuaFailed);
+    }
+
+    /// <summary>One Windows Update search covers every device; no per-device requests. False when the search failed.</summary>
+    private static async Task<bool> AskWindowsUpdateAsync(
+        List<Device> devices,
+        TargetPlatform platform,
+        Dictionary<Device, List<DriverCandidate>> candidates,
+        List<string> notes,
+        IProgress<CheckEvent>? progress,
+        CancellationToken ct)
+    {
+        progress?.Report(new WindowsUpdateStarted(devices.Count));
+        var wua = new WindowsUpdateSource();
+        try
+        {
+            await wua.SearchAsync(ct).ConfigureAwait(false);
+            foreach (var device in devices)
+            {
+                candidates[device].AddRange(await wua.FindCandidatesAsync(device, platform, ct).ConfigureAwait(false));
+            }
+        }
+        catch (SourceException ex)
+        {
+            notes.Add($"{WindowsUpdateSource.SourceName} failed: {ex.Message}");
+            progress?.Report(new WindowsUpdateFailed(ex.Message));
+            return false;
+        }
+
+        foreach (string title in wua.SkippedTitles)
+        {
+            notes.Add($"{WindowsUpdateSource.SourceName} offer skipped, no version in its title: {title}");
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// The catalog only gets a small request budget per run (it rate-limits per client), spent on the most
+    /// valuable devices first. Devices Windows Update already has an update for are left out. Once the budget
+    /// is used up the remaining devices are marked "not checked" instead of waiting for it to refill.
+    /// </summary>
+    private static async Task AskCatalogAsync(
+        List<Device> devices,
+        TargetPlatform platform,
+        Dictionary<Device, List<DriverCandidate>> candidates,
+        Dictionary<Device, string> errors,
+        HashSet<Device> notChecked,
+        IProgress<CheckEvent>? progress,
+        Action<string>? log,
+        CancellationToken ct)
+    {
+        var queue = MicrosoftUpdateCatalogSource.BudgetOrder(devices.Where(d =>
+            DriverRanker.Check(d, platform, candidates[d]).Status != UpdateStatus.UpdateAvailable));
+        if (queue.Count == 0)
+        {
+            return;
+        }
+
+        var quota = CatalogQuota.Default();
+        progress?.Report(new CatalogStarted(queue.Count, quota.Remaining));
+        using var catalog = new MicrosoftUpdateCatalogSource(ResponseCache.Default("microsoft-catalog"), quota, log);
+        for (int i = 0; i < queue.Count; i++)
+        {
+            var device = queue[i];
+            try
+            {
+                candidates[device].AddRange(await catalog.FindCandidatesAsync(device, platform, ct).ConfigureAwait(false));
+            }
+            catch (SourceQuotaException ex)
+            {
+                log?.Invoke(ex.Message);
+                notChecked.UnionWith(queue.Skip(i));
+                break;
+            }
+            catch (SourceException ex)
+            {
+                errors[device] = ex.Message;
+            }
+
+            progress?.Report(new CatalogProgressed(i + 1, queue.Count));
+        }
+
+        progress?.Report(new CatalogFinished());
+    }
+}

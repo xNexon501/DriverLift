@@ -1,13 +1,13 @@
 using DriverLift.Windows;
 
-namespace DriverLift.Cli;
+namespace DriverLift.Engine;
 
 /// <summary>
-/// The machine-wide lock every command that installs drivers or writes the history takes (<c>update</c>,
-/// <c>rollback</c>). WHY: two runs would install at the same time, double the catalog request rate, and each would
+/// The machine-wide lock every run that installs drivers or writes the history takes (update, rollback, from the
+/// CLI or the app). WHY: two runs would install at the same time, double the catalog request rate, and each would
 /// save its own copy of the history over the other's.
 /// </summary>
-internal static class RunLock
+public static class RunLock
 {
     /// <summary>
     /// An exclusively opened lock file in the admin-only work folder, or null when another run holds it.
@@ -26,6 +26,4 @@ internal static class RunLock
             return null;
         }
     }
-
-    public const string HeldMessage = "Error: another 'driverlift update' or 'driverlift rollback' is running.";
 }

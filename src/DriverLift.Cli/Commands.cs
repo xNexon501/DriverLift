@@ -1,6 +1,7 @@
 using System.Globalization;
 using DriverLift.Core;
 using DriverLift.Core.Hardware;
+using DriverLift.Engine;
 using DriverLift.Windows;
 
 namespace DriverLift.Cli;
@@ -28,7 +29,7 @@ internal static class Commands
             }
         }
 
-        var dump = TakeDump();
+        var dump = UpdateChecker.TakeDump();
         if (json)
         {
             Console.WriteLine(DumpSerializer.Serialize(dump));
@@ -59,7 +60,7 @@ internal static class Commands
             }
         }
 
-        var dump = TakeDump();
+        var dump = UpdateChecker.TakeDump();
         if (anonymize)
         {
             dump = DumpAnonymizer.Anonymize(dump);
@@ -81,14 +82,6 @@ internal static class Commands
             : "NOT anonymized. Do not share this file publicly.");
         return 0;
     }
-
-    private static HardwareDump TakeDump() => new()
-    {
-        CreatedUtc = DateTimeOffset.UtcNow,
-        ToolVersion = ProductInfo.Version,
-        System = SystemInfoReader.Read(),
-        Devices = DeviceScanner.Scan(),
-    };
 
     private static void PrintReport(HardwareDump dump, bool showAll)
     {

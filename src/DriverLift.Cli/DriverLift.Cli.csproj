@@ -11,6 +11,7 @@
     <ProjectReference Include="..\DriverLift.Core\DriverLift.Core.csproj" />
     <ProjectReference Include="..\DriverLift.Windows\DriverLift.Windows.csproj" />
     <ProjectReference Include="..\DriverLift.Sources\DriverLift.Sources.csproj" />
+    <ProjectReference Include="..\DriverLift.Engine\DriverLift.Engine.csproj" />
   </ItemGroup>
 
 </Project>

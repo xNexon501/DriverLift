@@ -1,35 +1,22 @@
 using System.Globalization;
-using DriverLift.Core.DriverPackages;
-using DriverLift.Core.Drivers;
-using DriverLift.Core.History;
-using DriverLift.Core.Inf;
-using DriverLift.Windows;
-using DriverLift.Windows.Trust;
+using DriverLift.Engine;
 
 namespace DriverLift.Cli;
 
 /// <summary><c>driverlift history</c> and <c>driverlift rollback &lt;id&gt;</c>.</summary>
 internal static class HistoryCommands
 {
-    /// <summary>
-    /// Opens the history file through <see cref="SecureDirectory.Ensure"/> (admin-only, not a link) and loads it.
-    /// WHY checked: rollback installs whatever an entry points at, so the file must be one only admins could write.
-    /// Prints the problem and returns null when the folder or the file can't be trusted or read.
-    /// </summary>
-    internal static InstallHistory? LoadHistory(out string path)
+    /// <summary>The install history, or null after printing why it can't be trusted or read.</summary>
+    internal static HistoryFile? OpenHistory()
     {
-        path = "";
-        try
+        if (HistoryFile.TryOpen(out string? error) is { } history)
         {
-            path = Path.Combine(SecureDirectory.Ensure("history").FullName, "history.json");
-            return InstallHistory.Load(path);
+            return history;
         }
-        catch (Exception ex) when (ex is InvalidDataException or System.Text.Json.JsonException or IOException or UnauthorizedAccessException)
-        {
-            Console.Error.WriteLine($"Error: the install history can't be read: {ex.Message}");
-            Console.Error.WriteLine("Nothing was changed. Move the file away (or delete it) to start a new history.");
-            return null;
-        }
+
+        Console.Error.WriteLine($"Error: the install history can't be read: {error}");
+        Console.Error.WriteLine("Nothing was changed. Move the file away (or delete it) to start a new history.");
+        return null;
     }
 
     public static int History(string[] options)
@@ -46,18 +33,19 @@ internal static class HistoryCommands
             json = true;
         }
 
-        if (!UpdateCommand.IsElevated())
+        if (!Elevation.IsElevated())
         {
             // The history lives in a folder only administrators can read (it sits next to the backups).
             Console.Error.WriteLine("Error: 'driverlift history' needs an administrator terminal (Run as administrator).");
             return 4;
         }
 
-        if (LoadHistory(out _) is not { } history)
+        if (OpenHistory() is not { } file)
         {
             return 2;
         }
 
+        var history = file.Current;
         if (json)
         {
             Console.WriteLine(history.Serialize());
@@ -110,7 +98,7 @@ internal static class HistoryCommands
             return 1;
         }
 
-        if (!UpdateCommand.IsElevated())
+        if (!Elevation.IsElevated())
         {
             Console.Error.WriteLine("Error: 'driverlift rollback' installs a driver and needs an administrator terminal (Run as administrator).");
             return 4;
@@ -119,118 +107,34 @@ internal static class HistoryCommands
         using var runLock = RunLock.TryTake();
         if (runLock is null)
         {
-            Console.Error.WriteLine(RunLock.HeldMessage);
+            Console.Error.WriteLine(UpdateCommand.LockHeldMessage);
             return 2;
         }
 
-        if (LoadHistory(out string historyPath) is not { } history)
+        if (OpenHistory() is not { } history)
         {
             return 2;
         }
 
-        var entry = history.Entries.FirstOrDefault(e => e.Id == id);
-        if (entry is not { Result: InstallResult.Installed or InstallResult.RebootRequired })
+        if (Engine.Rollback.Prepare(history.Current, id, out var problem) is not { } plan)
         {
-            Console.Error.WriteLine(entry is null ? $"Error: no history entry '{id}'." : $"Error: entry '{id}' did not install anything ({entry.Result}).");
-            return 1;
+            Console.Error.WriteLine($"Error: {problem!.Message}");
+            return problem.InvalidRequest ? 1 : 2;
         }
 
-        if (DriverVersion.ParseOrNull(entry.Old.Version) is not { } oldVersion || entry.Old.InfName is null)
-        {
-            Console.Error.WriteLine("Error: the device had no driver before this update, so there is nothing to go back to.");
-            return 1;
-        }
-
-        var platform = TargetPlatform.FromSystemInfo(SystemInfoReader.Read())!;
-        string? inf;
-        try
-        {
-            inf = entry.BackupFolder is { } folder ? FindBackupInf(folder, oldVersion) : DriverBackup.DriverStoreInf(entry.Old.InfName);
-        }
-        catch (Exception ex) when (ex is IOException or InfFormatException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
-        {
-            Console.Error.WriteLine($"Error: the old driver can't be found: {ex.Message}");
-            return 2;
-        }
-
-        if (inf is null)
-        {
-            Console.Error.WriteLine($"Error: the backup of entry '{id}' has no INF with version {oldVersion}.");
-            return 2;
-        }
-
-        // The backup is in an admin-only folder, but it is checked like any package: its catalog must be validly
-        // signed and cover the INF (the signer is whoever signed the old driver, often the vendor).
-        if (Unsigned(inf, platform) is { } problem)
-        {
-            Console.Error.WriteLine($"Error: the old driver failed its signature check: {problem}");
-            return 2;
-        }
-
-        Console.WriteLine($"Roll back {entry.DeviceName}: {entry.New.Version} -> {entry.Old.Version} ({Path.GetFileName(inf)})");
+        var entry = plan.Entry;
+        Console.WriteLine($"Roll back {entry.DeviceName}: {entry.New.Version} -> {entry.Old.Version} ({Path.GetFileName(plan.InfPath)})");
         if (!yes && !Confirm())
         {
             Console.WriteLine("Nothing changed.");
             return 0;
         }
 
-        var attempt = DriverInstaller.InstallOnDevice(entry.DeviceInstanceId, inf, oldVersion);
-        var after = DeviceScanner.Scan().FirstOrDefault(d => string.Equals(d.InstanceId, entry.DeviceInstanceId, StringComparison.OrdinalIgnoreCase));
-        bool active = DriverVersion.ParseOrNull(after?.Driver?.Version) == oldVersion;
-        var (result, message) = attempt.Outcome switch
-        {
-            InstallOutcome.Installed when active && !attempt.RebootRequired => (InstallResult.RolledBack, (string?)null),
-            InstallOutcome.Installed when attempt.RebootRequired => (InstallResult.RolledBack, "restart Windows to finish"),
-            InstallOutcome.Installed => (InstallResult.Failed, $"Windows reported success, but the device runs {after?.Driver?.Version ?? "no driver"}"),
-            InstallOutcome.NoDevice => (InstallResult.Failed, "the device is not present"),
-            _ => (InstallResult.Failed, attempt.Error),
-        };
-
-        var rollback = entry with
-        {
-            Id = history.NewId(DateTimeOffset.Now),
-            Time = DateTimeOffset.Now,
-            Old = entry.New,
-            New = entry.Old,
-            BackupFolder = null,
-            Source = $"rollback of {entry.Id}",
-            Result = result,
-            Message = message,
-            RestorePoint = null,
-        };
-        history.Add(rollback).Save(historyPath);
-
-        Console.WriteLine(result == InstallResult.RolledBack
-            ? $"Rolled back to {entry.Old.Version}." + (attempt.RebootRequired ? " Restart Windows to finish." : "")
-            : $"Rollback FAILED: {message}");
-        return result == InstallResult.RolledBack ? 0 : 3;
-    }
-
-    /// <summary>The INF in the backup folder whose DriverVer is the old version (exactly one).</summary>
-    private static string? FindBackupInf(string folder, DriverVersion version)
-    {
-        if (DriverBackup.OpenEntry(folder) is not { } dir)
-        {
-            return null;
-        }
-
-        var matches = Directory.EnumerateFiles(dir.FullName, "*.inf")
-            .Where(f => DriverInf.Load(f).DriverVersion == version)
-            .ToList();
-        return matches.Count == 1 ? matches[0] : null;
-    }
-
-    private static string? Unsigned(string infPath, TargetPlatform platform)
-    {
-        var inf = PackageInf.Read(Path.GetFileName(infPath), DriverInf.Load(infPath), platform);
-        if (inf.CatalogFile is null)
-        {
-            return "the INF names no catalog file";
-        }
-
-        string catalog = Path.Combine(Path.GetDirectoryName(infPath)!, inf.CatalogFile);
-        var check = SignatureVerifier.VerifyCatalogMember(catalog, infPath);
-        return check.IsTrusted ? null : check.Describe();
+        var outcome = Engine.Rollback.Run(plan, history);
+        Console.WriteLine(outcome.Succeeded
+            ? $"Rolled back to {entry.Old.Version}." + (outcome.RebootRequired ? " Restart Windows to finish." : "")
+            : $"Rollback FAILED: {outcome.Entry.Message}");
+        return outcome.Succeeded ? 0 : 3;
     }
 
     private static bool Confirm()
