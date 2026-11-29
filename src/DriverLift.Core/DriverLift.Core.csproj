@@ -5,4 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="DriverLift.Core.Tests" />
+  </ItemGroup>
+
 </Project>
