@@ -1,0 +1,180 @@
+using DriverLift.Core.Drivers;
+using DriverLift.Core.Hardware;
+using DriverLift.Core.Inf;
+
+namespace DriverLift.Core.Tests.Drivers;
+
+public class DriverRankerTests
+{
+    private static readonly TargetPlatform _win11 = new("amd64", 10, 0, 26300);
+
+    // Intel AX210 on the dev PC: driver 24.40.0.4 (2026-04-13), matched on ...&SUBSYS_00208086.
+    private const string Ax210Subsys = "PCI\\VEN_8086&DEV_2725&SUBSYS_00208086";
+    private const string Ax210Dev = "PCI\\VEN_8086&DEV_2725";
+
+    private static readonly Lazy<HardwareDump> _devPc = new(() => FixtureDumps.Load(FixtureDumps.DevPc));
+
+    private static Device Ax210() => FixtureDumps.DeviceWithHardwareId(_devPc.Value, Ax210Subsys);
+
+    private static DriverCandidate Candidate(
+        string version,
+        string date,
+        string[]? ids = null,
+        string arch = "amd64",
+        int? minBuild = 19041,
+        string id = "c1") => new()
+        {
+            Source = "Test",
+            Id = id,
+            Title = $"Test driver ({version})",
+            Version = DriverVersion.ParseOrNull(version)!.Value,
+            Date = DateOnly.Parse(date, System.Globalization.CultureInfo.InvariantCulture),
+            Architectures = [arch],
+            MinOsBuild = minBuild,
+            HardwareIds = ids ?? [Ax210Subsys.ToLowerInvariant()],
+        };
+
+    [Fact]
+    public void Fixture_Ax210_HasExpectedInstalledDriver()
+    {
+        var device = Ax210();
+
+        Assert.Equal("24.40.0.4", device.Driver!.Version);
+        Assert.Equal(new DateOnly(2026, 4, 13), device.Driver.Date);
+        Assert.Equal(1, DriverRanker.InstalledMatchIndex(device));
+    }
+
+    [Fact]
+    public void NewerMatchingDriver_IsOffered()
+    {
+        var result = DriverRanker.Check(Ax210(), _win11, [Candidate("24.70.0.3", "2026-09-01")]);
+
+        Assert.Equal(UpdateStatus.UpdateAvailable, result.Status);
+        Assert.Equal(new DriverVersion(24, 70, 0, 3), result.Best!.Candidate.Version);
+        Assert.Equal(Ax210Subsys, result.Best.MatchedId);
+        Assert.False(result.ManualOnly);
+    }
+
+    [Fact]
+    public void SameVersion_IsUpToDate()
+    {
+        var result = DriverRanker.Check(Ax210(), _win11, [Candidate("24.40.0.4", "2026-04-13")]);
+
+        Assert.Equal(UpdateStatus.UpToDate, result.Status);
+        Assert.Null(result.Best);
+        Assert.Equal(RejectReason.NotNewerVersion, Assert.Single(result.Rejected).Reason);
+    }
+
+    [Fact]
+    public void OlderVersion_IsNeverOffered()
+    {
+        var result = DriverRanker.Check(Ax210(), _win11, [Candidate("23.170.0.1", "2027-01-01")]);
+
+        Assert.Equal(UpdateStatus.UpToDate, result.Status);
+        Assert.Equal(RejectReason.NotNewerVersion, Assert.Single(result.Rejected).Reason);
+    }
+
+    [Fact]
+    public void HigherVersionWithOlderDate_IsRejected()
+    {
+        var result = DriverRanker.Check(Ax210(), _win11, [Candidate("24.50.0.1", "2026-01-01")]);
+
+        Assert.Equal(RejectReason.OlderDate, Assert.Single(result.Rejected).Reason);
+    }
+
+    [Fact]
+    public void HigherVersionWithSameDate_IsOffered() =>
+        Assert.Equal(
+            UpdateStatus.UpdateAvailable,
+            DriverRanker.Check(Ax210(), _win11, [Candidate("24.40.0.5", "2026-04-13")]).Status);
+
+    [Fact]
+    public void LessSpecificMatchThanInstalled_IsRejected()
+    {
+        // The installed driver matched with SUBSYS; a DEV-only package is a generic one.
+        var result = DriverRanker.Check(Ax210(), _win11, [Candidate("25.0.0.1", "2026-10-01", ids: [Ax210Dev, "PCI\\VEN_8086&DEV_2725&CC_0280"])]);
+
+        Assert.Equal(UpdateStatus.UpToDate, result.Status);
+        Assert.Equal(RejectReason.LessSpecificMatch, Assert.Single(result.Rejected).Reason);
+    }
+
+    [Fact]
+    public void CompatibleIdOnlyMatch_IgnoredWhenDriverIsInstalled()
+    {
+        // PCI\VEN_8086&DEV_2725 is a compatible ID of the AX210; the device has a working driver.
+        var result = DriverRanker.Check(Ax210(), _win11, [Candidate("25.0.0.1", "2026-10-01", ids: [Ax210Dev])]);
+
+        Assert.Equal(UpdateStatus.NotFound, result.Status);
+        Assert.Equal(RejectReason.NoIdMatch, Assert.Single(result.Rejected).Reason);
+    }
+
+    [Fact]
+    public void CompatibleIdMatch_UsedForDeviceWithoutDriver()
+    {
+        var device = Ax210() with { Driver = null, ProblemCode = ProblemCodes.FailedInstall };
+
+        var result = DriverRanker.Check(device, _win11, [Candidate("1.0.0.0", "2020-01-01", ids: [Ax210Dev])]);
+
+        Assert.Equal(UpdateStatus.UpdateAvailable, result.Status);
+        Assert.Equal(Ax210Dev, result.Best!.MatchedId);
+        Assert.Equal(device.HardwareIds.Count + 1, result.Best.MatchIndex);
+    }
+
+    [Fact]
+    public void WrongArchitecture_IsRejected() =>
+        Assert.Equal(
+            RejectReason.WrongArchitecture,
+            Assert.Single(DriverRanker.Check(Ax210(), _win11, [Candidate("25.0.0.1", "2026-10-01", arch: "arm64")]).Rejected).Reason);
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(26400)]
+    public void UnknownOrTooNewOs_IsRejected(int? minBuild) =>
+        Assert.Equal(
+            RejectReason.UnsupportedOs,
+            Assert.Single(DriverRanker.Check(Ax210(), _win11, [Candidate("25.0.0.1", "2026-10-01", minBuild: minBuild)]).Rejected).Reason);
+
+    [Fact]
+    public void NoCandidates_IsNotFound() =>
+        Assert.Equal(UpdateStatus.NotFound, DriverRanker.Check(Ax210(), _win11, []).Status);
+
+    [Fact]
+    public void Best_IsHighestVersionThenNewestDateThenMostSpecific()
+    {
+        var device = Ax210() with { Driver = null };
+        DriverCandidate[] candidates =
+        [
+            Candidate("24.50.0.1", "2026-05-01", id: "older"),
+            Candidate("24.70.0.3", "2026-08-01", id: "new-early"),
+            Candidate("24.70.0.3", "2026-09-01", ids: ["PCI\\VEN_8086&DEV_2725&CC_0280"], id: "new-late-generic"),
+            Candidate("24.70.0.3", "2026-09-01", id: "new-late-specific"),
+        ];
+
+        var result = DriverRanker.Check(device, _win11, candidates);
+
+        Assert.Equal("new-late-specific", result.Best!.Candidate.Id);
+    }
+
+    [Fact]
+    public void UnparsableInstalledVersion_IsNeverReplaced()
+    {
+        var device = Ax210() with { Driver = Ax210().Driver! with { Version = "garbage" } };
+
+        var result = DriverRanker.Check(device, _win11, [Candidate("99.0.0.0", "2027-01-01")]);
+
+        Assert.Equal(RejectReason.NotNewerVersion, Assert.Single(result.Rejected).Reason);
+    }
+
+    [Fact]
+    public void StorageControllers_AreManualOnly()
+    {
+        var dump = FixtureDumps.Load(FixtureDumps.HyperVVm);
+        var scsi = dump.Devices.First(d => d.ClassName == "SCSIAdapter");
+        var candidate = Candidate("99.0.0.0", "2027-01-01", ids: [scsi.HardwareIds[0]]);
+
+        var result = DriverRanker.Check(scsi, _win11, [candidate]);
+
+        Assert.True(result.ManualOnly);
+        Assert.False(DriverRanker.Check(Ax210(), _win11, []).ManualOnly);
+    }
+}
