@@ -15,6 +15,7 @@ public sealed partial class DriversPage
 
     private List<UpdateItem> _items = [];
     private bool _restorePointSettled;
+    private int _installing = -1;
 
     private async void OnUpdateClick(object sender, RoutedEventArgs e)
     {
@@ -43,7 +44,19 @@ public sealed partial class DriversPage
         }
 
         ErrorBar.IsOpen = false;
-        using var runLock = RunLock.TryTake();
+        FileStream? runLock;
+        try
+        {
+            runLock = RunLock.TryTake();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // WHY catch: the work folder is refused when it can't be trusted, and an exception here would end the app.
+            ShowRunError(ex.Message);
+            return;
+        }
+
+        using var _ = runLock;
         if (runLock is null)
         {
             ShowRunError(Strings.Get("Error_LockHeld"));
@@ -67,8 +80,9 @@ public sealed partial class DriversPage
             var progress = new Progress<UpdateEvent>(OnUpdateEvent);
             outcome = await Task.Run(() => Updater.RunAsync(plan.Items, results.Platform, history, options, progress, log: null, cancel.Token), CancellationToken.None);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        catch (Exception ex)
         {
+            // WHY every exception: this is an async void handler, so anything escaping it ends the app mid-run.
             ShowRunError(ex.Message);
             ShowSummaryButtons(rebootRequired: false);
             return;
@@ -207,6 +221,7 @@ public sealed partial class DriversPage
         UpdateStatus.Text = Strings.Get("Update_Starting");
         RestorePointText.Text = "";
         _restorePointSettled = false;
+        _installing = -1;
         UpdateProgress.Visibility = Visibility.Visible;
         UpdateProgress.Maximum = items.Count;
         UpdateProgress.Value = 0;
@@ -240,10 +255,18 @@ public sealed partial class DriversPage
             case InstallStarted s:
                 _items[s.Index].Busy(Strings.Get("Item_Installing"));
                 UpdateStatus.Text = Strings.Format("Update_Installing", s.Device.DisplayName);
+                _installing = s.Index;
                 break;
             case EntryRecorded r:
                 _items[r.Index].Done(r.Entry);
                 UpdateProgress.Value = Math.Min(UpdateProgress.Maximum, UpdateProgress.Value + 1);
+
+                // WHY: "Installing X..." must not stay up once X is done; a disabled Stop means "Stopping..." is shown.
+                if (r.Index == _installing && StopButton.IsEnabled)
+                {
+                    UpdateStatus.Text = Strings.Get("Update_Working");
+                }
+
                 break;
             case RestorePointStarted:
                 RestorePointText.Text = Strings.Get("RestorePoint_Creating");

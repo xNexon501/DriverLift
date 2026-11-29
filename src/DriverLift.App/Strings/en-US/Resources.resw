@@ -64,6 +64,9 @@
   <data name="Results_Updates" xml:space="preserve">
     <value>{0} driver updates found</value>
   </data>
+  <data name="Results_OneUpdate" xml:space="preserve">
+    <value>1 driver update found</value>
+  </data>
   <data name="Results_NoUpdates" xml:space="preserve">
     <value>No driver updates found</value>
   </data>
@@ -183,6 +186,9 @@
   </data>
   <data name="Update_Installing" xml:space="preserve">
     <value>Installing {0}...</value>
+  </data>
+  <data name="Update_Working" xml:space="preserve">
+    <value>Downloading and checking packages...</value>
   </data>
   <data name="Update_Stopping" xml:space="preserve">
     <value>Stopping after the current install...</value>

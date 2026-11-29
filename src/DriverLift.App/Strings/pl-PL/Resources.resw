@@ -63,6 +63,9 @@
   <data name="Results_Updates" xml:space="preserve">
     <value>Znalezione aktualizacje sterowników: {0}</value>
   </data>
+  <data name="Results_OneUpdate" xml:space="preserve">
+    <value>Znalezione aktualizacje sterowników: 1</value>
+  </data>
   <data name="Results_NoUpdates" xml:space="preserve">
     <value>Nie znaleziono aktualizacji sterowników</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="Update_Installing" xml:space="preserve">
     <value>Instalowanie: {0}...</value>
+  </data>
+  <data name="Update_Working" xml:space="preserve">
+    <value>Pobieranie i sprawdzanie pakietów...</value>
   </data>
   <data name="Update_Stopping" xml:space="preserve">
     <value>Zatrzymywanie po bieżącej instalacji...</value>

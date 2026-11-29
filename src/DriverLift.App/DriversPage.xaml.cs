@@ -34,7 +34,9 @@ public sealed partial class DriversPage : Page
         if (AppConfig.LoadError is { } settingsError)
         {
             // WHY a warning: with the defaults, updates the user chose to ignore are listed and selected again.
-            WarningBar.Message = Strings.Format("Warning_Settings", settingsError);
+            // WHY appended: both warnings matter, and the bar shows one message.
+            string settingsWarning = Strings.Format("Warning_Settings", settingsError);
+            WarningBar.Message = WarningBar.IsOpen ? WarningBar.Message + "\n" + settingsWarning : settingsWarning;
             WarningBar.IsOpen = true;
         }
 
@@ -160,7 +162,12 @@ public sealed partial class DriversPage : Page
         int upToDate = run.Results.Count(r => r.Status == DeviceStatus.UpToDate);
         int nothing = run.Results.Count(r => r.Status == DeviceStatus.NotFound);
         int failed = run.Results.Count(r => r.Status == DeviceStatus.Error);
-        ResultsSummary.Text = updates == 0 ? Strings.Get("Results_NoUpdates") : Strings.Format("Results_Updates", updates);
+        ResultsSummary.Text = updates switch
+        {
+            0 => Strings.Get("Results_NoUpdates"),
+            1 => Strings.Get("Results_OneUpdate"),
+            _ => Strings.Format("Results_Updates", updates),
+        };
         ResultsDetail.Text = Strings.Format("Results_Detail", run.Results.Count, upToDate, nothing)
             + (ignored > 0 ? " " + Strings.Format("Results_Ignored", ignored) : "")
             + (failed > 0 ? " " + Strings.Format("Results_Failed", failed) : "");
