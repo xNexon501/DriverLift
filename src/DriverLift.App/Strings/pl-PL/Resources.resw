@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Start_Title.Text" xml:space="preserve">
+    <value>Aktualne sterowniki z oficjalnych źródeł</value>
+  </data>
+  <data name="Start_Body.Text" xml:space="preserve">
+    <value>DriverLift skanuje sprzęt i szuka nowszych sterowników wyłącznie w oficjalnych źródłach: Windows Update i Microsoft Update Catalog. Przed instalacją każdy pakiet jest sprawdzany pod kątem poprawnego podpisu.</value>
+  </data>
+  <data name="Start_ScanButton.Content" xml:space="preserve">
+    <value>Skanuj mój komputer</value>
+  </data>
+  <data name="Start_Consent.Text" xml:space="preserve">
+    <value>Skanowanie niczego nie zmienia. Nic nie zostanie zainstalowane bez Twojej zgody. Bez telemetrii, bez reklam.</value>
+  </data>
+  <data name="Common_Cancel.Content" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="Results_ScanAgain.Content" xml:space="preserve">
+    <value>Skanuj ponownie</value>
+  </data>
+  <data name="Check_Scanning" xml:space="preserve">
+    <value>Skanowanie sprzętu...</value>
+  </data>
+  <data name="Check_Cancelling" xml:space="preserve">
+    <value>Anulowanie...</value>
+  </data>
+  <data name="Check_WindowsUpdate" xml:space="preserve">
+    <value>Pytanie Windows Update o urządzenia ({0})...</value>
+  </data>
+  <data name="Check_Catalog" xml:space="preserve">
+    <value>Sprawdzanie urządzeń w Microsoft Update Catalog ({0})...</value>
+  </data>
+  <data name="Warning_ComSecurity" xml:space="preserve">
+    <value>Nie udało się przygotować ustawień zabezpieczeń Windows dla tej aplikacji, więc utworzenie punktu przywracania może się nie powieść.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Coś poszło nie tak</value>
+  </data>
+  <data name="Error_Architecture" xml:space="preserve">
+    <value>Ta architektura procesora ({0}) nie jest obsługiwana.</value>
+  </data>
+  <data name="Results_CheckRest.Content" xml:space="preserve">
+    <value>Sprawdź resztę</value>
+  </data>
+  <data name="Results_SelectAll.Content" xml:space="preserve">
+    <value>Zaznacz wszystko</value>
+  </data>
+  <data name="Results_UpdateSelected.Content" xml:space="preserve">
+    <value>Aktualizuj zaznaczone</value>
+  </data>
+  <data name="Results_Updates" xml:space="preserve">
+    <value>Znalezione aktualizacje sterowników: {0}</value>
+  </data>
+  <data name="Results_NoUpdates" xml:space="preserve">
+    <value>Nie znaleziono aktualizacji sterowników</value>
+  </data>
+  <data name="Results_Detail" xml:space="preserve">
+    <value>Sprawdzone urządzenia: {0}. Aktualne: {1}, bez nowszego sterownika w oficjalnych źródłach: {2}.</value>
+  </data>
+  <data name="Results_Failed" xml:space="preserve">
+    <value>Sprawdzenie nie powiodło się dla urządzeń: {0}.</value>
+  </data>
+  <data name="Results_NotChecked" xml:space="preserve">
+    <value>Jeszcze niesprawdzone urządzenia: {0}. Microsoft Update Catalog odpowiada tylko na kilka zapytań co 5 minut. Resztę sprawdzisz, gdy przycisk stanie się aktywny.</value>
+  </data>
+  <data name="Results_Selected" xml:space="preserve">
+    <value>Zaznaczone: {0}</value>
+  </data>
+  <data name="Warning_WindowsUpdateFailed" xml:space="preserve">
+    <value>Nie udało się zapytać Windows Update, więc na liście brakuje jego sterowników.</value>
+  </data>
+  <data name="Section_MissingDriver" xml:space="preserve">
+    <value>Brakujące sterowniki</value>
+  </data>
+  <data name="Section_Recommended" xml:space="preserve">
+    <value>Zalecane aktualizacje</value>
+  </data>
+  <data name="Section_Optional" xml:space="preserve">
+    <value>Opcjonalne</value>
+  </data>
+  <data name="Section_UpToDate" xml:space="preserve">
+    <value>Aktualne</value>
+  </data>
+  <data name="Section_NoDriverFound" xml:space="preserve">
+    <value>Urządzenia z problemem, bez oferty sterownika</value>
+  </data>
+  <data name="Row_NoDriver" xml:space="preserve">
+    <value>brak sterownika</value>
+  </data>
+  <data name="Row_SharedId" xml:space="preserve">
+    <value>Nie można zainstalować: inne urządzenia ({0}) mają ten sam identyfikator sprzętu i Windows zmieniłby też ich sterownik, bez kopii zapasowej.</value>
+  </data>
+  <data name="Row_ManualOnly" xml:space="preserve">
+    <value>Kontroler dysków: aktualizuj tylko w razie potrzeby. Zły sterownik dysku może uniemożliwić uruchomienie Windows.</value>
+  </data>
+  <data name="Row_CheckFailed" xml:space="preserve">
+    <value>Sprawdzenie nie powiodło się: {0}</value>
+  </data>
+  <data name="Row_NotChecked" xml:space="preserve">
+    <value>Jeszcze niesprawdzone</value>
+  </data>
+  <data name="Details_Device" xml:space="preserve">
+    <value>Urządzenie</value>
+  </data>
+  <data name="Details_Class" xml:space="preserve">
+    <value>Klasa</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Zainstalowany</value>
+  </data>
+  <data name="Details_Package" xml:space="preserve">
+    <value>Pakiet</value>
+  </data>
+  <data name="Details_MatchedId" xml:space="preserve">
+    <value>Dopasowany ID</value>
+  </data>
+  <data name="Details_Update" xml:space="preserve">
+    <value>Aktualizacja</value>
+  </data>
+  <data name="Update_Stop.Content" xml:space="preserve">
+    <value>Zatrzymaj</value>
+  </data>
+  <data name="Update_RestartNow.Content" xml:space="preserve">
+    <value>Uruchom ponownie teraz</value>
+  </data>
+  <data name="Update_ScanAgain.Content" xml:space="preserve">
+    <value>Skanuj ponownie</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="Confirm_Title" xml:space="preserve">
+    <value>Zainstalować aktualizacje sterowników ({0})?</value>
+  </data>
+  <data name="Confirm_More" xml:space="preserve">
+    <value>- i jeszcze {0}</value>
+  </data>
+  <data name="Confirm_Body" xml:space="preserve">
+    <value>DriverLift najpierw tworzy punkt przywracania systemu i robi kopię zapasową każdego zastępowanego sterownika. Podczas wymiany sterownika urządzenie może na chwilę przestać działać: ekran może mignąć, a sieć na moment się rozłączyć.</value>
+  </data>
+  <data name="Confirm_StorageWarning" xml:space="preserve">
+    <value>Zaznaczono sterownik kontrolera dysków. Jeśli nie będzie działał z Twoim komputerem, Windows może się nie uruchomić. Punkt przywracania pozwala to cofnąć.</value>
+  </data>
+  <data name="Confirm_AutoRestart" xml:space="preserve">
+    <value>Uruchom ponownie automatycznie po zakończeniu</value>
+  </data>
+  <data name="Confirm_Install" xml:space="preserve">
+    <value>Zainstaluj</value>
+  </data>
+  <data name="RestoreOff_Title" xml:space="preserve">
+    <value>Przywracanie systemu jest wyłączone</value>
+  </data>
+  <data name="RestoreOff_Body" xml:space="preserve">
+    <value>Przed instalacją sterowników DriverLift tworzy punkt przywracania, żeby można było przywrócić poprzedni stan Windows. Przywracanie systemu jest wyłączone na tym komputerze. Włączyć je dla dysku systemowego? Windows zarezerwuje wtedy trochę miejsca na punkty przywracania.</value>
+  </data>
+  <data name="RestoreOff_PolicyBody" xml:space="preserve">
+    <value>Przywracanie systemu jest wyłączone przez zasady na tym komputerze (ustawione przez administratora lub organizację), więc DriverLift go nie włączy. Możesz instalować bez punktu przywracania: DriverLift nadal robi kopię zapasową każdego zastępowanego sterownika.</value>
+  </data>
+  <data name="RestoreOff_TurnOn" xml:space="preserve">
+    <value>Włącz i kontynuuj</value>
+  </data>
+  <data name="RestoreOff_Without" xml:space="preserve">
+    <value>Kontynuuj bez punktu przywracania</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Aktualizacja sterowników ({0})</value>
+  </data>
+  <data name="Update_Starting" xml:space="preserve">
+    <value>Pobieranie...</value>
+  </data>
+  <data name="Update_Installing" xml:space="preserve">
+    <value>Instalowanie: {0}...</value>
+  </data>
+  <data name="Update_Stopping" xml:space="preserve">
+    <value>Zatrzymywanie po bieżącej instalacji...</value>
+  </data>
+  <data name="Item_Queued" xml:space="preserve">
+    <value>Oczekuje</value>
+  </data>
+  <data name="Item_Downloading" xml:space="preserve">
+    <value>Pobieranie...</value>
+  </data>
+  <data name="Item_DownloadingOf" xml:space="preserve">
+    <value>Pobieranie {0} z {1} MB</value>
+  </data>
+  <data name="Item_DownloadingBytes" xml:space="preserve">
+    <value>Pobieranie {0} MB</value>
+  </data>
+  <data name="Item_Downloaded" xml:space="preserve">
+    <value>Pobrano, czeka na swoją kolej</value>
+  </data>
+  <data name="Item_Verifying" xml:space="preserve">
+    <value>Sprawdzanie skrótu, podpisów i INF...</value>
+  </data>
+  <data name="Item_WaitingForDownloads" xml:space="preserve">
+    <value>Czeka na pozostałe pobierania (sieć może się rozłączyć podczas tej instalacji)</value>
+  </data>
+  <data name="Item_Installing" xml:space="preserve">
+    <value>Instalowanie...</value>
+  </data>
+  <data name="Result_Installed" xml:space="preserve">
+    <value>Zainstalowano</value>
+  </data>
+  <data name="Result_RebootRequired" xml:space="preserve">
+    <value>Zainstalowano, wymagany restart</value>
+  </data>
+  <data name="Result_KeptCurrent" xml:space="preserve">
+    <value>Nie zainstalowano, Windows zachował obecny sterownik</value>
+  </data>
+  <data name="Result_Failed" xml:space="preserve">
+    <value>Nie zainstalowano</value>
+  </data>
+  <data name="RestorePoint_Creating" xml:space="preserve">
+    <value>Tworzenie punktu przywracania...</value>
+  </data>
+  <data name="RestorePoint_TurningOn" xml:space="preserve">
+    <value>Włączanie przywracania systemu...</value>
+  </data>
+  <data name="RestorePoint_Created" xml:space="preserve">
+    <value>Utworzono punkt przywracania.</value>
+  </data>
+  <data name="RestorePoint_Reused" xml:space="preserve">
+    <value>Windows tworzy najwyżej jeden punkt przywracania na 24 godziny, więc zachował punkt z {0}. Obejmuje on też tę aktualizację.</value>
+  </data>
+  <data name="RestorePoint_ReusedNoTime" xml:space="preserve">
+    <value>Windows tworzy najwyżej jeden punkt przywracania na 24 godziny, więc zachował wcześniejszy. Obejmuje on też tę aktualizację.</value>
+  </data>
+  <data name="RestorePoint_Skipped" xml:space="preserve">
+    <value>Bez punktu przywracania (Twój wybór).</value>
+  </data>
+  <data name="Warning_RestorePointNotClosed" xml:space="preserve">
+    <value>Nie udało się zamknąć punktu przywracania. Windows może go odrzucić.</value>
+  </data>
+  <data name="Warning_WorkFolder" xml:space="preserve">
+    <value>Nie udało się usunąć {0}: {1}</value>
+  </data>
+  <data name="Summary_Installed" xml:space="preserve">
+    <value>zaktualizowano: {0}</value>
+  </data>
+  <data name="Summary_RebootRequired" xml:space="preserve">
+    <value>wymaga restartu: {0}</value>
+  </data>
+  <data name="Summary_KeptCurrent" xml:space="preserve">
+    <value>Windows zachował obecny sterownik: {0}</value>
+  </data>
+  <data name="Summary_Failed" xml:space="preserve">
+    <value>nie zainstalowano: {0}</value>
+  </data>
+  <data name="Summary_Done" xml:space="preserve">
+    <value>Gotowe ({0})</value>
+  </data>
+  <data name="Summary_Stopped" xml:space="preserve">
+    <value>Zatrzymano ({0})</value>
+  </data>
+  <data name="Summary_NoRestorePoint" xml:space="preserve">
+    <value>Nic nie zainstalowano</value>
+  </data>
+  <data name="Summary_NoRestorePointWhy" xml:space="preserve">
+    <value>Nie udało się utworzyć punktu przywracania ({0}).</value>
+  </data>
+  <data name="Summary_RestartToFinish" xml:space="preserve">
+    <value>Uruchom ponownie Windows, aby dokończyć aktualizację.</value>
+  </data>
+  <data name="Restart_Title" xml:space="preserve">
+    <value>Ponowne uruchamianie Windows</value>
+  </data>
+  <data name="Restart_Countdown" xml:space="preserve">
+    <value>Windows uruchomi się ponownie za {0} s, aby dokończyć aktualizację sterowników. Zapisz pracę w innych aplikacjach.</value>
+  </data>
+  <data name="Restart_Now" xml:space="preserve">
+    <value>Uruchom ponownie teraz</value>
+  </data>
+  <data name="Error_LockHeld" xml:space="preserve">
+    <value>Trwa inna aktualizacja lub przywracanie DriverLift.</value>
+  </data>
+  <data name="Error_History" xml:space="preserve">
+    <value>Nie udało się odczytać historii aktualizacji, więc nic nie zainstalowano: {0}</value>
+  </data>
+  <data name="Error_Restart" xml:space="preserve">
+    <value>Nie udało się ponownie uruchomić Windows: {0}. Zrób to z menu Start.</value>
+  </data>
+  <data name="Result_Cancelled" xml:space="preserve">
+    <value>Anulowano, nie zainstalowano</value>
+  </data>
+  <data name="Result_NoRestorePoint" xml:space="preserve">
+    <value>Nie zainstalowano: brak punktu przywracania</value>
+  </data>
+  <data name="RestorePoint_Off" xml:space="preserve">
+    <value>Przywracanie systemu jest wyłączone.</value>
+  </data>
+  <data name="RestorePoint_OffByPolicy" xml:space="preserve">
+    <value>Przywracanie systemu jest wyłączone przez zasady.</value>
+  </data>
+  <data name="RestorePoint_None" xml:space="preserve">
+    <value>Nie utworzono punktu przywracania.</value>
+  </data>
+  <data name="Nav_Drivers.Content" xml:space="preserve">
+    <value>Sterowniki</value>
+  </data>
+  <data name="Nav_History.Content" xml:space="preserve">
+    <value>Historia</value>
+  </data>
+  <data name="History_Title.Text" xml:space="preserve">
+    <value>Historia</value>
+  </data>
+  <data name="History_Body.Text" xml:space="preserve">
+    <value>Każda zmiana sterownika wykonana przez DriverLift na tym komputerze. Dla najnowszej zmiany na urządzeniu możesz przywrócić poprzedni sterownik.</value>
+  </data>
+  <data name="History_Refresh.Content" xml:space="preserve">
+    <value>Odśwież</value>
+  </data>
+  <data name="History_Restore.Content" xml:space="preserve">
+    <value>Przywróć poprzedni sterownik</value>
+  </data>
+  <data name="History_Empty.Text" xml:space="preserve">
+    <value>Brak zmian sterowników.</value>
+  </data>
+  <data name="History_RunInProgress" xml:space="preserve">
+    <value>Trwa aktualizacja lub przywracanie. Odśwież historię, gdy się zakończy.</value>
+  </data>
+  <data name="History_LoadError" xml:space="preserve">
+    <value>Nie udało się odczytać historii: {0}</value>
+  </data>
+  <data name="Restore_Title" xml:space="preserve">
+    <value>Przywrócić poprzedni sterownik?</value>
+  </data>
+  <data name="Restore_Body" xml:space="preserve">
+    <value>{0} wróci ze sterownika {1} do {2}, czyli sterownika sprzed aktualizacji. Urządzenie może na chwilę przestać działać, gdy Windows go instaluje.</value>
+  </data>
+  <data name="Restore_Confirm" xml:space="preserve">
+    <value>Przywróć</value>
+  </data>
+  <data name="Restore_Checking" xml:space="preserve">
+    <value>Sprawdzanie zapisanego sterownika: {0}...</value>
+  </data>
+  <data name="Restore_Installing" xml:space="preserve">
+    <value>Instalowanie poprzedniego sterownika: {0}...</value>
+  </data>
+  <data name="Restore_NotRestored" xml:space="preserve">
+    <value>Nie przywrócono</value>
+  </data>
+  <data name="Restore_Done" xml:space="preserve">
+    <value>Przywrócono poprzedni sterownik</value>
+  </data>
+  <data name="Restore_Restart" xml:space="preserve">
+    <value>Uruchom ponownie Windows, aby dokończyć</value>
+  </data>
+  <data name="Restore_DoneBody" xml:space="preserve">
+    <value>{0} ma teraz sterownik {1}.</value>
+  </data>
+  <data name="Result_RolledBack" xml:space="preserve">
+    <value>Przywrócono poprzedni sterownik</value>
+  </data>
+  <data name="Result_RollbackFailed" xml:space="preserve">
+    <value>Przywracanie nie powiodło się</value>
+  </data>
+  <data name="Details_OldDriver" xml:space="preserve">
+    <value>Przed</value>
+  </data>
+  <data name="Details_NewDriver" xml:space="preserve">
+    <value>Po</value>
+  </data>
+  <data name="Details_Source" xml:space="preserve">
+    <value>Źródło</value>
+  </data>
+  <data name="Details_Backup" xml:space="preserve">
+    <value>Kopia zapasowa</value>
+  </data>
+  <data name="Details_NoBackup" xml:space="preserve">
+    <value>brak (sterownik wbudowany zostaje w Windows)</value>
+  </data>
+  <data name="Details_RestorePoint" xml:space="preserve">
+    <value>Punkt przywracania</value>
+  </data>
+  <data name="Details_None" xml:space="preserve">
+    <value>brak</value>
+  </data>
+  <data name="Details_Entry" xml:space="preserve">
+    <value>Wpis</value>
+  </data>
+  <data name="Section_Ignored" xml:space="preserve">
+    <value>Ignorowane</value>
+  </data>
+  <data name="Results_Ignored" xml:space="preserve">
+    <value>Ignorowane: {0}.</value>
+  </data>
+  <data name="Row_IgnoreDevice.Content" xml:space="preserve">
+    <value>Ignoruj to urządzenie</value>
+  </data>
+  <data name="Row_IgnoreVersion" xml:space="preserve">
+    <value>Ignoruj wersję {0}</value>
+  </data>
+  <data name="Row_StopIgnoring.Content" xml:space="preserve">
+    <value>Przestań ignorować</value>
+  </data>
+  <data name="Row_IgnoredDevice" xml:space="preserve">
+    <value>Ignorowane: żadnych aktualizacji dla tego urządzenia.</value>
+  </data>
+  <data name="Row_IgnoredVersion" xml:space="preserve">
+    <value>Ignorowana wersja {0}. Inna wersja znów się pokaże.</value>
+  </data>
+  <data name="Warning_Settings" xml:space="preserve">
+    <value>Nie udało się odczytać ustawień ({0}). DriverLift używa domyślnych, więc ignorowane aktualizacje znów są na liście i są zaznaczone.</value>
+  </data>
+  <data name="Error_SaveSettings" xml:space="preserve">
+    <value>Nie udało się zapisać ustawień: {0}</value>
+  </data>
+  <data name="Close_Title" xml:space="preserve">
+    <value>Trwa instalacja sterowników</value>
+  </data>
+  <data name="Close_Body" xml:space="preserve">
+    <value>"Zatrzymaj i zamknij" przerywa pobieranie, pozwala dokończyć instalację bieżącego sterownika i zamyka DriverLift. Pozostałe nie zostaną zainstalowane.</value>
+  </data>
+  <data name="Close_Stop" xml:space="preserve">
+    <value>Zatrzymaj i zamknij</value>
+  </data>
+  <data name="Close_KeepRunning" xml:space="preserve">
+    <value>Kontynuuj</value>
+  </data>
+  <data name="Restore_ClosingNote" xml:space="preserve">
+    <value>DriverLift zamknie się po zakończeniu.</value>
+  </data>
+  <data name="Settings_Title.Text" xml:space="preserve">
+    <value>Ustawienia</value>
+  </data>
+  <data name="Settings_LanguageHeader.Text" xml:space="preserve">
+    <value>Język</value>
+  </data>
+  <data name="Settings_LanguageWindows" xml:space="preserve">
+    <value>Język Windows ({0})</value>
+  </data>
+  <data name="Settings_LanguageEnglish.Content" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Settings_LanguagePolish.Content" xml:space="preserve">
+    <value>Polski</value>
+  </data>
+  <data name="Settings_LanguageRestart.Message" xml:space="preserve">
+    <value>Nowy język zacznie działać po ponownym uruchomieniu DriverLift.</value>
+  </data>
+  <data name="Settings_RestartApp.Content" xml:space="preserve">
+    <value>Uruchom DriverLift ponownie</value>
+  </data>
+  <data name="Error_RestartApp" xml:space="preserve">
+    <value>Nie udało się ponownie uruchomić DriverLift: {0}</value>
+  </data>
+  <data name="Settings_UpdatesHeader.Text" xml:space="preserve">
+    <value>Sterowniki kontrolerów dysków</value>
+  </data>
+  <data name="Settings_Storage.Header" xml:space="preserve">
+    <value>Zaznaczaj sterowniki kontrolerów dysków razem z innymi aktualizacjami</value>
+  </data>
+  <data name="Settings_StorageBody.Text" xml:space="preserve">
+    <value>Domyślnie wyłączone: zły sterownik kontrolera dysków może uniemożliwić uruchomienie Windows, więc zaznaczasz je pojedynczo. Po włączeniu są zaznaczane jak inne aktualizacje, także przez "driverlift update" bez --device. Ostrzeżenie przed instalacją zostaje.</value>
+  </data>
+  <data name="Settings_IgnoredHeader.Text" xml:space="preserve">
+    <value>Ignorowane aktualizacje</value>
+  </data>
+  <data name="Settings_IgnoredBody.Text" xml:space="preserve">
+    <value>Urządzenie albo jedną jego wersję zignorujesz w szczegółach wiersza na liście wyników. Ignorowane aktualizacje nigdy nie są zaznaczane ani instalowane, także przez "driverlift update", chyba że wskażesz urządzenie przez --device.</value>
+  </data>
+  <data name="Settings_IgnoredEmpty.Text" xml:space="preserve">
+    <value>Nic nie jest ignorowane.</value>
+  </data>
+  <data name="Settings_IgnoredRemove.Content" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="Settings_IgnoredAll" xml:space="preserve">
+    <value>Wszystkie aktualizacje tego urządzenia</value>
+  </data>
+  <data name="Settings_IgnoredVersion" xml:space="preserve">
+    <value>Wersja {0}</value>
+  </data>
+  <data name="Settings_Storage.OnContent" xml:space="preserve">
+    <value>Włączone</value>
+  </data>
+  <data name="Settings_Storage.OffContent" xml:space="preserve">
+    <value>Wyłączone</value>
+  </data>
+</root>
