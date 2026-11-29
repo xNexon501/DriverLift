@@ -1,15 +1,45 @@
+using System.ComponentModel;
+using System.Text;
+using DriverLift.Cli;
 using DriverLift.Core;
 
-// Stage 0 skeleton: only --version and help. Commands (scan, export-dump, ...) arrive in Stage 1.
-if (args is ["--version"])
+// Device names often contain non-ASCII characters (trademark signs, localized names), and JSON must be UTF-8.
+Console.OutputEncoding = Encoding.UTF8;
+
+try
+{
+    return args switch
+    {
+        ["--version"] => PrintVersion(),
+        [] or ["--help"] or ["-h"] => PrintUsage(Console.Out, 0),
+        ["scan", .. var rest] => Commands.Scan(rest),
+        ["export-dump", .. var rest] => Commands.ExportDump(rest),
+        _ => PrintUsage(Console.Error, 1),
+    };
+}
+catch (Exception ex) when (ex is Win32Exception or PlatformNotSupportedException or UnauthorizedAccessException or IOException)
+{
+    Console.Error.WriteLine($"Error: {ex.Message}");
+    return 2;
+}
+
+static int PrintVersion()
 {
     Console.WriteLine($"{ProductInfo.Name} {ProductInfo.Version}");
     return 0;
 }
 
-Console.WriteLine($"{ProductInfo.Name} {ProductInfo.Version} - {ProductInfo.Tagline}");
-Console.WriteLine();
-Console.WriteLine("Usage: driverlift --version");
-Console.WriteLine("No other commands yet.");
-
-return args.Length == 0 || args is ["--help"] || args is ["-h"] ? 0 : 1;
+static int PrintUsage(TextWriter writer, int exitCode)
+{
+    writer.WriteLine($"{ProductInfo.Name} {ProductInfo.Version} - {ProductInfo.Tagline}");
+    writer.WriteLine();
+    writer.WriteLine("Usage:");
+    writer.WriteLine("  driverlift scan [--all] [--json]");
+    writer.WriteLine("      List devices like Device Manager does. --all also lists hidden devices.");
+    writer.WriteLine("      --json prints every present device as JSON (not anonymized).");
+    writer.WriteLine("  driverlift export-dump [<file>] [--no-anonymize]");
+    writer.WriteLine("      Save a hardware dump to a JSON file. Serial numbers, MAC addresses and");
+    writer.WriteLine("      personal device names are removed unless --no-anonymize is given.");
+    writer.WriteLine("  driverlift --version");
+    return exitCode;
+}
