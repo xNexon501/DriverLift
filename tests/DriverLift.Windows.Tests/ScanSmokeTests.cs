@@ -40,12 +40,26 @@ public class ScanSmokeTests
     }
 
     [Fact]
-    public void WindowsAssembly_DoesNotReferenceWmi()
+    public void OnlyTheRestorePointListUsesWmi()
     {
-        // Hard rule: hardware data comes from SetupAPI/CfgMgr32, never WMI.
-        var references = typeof(DeviceScanner).Assembly.GetReferencedAssemblies().Select(a => a.Name);
+        // Hard rule: hardware data comes from SetupAPI/CfgMgr32, never WMI. The one allowed WMI use is listing
+        // System Restore points (no other documented way exists), kept in a single source file.
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "DriverLift.slnx")))
+        {
+            root = root.Parent;
+        }
 
-        Assert.DoesNotContain("System.Management", references);
-        Assert.DoesNotContain("Microsoft.Management.Infrastructure", references);
+        Assert.NotNull(root);
+        var users = Directory.EnumerateFiles(Path.Combine(root.FullName, "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
+                && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
+            .Where(f => File.ReadAllText(f) is var text
+                && (text.Contains("System.Management", StringComparison.Ordinal)
+                    || text.Contains("Microsoft.Management.Infrastructure", StringComparison.Ordinal)))
+            .Select(f => Path.GetRelativePath(root.FullName, f).Replace('\\', '/'))
+            .ToList();
+
+        Assert.Equal(["src/DriverLift.Windows/RestorePoint.cs"], users);
     }
 }

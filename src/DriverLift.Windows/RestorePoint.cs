@@ -1,7 +1,8 @@
+using System.Globalization;
+using System.Management;
 using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
-using Microsoft.Win32;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Security;
@@ -12,7 +13,14 @@ namespace DriverLift.Windows;
 
 public enum RestorePointResult
 {
+    /// <summary>A new restore point was created for this run.</summary>
     Created,
+
+    /// <summary>
+    /// Windows kept an existing restore point instead of creating one. By default it creates at most one per 24 hours;
+    /// a skipped call still succeeds and returns the existing point's sequence number.
+    /// </summary>
+    Reused,
 
     /// <summary>System Restore is turned off (STATEMGRSTATUS ERROR_SERVICE_DISABLED).</summary>
     Disabled,
@@ -20,19 +28,25 @@ public enum RestorePointResult
     Failed,
 }
 
-/// <summary>An open restore point (BEGIN_SYSTEM_CHANGE sent); end it once the installs are done.</summary>
-public sealed record RestorePointHandle(long SequenceNumber);
+/// <summary>
+/// The restore point a run relies on. <see cref="CreatedHere"/> is false for a point Windows reused: that point
+/// belongs to someone else and is never ended or changed.
+/// </summary>
+public sealed record RestorePointHandle(long SequenceNumber, bool CreatedHere, DateTimeOffset? CreationTime = null);
+
+/// <summary>One existing restore point, as WMI lists it.</summary>
+public sealed record RestorePointInfo(long SequenceNumber, string Description, DateTimeOffset? CreationTime);
 
 /// <summary>
 /// System Restore points through <c>SRSetRestorePointW</c> (srclient.dll, as the docs say; loaded on first use).
-/// WHY the frequency setting: by default Windows silently reuses a restore point from the last 24 hours (the call
-/// still succeeds), so a second update on the same day would have no restore point of its own. For the call,
-/// <c>SystemRestorePointCreationFrequency</c> is set to 0 and put back afterwards.
+/// WHY no workaround for the 24 hour limit: setting <c>SystemRestorePointCreationFrequency</c> around the call was
+/// tried and has no effect (tested in a VM: System Restore reads the value when its service starts, points were only
+/// created after a reboot). Instead a reused point is detected and reported, and the app never writes that value.
 /// </summary>
 public static unsafe class RestorePoint
 {
-    private const string SystemRestoreKey = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore";
-    private const string FrequencyValue = "SystemRestorePointCreationFrequency";
+    /// <summary>Local WMI query; generous, but a broken WMI service must not hang an update run.</summary>
+    private static readonly TimeSpan _listTimeout = TimeSpan.FromSeconds(60);
 
     /// <summary>
     /// Sets up process-wide COM security the way System Restore needs it: the docs require that NetworkService,
@@ -101,10 +115,25 @@ public static unsafe class RestorePoint
         return true;
     }
 
-    /// <summary>Creates a restore point before driver installs (BEGIN_SYSTEM_CHANGE, DEVICE_DRIVER_INSTALL).</summary>
+    /// <summary>
+    /// Creates a restore point before driver installs (BEGIN_SYSTEM_CHANGE, DEVICE_DRIVER_INSTALL), or reports the
+    /// existing point Windows reused instead.
+    /// </summary>
     public static (RestorePointResult Result, RestorePointHandle? Handle, string? Error) Begin(string description)
     {
         ArgumentException.ThrowIfNullOrEmpty(description);
+        IReadOnlyList<RestorePointInfo> before;
+        try
+        {
+            before = List();
+        }
+        catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException)
+        {
+            // WHY not call System Restore anyway: without the list a reused point would look like a new one, and
+            // ending it would touch a point this run didn't make.
+            return (RestorePointResult.Failed, null, $"could not read the list of restore points: {ex.Message}");
+        }
+
         var info = new RESTOREPOINTINFOW
         {
             dwEventType = RESTOREPOINTINFO_EVENT_TYPE.BEGIN_SYSTEM_CHANGE,
@@ -114,15 +143,13 @@ public static unsafe class RestorePoint
         SetDescription(ref info, description);
 
         STATEMGRSTATUS status;
-        bool ok;
-        using (new FrequencyOverride())
-        {
-            ok = SRSetRestorePointW(&info, &status);
-        }
-
+        bool ok = SRSetRestorePointW(&info, &status);
         if (ok && status.nStatus == WIN32_ERROR.ERROR_SUCCESS)
         {
-            return (RestorePointResult.Created, new RestorePointHandle(status.llSequenceNumber), null);
+            var reused = FindReused(status.llSequenceNumber, before);
+            return reused is null
+                ? (RestorePointResult.Created, new RestorePointHandle(status.llSequenceNumber, CreatedHere: true), null)
+                : (RestorePointResult.Reused, new RestorePointHandle(reused.SequenceNumber, CreatedHere: false, reused.CreationTime), null);
         }
 
         return status.nStatus == WIN32_ERROR.ERROR_SERVICE_DISABLED
@@ -131,20 +158,87 @@ public static unsafe class RestorePoint
     }
 
     /// <summary>
-    /// Closes the restore point (END_SYSTEM_CHANGE). With <paramref name="nothingChanged"/> it is cancelled instead
-    /// (CANCELLED_OPERATION), so a run that installed nothing leaves no restore point behind.
+    /// The existing point a successful BEGIN call returned, or null when the returned number is new. WHY by number:
+    /// a new point gets a sequence number above every existing one (seen in the VM: 1, 2, 4, 5, numbers are never
+    /// handed out again), while a skipped call returns an existing point's number.
     /// </summary>
-    public static bool End(RestorePointHandle handle, bool nothingChanged)
+    internal static RestorePointInfo? FindReused(long returnedSequenceNumber, IReadOnlyList<RestorePointInfo> before)
+    {
+        if (before.Count == 0 || returnedSequenceNumber > before.Max(p => p.SequenceNumber))
+        {
+            return null;
+        }
+
+        return before.FirstOrDefault(p => p.SequenceNumber == returnedSequenceNumber)
+            ?? new RestorePointInfo(returnedSequenceNumber, "", null);
+    }
+
+    /// <summary>
+    /// Closes a restore point this run created (END_SYSTEM_CHANGE). WHY never cancelled (CANCELLED_OPERATION), even
+    /// when nothing got installed: in a VM test a cancelled point stayed while the next point vanished, and an extra
+    /// restore point is harmless.
+    /// </summary>
+    public static bool End(RestorePointHandle handle)
     {
         ArgumentNullException.ThrowIfNull(handle);
+        if (!handle.CreatedHere)
+        {
+            throw new ArgumentException("Only a restore point this run created can be ended.", nameof(handle));
+        }
+
         var info = new RESTOREPOINTINFOW
         {
             dwEventType = RESTOREPOINTINFO_EVENT_TYPE.END_SYSTEM_CHANGE,
-            dwRestorePtType = nothingChanged ? RESTOREPOINTINFO_TYPE.CANCELLED_OPERATION : RESTOREPOINTINFO_TYPE.DEVICE_DRIVER_INSTALL,
+            dwRestorePtType = RESTOREPOINTINFO_TYPE.DEVICE_DRIVER_INSTALL,
             llSequenceNumber = handle.SequenceNumber,
         };
         STATEMGRSTATUS status;
         return SRSetRestorePointW(&info, &status) && status.nStatus == WIN32_ERROR.ERROR_SUCCESS;
+    }
+
+    /// <summary>
+    /// Existing restore points. WHY WMI: the <c>SystemRestore</c> class in <c>root\default</c> is the only documented
+    /// way to list them (the hardware scan never uses WMI; this is a separate, small read).
+    /// </summary>
+    public static IReadOnlyList<RestorePointInfo> List()
+    {
+        var options = new System.Management.EnumerationOptions { Timeout = _listTimeout, ReturnImmediately = true, Rewindable = false };
+        using var searcher = new ManagementObjectSearcher(
+            new ManagementScope(@"\\.\root\default"),
+            new ObjectQuery("SELECT SequenceNumber, Description, CreationTime FROM SystemRestore"),
+            options);
+        using var results = searcher.Get();
+        var list = new List<RestorePointInfo>();
+        foreach (var item in results)
+        {
+            using (item)
+            {
+                list.Add(new RestorePointInfo(
+                    Convert.ToInt64(item["SequenceNumber"], CultureInfo.InvariantCulture),
+                    item["Description"] as string ?? "",
+                    ParseCimTime(item["CreationTime"] as string)));
+            }
+        }
+
+        return list;
+    }
+
+    /// <summary>CIM DATETIME (e.g. <c>20261129172613.138037-000</c>), or null when missing or malformed.</summary>
+    internal static DateTimeOffset? ParseCimTime(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return null;
+        }
+
+        try
+        {
+            return new DateTimeOffset(ManagementDateTimeConverter.ToDateTime(value));
+        }
+        catch (Exception ex) when (ex is ArgumentException or FormatException)
+        {
+            return null;
+        }
     }
 
     private static void SetDescription(ref RESTOREPOINTINFOW info, string description)
@@ -168,32 +262,6 @@ public static unsafe class RestorePoint
         byte* p = (byte*)NativeMemory.Alloc((nuint)bytes.Length);
         bytes.CopyTo(new Span<byte>(p, bytes.Length));
         return p;
-    }
-
-    /// <summary>Sets the creation frequency to 0 and restores the previous value (or its absence) on dispose.</summary>
-    private sealed class FrequencyOverride : IDisposable
-    {
-        private readonly object? _previous;
-
-        public FrequencyOverride()
-        {
-            using var key = Registry.LocalMachine.CreateSubKey(SystemRestoreKey, writable: true);
-            _previous = key.GetValue(FrequencyValue);
-            key.SetValue(FrequencyValue, 0, RegistryValueKind.DWord);
-        }
-
-        public void Dispose()
-        {
-            using var key = Registry.LocalMachine.CreateSubKey(SystemRestoreKey, writable: true);
-            if (_previous is int previous)
-            {
-                key.SetValue(FrequencyValue, previous, RegistryValueKind.DWord);
-            }
-            else
-            {
-                key.DeleteValue(FrequencyValue, throwOnMissingValue: false);
-            }
-        }
     }
 
     // WHY hand-written: the documentation names srclient.dll for SRSetRestorePointW. Structs are the generated ones

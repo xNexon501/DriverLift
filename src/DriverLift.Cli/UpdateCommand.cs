@@ -264,7 +264,13 @@ internal static class UpdateCommand
         {
             Console.Error.WriteLine("Creating a restore point...");
             var (result, handle, error) = RestorePoint.Begin($"{ProductInfo.Name}: driver updates");
-            if (result != RestorePointResult.Created)
+            if (result == RestorePointResult.Reused)
+            {
+                // WHY go on: the reused point is from before this run, so it still undoes these installs.
+                string when = handle!.CreationTime is { } time ? $" from {time.ToLocalTime():yyyy-MM-dd HH:mm}" : "";
+                Console.Error.WriteLine($"Windows creates at most one restore point per 24 hours, so it kept the existing one{when} (#{handle.SequenceNumber}). It also covers this run.");
+            }
+            else if (result != RestorePointResult.Created)
             {
                 Console.Error.WriteLine(result == RestorePointResult.Disabled
                     ? "Error: System Restore is turned off, so no restore point can be created. Nothing was installed. Turn System Restore on, or run again with --skip-restore-point."
@@ -280,7 +286,6 @@ internal static class UpdateCommand
             restorePoint = handle;
         }
 
-        bool changed = false;
         for (int i = 0; i < ready.Count; i++)
         {
             var p = ready[i];
@@ -312,11 +317,10 @@ internal static class UpdateCommand
                 InstallOutcome.NoDevice => (InstallResult.Failed, "the device is no longer present"),
                 _ => (InstallResult.Failed, attempt.Error),
             };
-            changed |= result is InstallResult.Installed or InstallResult.RebootRequired;
             Record(Entry(history, device, package.Offer, p.Source, backup, result, message, restorePoint, entryId));
         }
 
-        if (restorePoint is not null && !RestorePoint.End(restorePoint, nothingChanged: !changed))
+        if (restorePoint is { CreatedHere: true } && !RestorePoint.End(restorePoint))
         {
             Console.Error.WriteLine("Warning: could not close the restore point.");
         }
