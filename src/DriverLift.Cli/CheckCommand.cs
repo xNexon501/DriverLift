@@ -6,6 +6,7 @@ using DriverLift.Core;
 using DriverLift.Core.Drivers;
 using DriverLift.Core.Hardware;
 using DriverLift.Core.Inf;
+using DriverLift.Core.Settings;
 using DriverLift.Engine;
 using DriverLift.Sources.MicrosoftCatalog;
 using DriverLift.Sources.WindowsUpdate;
@@ -83,13 +84,22 @@ internal static class CheckCommand
             return 130;
         }
 
+        // WHY not an error: a check installs nothing, and without admin rights the settings folder can't be opened.
+        var settings = SettingsFile.Load(out string? settingsError);
+        if (settingsError is not null)
+        {
+            Console.Error.WriteLine(Elevation.IsElevated()
+                ? $"Warning: the settings could not be read ({settingsError}); ignored updates are listed as usual."
+                : "Note: settings are read only in an administrator terminal; ignored updates are listed as usual.");
+        }
+
         if (json)
         {
-            Console.WriteLine(JsonSerializer.Serialize(ToReport(dump, dumpPath is not null, platform, run.Results, run.Notes), _json.CheckReport));
+            Console.WriteLine(JsonSerializer.Serialize(ToReport(dump, dumpPath is not null, platform, run.Results, run.Notes, settings), _json.CheckReport));
         }
         else
         {
-            PrintReport(run.Results, run.Notes);
+            PrintReport(run.Results, run.Notes, settings);
         }
 
         return run.WuaFailed || run.Results.Any(r => r.Error is not null) ? 3 : 0;
@@ -135,7 +145,7 @@ internal static class CheckCommand
         _ => "not-found",
     };
 
-    internal static void PrintReport(IReadOnlyList<DeviceResult> results, IReadOnlyList<string> notes)
+    internal static void PrintReport(IReadOnlyList<DeviceResult> results, IReadOnlyList<string> notes, AppSettings settings)
     {
         var updates = results
             .Where(r => r.Check is { Status: UpdateStatus.UpdateAvailable })
@@ -158,6 +168,11 @@ internal static class CheckCommand
                 if (check.ManualOnly)
                 {
                     Console.WriteLine("     Storage controller: manual install only.");
+                }
+
+                if (settings.IgnoreRuleFor(check) is { } rule)
+                {
+                    Console.WriteLine(rule.Version is null ? "     Ignored (this device): 'update' leaves it out." : "     Ignored (this version): 'update' leaves it out.");
                 }
             }
 
@@ -193,7 +208,7 @@ internal static class CheckCommand
         Console.WriteLine("Read-only check: nothing was downloaded or installed. Details: driverlift check --json");
     }
 
-    private static CheckReport ToReport(HardwareDump dump, bool fromDump, TargetPlatform platform, IReadOnlyList<DeviceResult> results, IReadOnlyList<string> notes) => new()
+    private static CheckReport ToReport(HardwareDump dump, bool fromDump, TargetPlatform platform, IReadOnlyList<DeviceResult> results, IReadOnlyList<string> notes, AppSettings settings) => new()
     {
         CreatedUtc = DateTimeOffset.UtcNow,
         ToolVersion = ProductInfo.Version,
@@ -208,6 +223,7 @@ internal static class CheckCommand
             Status = StatusOf(r),
             Error = r.Error,
             ManualOnly = r.Check?.ManualOnly == true ? true : null,
+            Ignored = r.Check is { } ic && settings.IgnoreRuleFor(ic) is not null ? true : null,
             Installed = r.Device.Driver is { } d
                 ? new InstalledReport(d.Version, Date(d.Date), d.Provider, d.InfPath, d.MatchingDeviceId)
                 : null,
@@ -257,6 +273,9 @@ internal sealed record DeviceReport
     public string? Error { get; init; }
 
     public bool? ManualOnly { get; init; }
+
+    /// <summary>True when the settings ignore this update (the device or this version).</summary>
+    public bool? Ignored { get; init; }
 
     public InstalledReport? Installed { get; init; }
 

@@ -1,6 +1,7 @@
 using DriverLift.Core.Drivers;
 using DriverLift.Core.History;
 using DriverLift.Core.Inf;
+using DriverLift.Core.Settings;
 using DriverLift.Engine;
 using DriverLift.Windows;
 
@@ -69,6 +70,14 @@ internal static class UpdateCommand
             return 2;
         }
 
+        // WHY stop instead of using the defaults: they would install what the user chose to ignore.
+        var settings = SettingsFile.Load(out string? settingsError);
+        if (settingsError is not null)
+        {
+            Console.Error.WriteLine($"Error: the settings could not be read: {settingsError}");
+            return 2;
+        }
+
         using var cancel = new CancellationTokenSource();
         Console.CancelKeyPress += (_, e) =>
         {
@@ -79,7 +88,7 @@ internal static class UpdateCommand
         try
         {
             var run = new RunOptions(deviceIds.Count > 0 ? deviceIds : null, yes, skipRestorePoint, json, CheckCommand.Log(verbose));
-            return await UpdateAsync(run, history, cancel.Token).ConfigureAwait(false);
+            return await UpdateAsync(run, history, settings, cancel.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -91,7 +100,7 @@ internal static class UpdateCommand
 
     private sealed record RunOptions(IReadOnlyCollection<string>? DeviceIds, bool Yes, bool SkipRestorePoint, bool Json, Action<string>? Log);
 
-    private static async Task<int> UpdateAsync(RunOptions options, HistoryFile history, CancellationToken ct)
+    private static async Task<int> UpdateAsync(RunOptions options, HistoryFile history, AppSettings settings, CancellationToken ct)
     {
         var dump = UpdateChecker.TakeDump();
         if (TargetPlatform.FromSystemInfo(dump.System) is not { } platform)
@@ -102,7 +111,7 @@ internal static class UpdateCommand
 
         var check = await CheckCommand.CheckAsync(dump, platform, fromDump: false, options.Log, ct).ConfigureAwait(false);
         bool incomplete = PrintCheckGaps(check);
-        var plan = UpdatePlanner.Plan(check, dump.Devices, options.DeviceIds);
+        var plan = UpdatePlanner.Plan(check, dump.Devices, options.DeviceIds, settings);
         foreach (string id in plan.UnknownIds)
         {
             Console.Error.WriteLine($"Warning: no update for device '{id}'.");
@@ -115,11 +124,13 @@ internal static class UpdateCommand
 
         if (plan.Items.Count == 0)
         {
+            PrintIgnored(plan.Ignored);
             Console.WriteLine(incomplete ? "Nothing to install among the devices that could be checked." : "Nothing to install.");
             return plan.UnknownIds.Count > 0 || plan.Skipped.Count > 0 ? 1 : 0;
         }
 
         PrintPlan(plan.Items, plan.ManualOnlyAvailable, options.DeviceIds is null);
+        PrintIgnored(plan.Ignored);
         if (!options.Yes && !Confirm($"Install {plan.Items.Count} driver update(s)?"))
         {
             Console.WriteLine("Nothing installed.");
@@ -251,6 +262,14 @@ internal static class UpdateCommand
         }
 
         Console.WriteLine();
+    }
+
+    private static void PrintIgnored(int ignored)
+    {
+        if (ignored > 0)
+        {
+            Console.WriteLine($"{ignored} ignored update(s) left out (see Settings in the app): name them with --device to install.");
+        }
     }
 
     private static bool Confirm(string question)

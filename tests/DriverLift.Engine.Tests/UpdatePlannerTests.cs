@@ -1,5 +1,6 @@
 using DriverLift.Core.Drivers;
 using DriverLift.Core.Hardware;
+using DriverLift.Core.Settings;
 
 namespace DriverLift.Engine.Tests;
 
@@ -36,6 +37,40 @@ public class UpdatePlannerTests
         Assert.Empty(plan.Skipped);
         Assert.Empty(plan.UnknownIds);
         Assert.Equal(1, plan.ManualOnlyAvailable);
+    }
+
+    [Fact]
+    public void Plan_All_StorageSetting_IncludesManualOnly()
+    {
+        var chipset = Dev("CHIPSET-1", "System");
+        var sata = Dev("SATA-1", "HDC");
+        var check = Run(Result(chipset), Result(sata, manualOnly: true));
+
+        var plan = UpdatePlanner.Plan(check, [chipset, sata], null, AppSettings.Default with { SelectStorageDrivers = true });
+
+        Assert.Equal(["CHIPSET-1", "SATA-1"], plan.Items.Select(c => c.Device.InstanceId));
+        Assert.Equal(0, plan.ManualOnlyAvailable);
+    }
+
+    [Fact]
+    public void Plan_All_LeavesOutIgnoredAndCountsThem_NamedDevicesStillInstall()
+    {
+        var net = Dev("NET-1", "Net");
+        var chipset = Dev("CHIPSET-1", "System");
+        var sata = Dev("SATA-1", "HDC");
+        var check = Run(Result(net), Result(chipset), Result(sata, manualOnly: true));
+        var settings = AppSettings.Default
+            .Ignore(new IgnoredUpdate("NET-1", "Net", "2.0.0.0"))
+            .Ignore(new IgnoredUpdate("SATA-1", "Sata", null));
+
+        var all = UpdatePlanner.Plan(check, [net, chipset, sata], null, settings);
+        var named = UpdatePlanner.Plan(check, [net, chipset, sata], ["NET-1"], settings);
+
+        Assert.Equal(["CHIPSET-1"], all.Items.Select(c => c.Device.InstanceId));
+        Assert.Equal(2, all.Ignored);
+        Assert.Equal(0, all.ManualOnlyAvailable);
+        Assert.Equal(["NET-1"], named.Items.Select(c => c.Device.InstanceId));
+        Assert.Equal(0, named.Ignored);
     }
 
     [Fact]

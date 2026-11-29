@@ -8,20 +8,22 @@ public static class InstallPlan
 {
     /// <summary>
     /// The offers to install. Without <paramref name="deviceIds"/>: every update except "manual only" (storage
-    /// controllers). With it: exactly those devices (by instance ID), manual-only ones included, since the user
-    /// named them. <paramref name="unknownIds"/> lists the named devices that have no update.
+    /// controllers), unless <paramref name="includeManualOnly"/>. With it: exactly those devices (by instance ID),
+    /// manual-only ones included, since the user named them. <paramref name="unknownIds"/> lists the named devices
+    /// that have no update.
     /// </summary>
     public static IReadOnlyList<DeviceUpdateCheck> Select(
         IEnumerable<DeviceUpdateCheck> checks,
         IReadOnlyCollection<string>? deviceIds,
-        out IReadOnlyList<string> unknownIds)
+        out IReadOnlyList<string> unknownIds,
+        bool includeManualOnly = false)
     {
         ArgumentNullException.ThrowIfNull(checks);
         var updates = checks.Where(c => c is { Status: UpdateStatus.UpdateAvailable, Best: not null }).ToList();
         if (deviceIds is null)
         {
             unknownIds = [];
-            return Order(updates.Where(c => !c.ManualOnly));
+            return Order(updates.Where(c => includeManualOnly || !c.ManualOnly));
         }
 
         var wanted = new HashSet<string>(deviceIds, StringComparer.OrdinalIgnoreCase);

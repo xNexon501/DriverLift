@@ -1,4 +1,5 @@
 using DriverLift.Core.Hardware;
+using DriverLift.Core.Settings;
 
 namespace DriverLift.Engine;
 
@@ -19,6 +20,9 @@ public enum ResultSection
 
     /// <summary>The device has a driver problem and no source offered a driver. Shown without a checkbox.</summary>
     NoDriverFound,
+
+    /// <summary>An update the settings ignore (the device, or this version). Shown collapsed, without a checkbox.</summary>
+    Ignored,
 }
 
 public static class ResultSections
@@ -27,12 +31,14 @@ public static class ResultSections
     /// The section a device belongs in, or null when it isn't listed: a working device no source had anything
     /// for (most devices; they only count in the summary).
     /// </summary>
-    public static ResultSection? Classify(DeviceResult result)
+    public static ResultSection? Classify(DeviceResult result, AppSettings? settings = null)
     {
         ArgumentNullException.ThrowIfNull(result);
         bool driverProblem = ProblemCodes.IsDriverProblem(result.Device.ProblemCode);
+        bool ignored = result.Check is { } check && (settings ?? AppSettings.Default).IgnoreRuleFor(check) is not null;
         return result.Status switch
         {
+            DeviceStatus.UpdateAvailable when ignored => ResultSection.Ignored,
             DeviceStatus.UpdateAvailable when result.Check!.ManualOnly => ResultSection.Optional,
             DeviceStatus.UpdateAvailable when driverProblem => ResultSection.MissingDriver,
             DeviceStatus.UpdateAvailable => ResultSection.Recommended,
@@ -42,6 +48,8 @@ public static class ResultSections
         };
     }
 
-    /// <summary>Whether updates in this section start out selected.</summary>
-    public static bool SelectedByDefault(ResultSection section) => section is ResultSection.MissingDriver or ResultSection.Recommended;
+    /// <summary>Whether updates in this section start out selected (and get ticked by "Select all").</summary>
+    public static bool SelectedByDefault(ResultSection section, AppSettings? settings = null) =>
+        section is ResultSection.MissingDriver or ResultSection.Recommended
+        || (section is ResultSection.Optional && (settings ?? AppSettings.Default).SelectStorageDrivers);
 }
