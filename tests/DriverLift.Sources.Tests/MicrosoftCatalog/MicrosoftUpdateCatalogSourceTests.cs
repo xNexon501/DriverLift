@@ -316,6 +316,42 @@ public class MicrosoftUpdateCatalogSourceTests
         Assert.IsNotType<SourceQuotaException>(ex);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Client_OversizedResponse_FailsWithoutRetry(bool lengthKnown)
+    {
+        byte[] page = new byte[CatalogClient.MaxResponseBytes + 1];
+        var handler = new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = lengthKnown ? new ByteArrayContent(page) : new StreamContent(new UnseekableStream(page)),
+        });
+        using var client = FastClient(handler);
+
+        var ex = await Assert.ThrowsAsync<SourceException>(() =>
+            client.GetAsync("Search.aspx?q=x", html => html, TestContext.Current.CancellationToken));
+        Assert.IsNotType<SourceQuotaException>(ex);
+        Assert.Single(handler.Requests);
+    }
+
+    [Fact]
+    public async Task Client_ReadsAPageAtTheSizeLimit()
+    {
+        string page = new('x', CatalogClient.MaxResponseBytes);
+        using var client = FastClient(new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StreamContent(new UnseekableStream(System.Text.Encoding.UTF8.GetBytes(page))),
+        }));
+
+        Assert.Equal(page, await client.GetAsync("Search.aspx?q=x", html => html, TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>A body without a known length, like a chunked response.</summary>
+    private sealed class UnseekableStream(byte[] data) : MemoryStream(data)
+    {
+        public override bool CanSeek => false;
+    }
+
     [Fact]
     public async Task Client_ParserTimeout_IsASourceError()
     {

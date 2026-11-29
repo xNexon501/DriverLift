@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using System.Text.RegularExpressions;
 using DriverLift.Core;
 
@@ -56,7 +57,6 @@ internal sealed class CatalogClient : IDisposable
         _http = new HttpClient(handler, disposeHandler: true)
         {
             Timeout = _timeout,
-            MaxResponseContentBufferSize = MaxResponseBytes,
         };
 
         // A plain product token: no machine, user or contact details (no telemetry).
@@ -124,7 +124,10 @@ internal sealed class CatalogClient : IDisposable
                 _log?.Invoke($"GET {uri}");
                 try
                 {
-                    using var response = await _http.GetAsync(uri, cancellationToken).ConfigureAwait(false);
+                    // WHY our own deadline: with ResponseHeadersRead, HttpClient.Timeout only covers the headers.
+                    using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                    deadline.CancelAfter(_timeout);
+                    using var response = await _http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, deadline.Token).ConfigureAwait(false);
                     if (response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable)
                     {
                         // WHY like a busy page: both mean "back off", and as per-device errors they would
@@ -139,7 +142,7 @@ internal sealed class CatalogClient : IDisposable
                         throw new SourceException($"Microsoft Update Catalog answered {(int)response.StatusCode} for {uri}");
                     }
 
-                    return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                    return await ReadLimitedAsync(response.Content, uri, deadline.Token).ConfigureAwait(false);
                 }
                 catch (Exception ex) when (attempt < 2 && IsTransient(ex, cancellationToken))
                 {
@@ -191,8 +194,60 @@ internal sealed class CatalogClient : IDisposable
         }
     }
 
+    /// <summary>
+    /// Reads the body up to <see cref="MaxResponseBytes"/>. WHY not HttpClient's buffer limit: it fails with
+    /// an <see cref="HttpRequestException"/>, which looks like a network error and would be retried, spending
+    /// one more request of the budget on a page that will be just as large again.
+    /// </summary>
+    private static async Task<string> ReadLimitedAsync(HttpContent content, Uri uri, CancellationToken cancellationToken)
+    {
+        if (content.Headers.ContentLength > MaxResponseBytes)
+        {
+            throw TooLarge(uri);
+        }
+
+        using var body = await content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+        using var buffer = new MemoryStream();
+        byte[] chunk = new byte[81920];
+        int read;
+        while ((read = await body.ReadAsync(chunk, cancellationToken).ConfigureAwait(false)) > 0)
+        {
+            if (buffer.Length + read > MaxResponseBytes)
+            {
+                throw TooLarge(uri);
+            }
+
+            buffer.Write(chunk, 0, read);
+        }
+
+        return CharsetOf(content).GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
+    }
+
+    private static SourceException TooLarge(Uri uri) =>
+        new($"Microsoft Update Catalog answered with more than {MaxResponseBytes} bytes, which is not a catalog page: {uri}");
+
+    /// <summary>The catalog sends UTF-8; a charset .NET doesn't know falls back to it.</summary>
+    private static Encoding CharsetOf(HttpContent content)
+    {
+        string? charset = content.Headers.ContentType?.CharSet?.Trim('"', ' ');
+        if (string.IsNullOrEmpty(charset))
+        {
+            return Encoding.UTF8;
+        }
+
+        try
+        {
+            return Encoding.GetEncoding(charset);
+        }
+        catch (ArgumentException)
+        {
+            return Encoding.UTF8;
+        }
+    }
+
     private static bool IsTransient(Exception ex, CancellationToken cancellationToken) =>
-        ex is HttpRequestException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested);
+        ex is HttpRequestException or HttpIOException
+        || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested);
 
     public void Dispose()
     {
