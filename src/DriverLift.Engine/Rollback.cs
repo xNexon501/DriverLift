@@ -24,13 +24,72 @@ public sealed record RollbackOutcome(HistoryEntry Entry, bool RebootRequired)
 /// </summary>
 public static class Rollback
 {
-    /// <summary>Which entries can be rolled back: ones that installed a driver over an older one.</summary>
-    public static bool CanRollBack(HistoryEntry entry)
+    /// <summary>Start of <see cref="HistoryEntry.Source"/> in an entry a rollback wrote; the rolled-back entry's ID follows.</summary>
+    public const string SourcePrefix = "rollback of ";
+
+    /// <summary>
+    /// Which entries can be rolled back: ones that installed a driver over an older one, and only the newest driver
+    /// change on that device. WHY newest only: rolling back an older entry would skip every later update on the
+    /// device (v1 -> v2 -> v3, rolling back the first puts v1 back). An entry already rolled back has a newer change.
+    /// </summary>
+    public static bool CanRollBack(InstallHistory history, HistoryEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(history);
+        ArgumentNullException.ThrowIfNull(entry);
+        return ReplacedOlderDriver(entry) && NewerChange(history, entry) is null;
+    }
+
+    /// <summary>The first entry after <paramref name="entry"/> that changed the driver on the same device, or null.</summary>
+    public static HistoryEntry? NewerChange(InstallHistory history, HistoryEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(history);
+        ArgumentNullException.ThrowIfNull(entry);
+        bool after = false;
+        foreach (var e in history.Entries)
+        {
+            if (after
+                && string.Equals(e.DeviceInstanceId, entry.DeviceInstanceId, StringComparison.OrdinalIgnoreCase)
+                && e.Result is InstallResult.Installed or InstallResult.RebootRequired or InstallResult.RolledBack)
+            {
+                return e;
+            }
+
+            after |= e.Id == entry.Id;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Why the device as it is now doesn't allow rolling back <paramref name="entry"/>, or null when it runs the
+    /// entry's new driver. WHY: the driver may have changed outside DriverLift (Windows Update, a vendor installer);
+    /// putting the old one back would then replace a driver the history knows nothing about.
+    /// </summary>
+    public static RollbackProblem? DeviceStateProblem(HistoryEntry entry, bool present, string? currentVersion)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        return entry is { Result: InstallResult.Installed or InstallResult.RebootRequired, Old.InfName: not null }
-            && DriverVersion.ParseOrNull(entry.Old.Version) is not null;
+        if (!present)
+        {
+            return new RollbackProblem("the device is not present.", false);
+        }
+
+        var current = DriverVersion.ParseOrNull(currentVersion);
+        if (current is not null && current == DriverVersion.ParseOrNull(entry.New.Version))
+        {
+            return null;
+        }
+
+        if (entry.Result == InstallResult.RebootRequired && current is not null && current == DriverVersion.ParseOrNull(entry.Old.Version))
+        {
+            return new RollbackProblem("this update is not active yet. Restart Windows first.", true);
+        }
+
+        return new RollbackProblem($"the device now runs driver {currentVersion ?? "(none)"}, not {entry.New.Version} from this update. It was changed outside DriverLift.", true);
     }
+
+    private static bool ReplacedOlderDriver(HistoryEntry entry) =>
+        entry is { Result: InstallResult.Installed or InstallResult.RebootRequired, Old.InfName: not null }
+        && DriverVersion.ParseOrNull(entry.Old.Version) is not null;
 
     public static RollbackPlan? Prepare(InstallHistory history, string id, out RollbackProblem? problem)
     {
@@ -46,6 +105,19 @@ public static class Rollback
         if (DriverVersion.ParseOrNull(entry.Old.Version) is not { } oldVersion || entry.Old.InfName is null)
         {
             problem = new RollbackProblem("the device had no driver before this update, so there is nothing to go back to.", true);
+            return null;
+        }
+
+        if (NewerChange(history, entry) is { } newer)
+        {
+            problem = new RollbackProblem($"entry '{newer.Id}' changed this device's driver later. Only the newest change can be rolled back.", true);
+            return null;
+        }
+
+        var device = DeviceScanner.Scan().FirstOrDefault(d => string.Equals(d.InstanceId, entry.DeviceInstanceId, StringComparison.OrdinalIgnoreCase));
+        if (DeviceStateProblem(entry, device is not null, device?.Driver?.Version) is { } state)
+        {
+            problem = state;
             return null;
         }
 
@@ -102,7 +174,7 @@ public static class Rollback
             Old = entry.New,
             New = entry.Old,
             BackupFolder = null,
-            Source = $"rollback of {entry.Id}",
+            Source = SourcePrefix + entry.Id,
             Result = result,
             Message = message,
             RestorePoint = null,

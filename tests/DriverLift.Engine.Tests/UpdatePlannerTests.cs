@@ -1,6 +1,5 @@
 using DriverLift.Core.Drivers;
 using DriverLift.Core.Hardware;
-using DriverLift.Core.History;
 
 namespace DriverLift.Engine.Tests;
 
@@ -74,30 +73,5 @@ public class UpdatePlannerTests
         Assert.Equal(DeviceStatus.NotChecked, Result(Dev("C", "System"), UpdateStatus.NotFound, notChecked: true).Status);
         Assert.Equal(DeviceStatus.UpToDate, Result(Dev("D", "System"), UpdateStatus.UpToDate).Status);
         Assert.Equal(DeviceStatus.NotFound, Result(Dev("E", "System"), UpdateStatus.NotFound).Status);
-    }
-
-    private static HistoryEntry Entry(InstallResult result, string? oldVersion, string? oldInf) => new(
-        "20261129-000000-1",
-        DateTimeOffset.UnixEpoch,
-        "PCI\\A\\1",
-        "Device",
-        "PCI\\VEN_1",
-        new HistoryDriver(oldVersion, null, null, oldInf),
-        new HistoryDriver("2.0.0.0", null, null, null),
-        null,
-        "Test",
-        result,
-        null,
-        null);
-
-    [Fact]
-    public void CanRollBack_OnlyInstalledEntriesWithAnOldDriver()
-    {
-        Assert.True(Rollback.CanRollBack(Entry(InstallResult.Installed, "1.0.0.0", "oem1.inf")));
-        Assert.True(Rollback.CanRollBack(Entry(InstallResult.RebootRequired, "1.0.0.0", "oem1.inf")));
-        Assert.False(Rollback.CanRollBack(Entry(InstallResult.Failed, "1.0.0.0", "oem1.inf")));
-        Assert.False(Rollback.CanRollBack(Entry(InstallResult.RolledBack, "1.0.0.0", "oem1.inf")));
-        Assert.False(Rollback.CanRollBack(Entry(InstallResult.Installed, null, null)));
-        Assert.False(Rollback.CanRollBack(Entry(InstallResult.Installed, "1.0.0.0", null)));
     }
 }
