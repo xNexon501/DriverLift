@@ -22,11 +22,11 @@ internal static class Fixtures
     /// <summary>What the catalog answers while it rate-limits a client.</summary>
     public static string SearchBusy => Catalog("search-busy.html");
 
-    public static Device DevPcAx210()
-    {
-        var dump = DumpSerializer.Deserialize(File.ReadAllText(Path.Combine(_dir.Value, "dumps", "dev-pc-gigabyte-z590d.json")));
-        return dump.Devices.First(d => d.HardwareIds.Contains(Ax210Subsys, StringComparer.OrdinalIgnoreCase));
-    }
+    public static Device DevPcAx210() =>
+        DevPcDevices().First(d => d.HardwareIds.Contains(Ax210Subsys, StringComparer.OrdinalIgnoreCase));
+
+    public static IReadOnlyList<Device> DevPcDevices() =>
+        DumpSerializer.Deserialize(File.ReadAllText(Path.Combine(_dir.Value, "dumps", "dev-pc-gigabyte-z590d.json"))).Devices;
 
     private static string FindFixturesDir()
     {

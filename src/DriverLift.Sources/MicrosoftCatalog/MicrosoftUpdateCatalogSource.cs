@@ -7,7 +7,7 @@ using DriverLift.Core.Inf;
 namespace DriverLift.Sources.MicrosoftCatalog;
 
 /// <summary>
-/// Microsoft Update Catalog, the primary driver source. Searches by hardware ID, sorted newest first,
+/// Microsoft Update Catalog, a supplement to Windows Update with many more driver versions. Searches by hardware ID, sorted newest first,
 /// then reads the details page of the most promising updates for their supported hardware IDs and
 /// architecture. Read-only: nothing is downloaded besides HTML pages.
 /// </summary>
@@ -15,11 +15,21 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
 {
     public const string SourceName = "Microsoft Update Catalog";
 
-    /// <summary>Hardware IDs searched per device. The most specific ones are searched first.</summary>
-    internal const int MaxQueriesPerDevice = 4;
+    /// <summary>
+    /// Hardware IDs searched per device, most specific first, stopping at the first one with results.
+    /// WHY only 2: the catalog allows ~18 requests per 5 minutes (see <see cref="CatalogQuota"/>), and the
+    /// ID with REV usually finds nothing while the next one (with SUBSYS) does.
+    /// </summary>
+    internal const int MaxQueriesPerDevice = 2;
 
-    /// <summary>Details pages read per device. Each costs one request.</summary>
-    internal const int MaxDetailsPerDevice = 6;
+    /// <summary>Details pages read per device. Each costs one request, so only the most promising row.</summary>
+    internal const int MaxDetailsPerDevice = 1;
+
+    /// <summary>Driver classes where an outdated OEM driver matters most (by class name, as SetupAPI reports it).</summary>
+    private static readonly HashSet<string> _priorityClasses = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Net", "Display", "MEDIA", "Bluetooth",
+    };
 
     private readonly CatalogClient _client;
 
@@ -27,9 +37,10 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
     private readonly ConcurrentDictionary<string, Task<IReadOnlyList<CatalogSearchRow>>> _searches = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<Guid, Task<CatalogUpdateDetails>> _details = new();
 
-    /// <param name="log">Receives one line per request and per "busy" pause (for --verbose).</param>
-    public MicrosoftUpdateCatalogSource(ResponseCache? cache = null, Action<string>? log = null)
-        : this(new CatalogClient(cache: cache, log: log))
+    /// <param name="quota">Request budget shared across runs (<see cref="CatalogQuota.Default"/>); in memory when null.</param>
+    /// <param name="log">Receives one line per request and per busy page (for --verbose).</param>
+    public MicrosoftUpdateCatalogSource(ResponseCache? cache = null, CatalogQuota? quota = null, Action<string>? log = null)
+        : this(new CatalogClient(cache: cache, quota: quota, log: log))
     {
     }
 
@@ -52,6 +63,11 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
             {
                 rows.TryAdd(row.UpdateId, (row, CatalogProducts.MinBuild(row.Products)));
             }
+
+            if (rows.Count > 0)
+            {
+                break;
+            }
         }
 
         var selected = SelectForDetails(rows.Values, device, platform);
@@ -70,12 +86,44 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
     }
 
     /// <summary>
+    /// The devices worth spending the catalog's small request budget on, most valuable first: devices
+    /// without a driver or with a problem, then devices with a third-party (<c>oem*.inf</c>) driver in
+    /// network, display, audio and Bluetooth classes, then other third-party drivers. WHY no inbox drivers:
+    /// Windows Update already covers them and a catalog search per device is too expensive.
+    /// </summary>
+    public static IReadOnlyList<Device> BudgetOrder(IEnumerable<Device> devices)
+    {
+        ArgumentNullException.ThrowIfNull(devices);
+        return devices
+            .Select(d => (Device: d, Tier: BudgetTier(d)))
+            .Where(x => x.Tier is not null)
+            .OrderBy(x => x.Tier)
+            .Select(x => x.Device)
+            .ToList();
+    }
+
+    private static int? BudgetTier(Device device)
+    {
+        if (device.Driver is null || device.ProblemCode is > 0)
+        {
+            return 0;
+        }
+
+        if (device.Driver.InfPath is not { } inf || !inf.StartsWith("oem", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        return device.ClassName is { } cls && _priorityClasses.Contains(cls) ? 1 : 2;
+    }
+
+    /// <summary>
     /// The catalog indexes the IDs as written in INF files, so the device's most specific ID (with REV)
     /// usually finds nothing and the next one does. IDs less specific than the one the installed driver
     /// matched are skipped: anything found only through them would be rejected as a less specific match.
     /// WHY no IDs with braces (<c>BTHENUM\{guid}...</c>, <c>VMBUS\{guid}</c>): the catalog search answers them
     /// with the same empty page it uses when rate-limiting, every time (checked 2026-11-29), so they can
-    /// never find anything and would only trigger busy back-off.
+    /// never find anything and would only cost requests.
     /// </summary>
     internal static IReadOnlyList<string> QueryIds(Device device)
     {

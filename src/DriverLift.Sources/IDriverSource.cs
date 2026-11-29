@@ -17,7 +17,7 @@ public interface IDriverSource
 }
 
 /// <summary>A source failed: network error, unexpected response, or a format change on the source's side.</summary>
-public sealed class SourceException : Exception
+public class SourceException : Exception
 {
     public SourceException()
     {
@@ -29,6 +29,27 @@ public sealed class SourceException : Exception
     }
 
     public SourceException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
+}
+
+/// <summary>
+/// The source's request budget for now is used up, or it asked to back off. The device was not checked; it says
+/// nothing about whether an update exists.
+/// </summary>
+public sealed class SourceQuotaException : SourceException
+{
+    public SourceQuotaException()
+    {
+    }
+
+    public SourceQuotaException(string message)
+        : base(message)
+    {
+    }
+
+    public SourceQuotaException(string message, Exception innerException)
         : base(message, innerException)
     {
     }

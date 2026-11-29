@@ -1,5 +1,6 @@
 using System.Net;
 using DriverLift.Core.Drivers;
+using DriverLift.Core.Hardware;
 using DriverLift.Core.Inf;
 using DriverLift.Sources.MicrosoftCatalog;
 
@@ -9,25 +10,12 @@ public class MicrosoftUpdateCatalogSourceTests
 {
     private static readonly TargetPlatform _win11 = new("amd64", 10, 0, 26300);
 
-    /// <summary>No pacing and near-instant busy backoff, so tests stay fast.</summary>
-    private static CatalogClient FastClient(FakeHandler handler, ResponseCache? cache = null) =>
-        new(handler, cache, TimeSpan.Zero, [TimeSpan.FromMilliseconds(1), TimeSpan.FromMilliseconds(1)]);
+    /// <summary>No pacing, so tests stay fast.</summary>
+    private static CatalogClient FastClient(FakeHandler handler, ResponseCache? cache = null, CatalogQuota? quota = null) =>
+        new(handler, cache, TimeSpan.Zero, quota);
 
     [Fact]
-    public async Task Client_BusyPage_IsRetriedThenSucceeds()
-    {
-        int calls = 0;
-        using var client = FastClient(new FakeHandler(_ =>
-            FakeHandler.Html(++calls <= 2 ? Fixtures.SearchBusy : Fixtures.SearchAx210)));
-
-        var rows = await client.GetAsync("Search.aspx?q=x", CatalogParser.ParseSearch, TestContext.Current.CancellationToken);
-
-        Assert.Equal(25, rows.Count);
-        Assert.Equal(3, calls);
-    }
-
-    [Fact]
-    public async Task Client_StaysBusy_FailsAndCachesNothing()
+    public async Task Client_BusyPage_NoRetryNothingCachedAndCatalogBlocked()
     {
         string dir = Path.Combine(Path.GetTempPath(), "DriverLift.Tests", Guid.NewGuid().ToString("N"));
         try
@@ -35,12 +23,58 @@ public class MicrosoftUpdateCatalogSourceTests
             var cache = new ResponseCache(dir, TimeSpan.FromHours(1));
             var handler = new FakeHandler(_ => FakeHandler.Html(Fixtures.SearchBusy));
             using var client = FastClient(handler, cache);
+            var ct = TestContext.Current.CancellationToken;
 
-            await Assert.ThrowsAsync<SourceException>(() =>
-                client.GetAsync("Search.aspx?q=x", CatalogParser.ParseSearch, TestContext.Current.CancellationToken));
-
-            Assert.Equal(3, handler.Requests.Count);
+            await Assert.ThrowsAsync<SourceQuotaException>(() => client.GetAsync("Search.aspx?q=x", CatalogParser.ParseSearch, ct));
+            Assert.Single(handler.Requests);
             Assert.False(cache.TryGet(new Uri(CatalogClient.BaseUri, "Search.aspx?q=x").AbsoluteUri, out _));
+
+            // Busy answers count against the quota, so the next request is not even sent.
+            await Assert.ThrowsAsync<SourceQuotaException>(() => client.GetAsync("Search.aspx?q=y", CatalogParser.ParseSearch, ct));
+            Assert.Single(handler.Requests);
+        }
+        finally
+        {
+            if (Directory.Exists(dir))
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Client_StopsAtTheBudgetWithoutSending()
+    {
+        var handler = new FakeHandler(_ => FakeHandler.Html("ok"));
+        using var client = FastClient(handler);
+        var ct = TestContext.Current.CancellationToken;
+
+        for (int i = 0; i < CatalogQuota.MaxRequests; i++)
+        {
+            await client.GetAsync($"Search.aspx?q={i}", html => html, ct);
+        }
+
+        await Assert.ThrowsAsync<SourceQuotaException>(() => client.GetAsync("Search.aspx?q=last", html => html, ct));
+        Assert.Equal(CatalogQuota.MaxRequests, handler.Requests.Count);
+    }
+
+    [Fact]
+    public async Task Client_CacheHitsCostNoBudget()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "DriverLift.Tests", Guid.NewGuid().ToString("N"));
+        try
+        {
+            var cache = new ResponseCache(dir, TimeSpan.FromHours(1));
+            var handler = new FakeHandler(_ => FakeHandler.Html("ok"));
+            var quota = new CatalogQuota();
+            using var client = FastClient(handler, cache, quota);
+            var ct = TestContext.Current.CancellationToken;
+
+            await client.GetAsync("Search.aspx?q=x", html => html, ct);
+            await client.GetAsync("Search.aspx?q=x", html => html, ct);
+
+            Assert.Single(handler.Requests);
+            Assert.Equal(CatalogQuota.MaxRequests - 1, quota.Remaining);
         }
         finally
         {
@@ -161,6 +195,40 @@ public class MicrosoftUpdateCatalogSourceTests
 
         // The installed driver is exactly this version: the ranker reports the device as up to date.
         Assert.Equal(UpdateStatus.UpToDate, DriverRanker.Check(device, _win11, candidates).Status);
+    }
+
+    [Fact]
+    public async Task FindCandidates_StopsSearchingAtTheFirstIdWithResults()
+    {
+        var handler = RecordedCatalog();
+        using var source = new MicrosoftUpdateCatalogSource(FastClient(handler));
+        var device = Fixtures.DevPcAx210() with { Driver = null, HardwareIds = [Fixtures.Ax210Subsys, "PCI\\VEN_8086&DEV_2725"] };
+
+        await source.FindCandidatesAsync(device, _win11, TestContext.Current.CancellationToken);
+
+        // One search that found rows, one details page: the second ID is never searched.
+        Assert.Equal(2, handler.Requests.Count);
+    }
+
+    [Fact]
+    public void BudgetOrder_ProblemsFirstThenPriorityOemClassesNeverInbox()
+    {
+        var devPc = Fixtures.DevPcDevices();
+        var withProblem = devPc.First(d => d.Driver is { InfPath: { } p } && !p.StartsWith("oem", StringComparison.OrdinalIgnoreCase)) with { ProblemCode = 10 };
+
+        var order = MicrosoftUpdateCatalogSource.BudgetOrder([.. devPc, withProblem]);
+
+        static bool NeedsDriver(Device d) => d.Driver is null || d.ProblemCode is > 0;
+        int problems = order.TakeWhile(NeedsDriver).Count();
+        Assert.Contains(withProblem, order.Take(problems));
+        var rest = order.Skip(problems).ToList();
+        Assert.DoesNotContain(rest, NeedsDriver);
+        Assert.NotEmpty(rest);
+        Assert.All(rest, d => Assert.StartsWith("oem", d.Driver!.InfPath!, StringComparison.OrdinalIgnoreCase));
+        string[] priority = ["Net", "Display", "MEDIA", "Bluetooth"];
+        int lastPriority = rest.FindLastIndex(d => priority.Contains(d.ClassName, StringComparer.OrdinalIgnoreCase));
+        int firstOther = rest.FindIndex(d => !priority.Contains(d.ClassName, StringComparer.OrdinalIgnoreCase));
+        Assert.True(lastPriority < firstOther, "priority classes come before other OEM drivers");
     }
 
     [Fact]

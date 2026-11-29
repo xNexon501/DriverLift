@@ -11,9 +11,8 @@ internal sealed class CatalogClient : IDisposable
 {
     public const string Host = "www.catalog.update.microsoft.com";
     /// <summary>
-    /// Strictly one request in flight. WHY: at 2 concurrent requests 500 ms apart more than half of the
-    /// searches on the dev PC came back "busy" even after 5 tries, while single sequential requests at the
-    /// same pacing succeeded 39 of 40 times (2026-11-29). The limit sits below 2 concurrent requests.
+    /// Strictly one request in flight. The catalog's limit is a request count over time (see
+    /// <see cref="CatalogQuota"/>), so parallel requests would only spend the budget faster.
     /// </summary>
     public const int MaxConcurrentRequests = 1;
 
@@ -23,18 +22,10 @@ internal sealed class CatalogClient : IDisposable
     public static readonly Uri BaseUri = new($"https://{Host}/");
 
     /// <summary>
-    /// Minimum gap between request starts. WHY: about 400 requests in 10 seconds got this PC rate-limited
-    /// (2026-11-29), with the catalog answering "busy" pages for every query for minutes.
+    /// Minimum gap between request starts. Pacing alone doesn't avoid the quota (it counts requests per
+    /// window, measured 2026-11-29), it only keeps a burst from looking like a flood.
     /// </summary>
     public static readonly TimeSpan DefaultMinInterval = TimeSpan.FromMilliseconds(500);
-
-    /// <summary>
-    /// Waits before retrying the same request after a "busy" page. WHY per request and short: the empty
-    /// page also comes back at random for single requests while the next one works (seen 2026-11-29, also
-    /// with curl on fresh connections). A global pause stalled the whole check for minutes.
-    /// </summary>
-    public static readonly IReadOnlyList<TimeSpan> DefaultBusyBackoff =
-        [TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(30)];
 
     private static readonly TimeSpan _timeout = TimeSpan.FromSeconds(60);
 
@@ -42,7 +33,7 @@ internal sealed class CatalogClient : IDisposable
     private readonly ResponseCache? _cache;
     private readonly SemaphoreSlim _gate = new(MaxConcurrentRequests);
     private readonly TimeSpan _minInterval;
-    private readonly IReadOnlyList<TimeSpan> _busyBackoff;
+    private readonly CatalogQuota _quota;
     private readonly Action<string>? _log;
     private readonly Lock _paceLock = new();
     private DateTime _nextStartUtc = DateTime.MinValue;
@@ -51,7 +42,7 @@ internal sealed class CatalogClient : IDisposable
         HttpMessageHandler? handler = null,
         ResponseCache? cache = null,
         TimeSpan? minInterval = null,
-        IReadOnlyList<TimeSpan>? busyBackoff = null,
+        CatalogQuota? quota = null,
         Action<string>? log = null)
     {
         // WHY no redirects: a redirect could leave the allowlisted host; the catalog doesn't redirect
@@ -71,7 +62,7 @@ internal sealed class CatalogClient : IDisposable
         _http.DefaultRequestHeaders.UserAgent.ParseAdd($"{ProductInfo.Name}/{ProductInfo.Version}");
         _cache = cache;
         _minInterval = minInterval ?? DefaultMinInterval;
-        _busyBackoff = busyBackoff ?? DefaultBusyBackoff;
+        _quota = quota ?? new CatalogQuota();
         _log = log;
     }
 
@@ -79,6 +70,7 @@ internal sealed class CatalogClient : IDisposable
     /// Fetches <paramref name="relativeUrl"/> (or takes it from the cache) and parses it. The response is
     /// cached only after <paramref name="parse"/> succeeded, so a broken or "busy" page is never served again.
     /// </summary>
+    /// <exception cref="SourceQuotaException">The request budget is used up, or the catalog answered "busy".</exception>
     public async Task<T> GetAsync<T>(string relativeUrl, Func<string, T> parse, CancellationToken cancellationToken)
     {
         var uri = new Uri(BaseUri, relativeUrl);
@@ -100,21 +92,18 @@ internal sealed class CatalogClient : IDisposable
             }
         }
 
-        for (int attempt = 0; ; attempt++)
+        string html = await FetchAsync(uri, cancellationToken).ConfigureAwait(false);
+        if (CatalogParser.IsBusyPage(html))
         {
-            string html = await FetchAsync(uri, cancellationToken).ConfigureAwait(false);
-            if (CatalogParser.IsBusyPage(html) && attempt < _busyBackoff.Count)
-            {
-                var pause = _busyBackoff[attempt];
-                _log?.Invoke($"busy page, retrying in {pause.TotalSeconds:0} s: {uri}");
-                await Task.Delay(pause, cancellationToken).ConfigureAwait(false);
-                continue;
-            }
-
-            T result = parse(html);
-            _cache?.Set(key, html);
-            return result;
+            // WHY no retry: busy answers count against the quota, so retrying keeps the block alive.
+            _quota.MarkBusy();
+            _log?.Invoke($"busy page, no more catalog requests for {CatalogQuota.Window.TotalMinutes:0} min: {uri}");
+            throw new SourceQuotaException("Microsoft Update Catalog asked to slow down (busy page).");
         }
+
+        T result = parse(html);
+        _cache?.Set(key, html);
+        return result;
     }
 
     private async Task<string> FetchAsync(Uri uri, CancellationToken cancellationToken)
@@ -126,6 +115,11 @@ internal sealed class CatalogClient : IDisposable
             for (int attempt = 1; ; attempt++)
             {
                 await PaceAsync(cancellationToken).ConfigureAwait(false);
+                if (!_quota.TryTake())
+                {
+                    throw new SourceQuotaException("Microsoft Update Catalog request budget used up for now.");
+                }
+
                 _log?.Invoke($"GET {uri}");
                 try
                 {
