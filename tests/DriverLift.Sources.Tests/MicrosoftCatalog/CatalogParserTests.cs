@@ -34,6 +34,20 @@ public class CatalogParserTests
     public void ParseSearch_NoResultsPage_IsEmpty() =>
         Assert.Empty(CatalogParser.ParseSearch(Fixtures.SearchNoResults));
 
+    [Fact]
+    public void ParseSearch_BusyPage_ThrowsInsteadOfReportingNoResults() =>
+        // Recorded while rate-limited: an empty results container and no "no results" note.
+        Assert.Throws<SourceException>(() => CatalogParser.ParseSearch(Fixtures.SearchBusy));
+
+    [Fact]
+    public void IsBusyPage_OnlyForTheBusyPage()
+    {
+        Assert.True(CatalogParser.IsBusyPage(Fixtures.SearchBusy));
+        Assert.False(CatalogParser.IsBusyPage(Fixtures.SearchNoResults));
+        Assert.False(CatalogParser.IsBusyPage(Fixtures.SearchAx210));
+        Assert.False(CatalogParser.IsBusyPage(Fixtures.DetailsAx210));
+    }
+
     [Theory]
     [InlineData("<html><body>Something went wrong</body></html>")]
     [InlineData("<table id=\"ctl00_catalogBody_updateMatches\"></table>")]

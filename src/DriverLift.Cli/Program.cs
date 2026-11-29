@@ -14,6 +14,7 @@ try
         [] or ["--help"] or ["-h"] => PrintUsage(Console.Out, 0),
         ["scan", .. var rest] => Commands.Scan(rest),
         ["export-dump", .. var rest] => Commands.ExportDump(rest),
+        ["check", .. var rest] => await CheckCommand.RunAsync(rest),
         _ => PrintUsage(Console.Error, 1),
     };
 }
@@ -40,6 +41,10 @@ static int PrintUsage(TextWriter writer, int exitCode)
     writer.WriteLine("  driverlift export-dump [<file>] [--no-anonymize]");
     writer.WriteLine("      Save a hardware dump to a JSON file. Serial numbers, MAC addresses and");
     writer.WriteLine("      personal device names are removed unless --no-anonymize is given.");
+    writer.WriteLine("  driverlift check [--json] [--from-dump <file>] [--verbose]");
+    writer.WriteLine("      Look for newer drivers in the Microsoft Update Catalog. Read-only: nothing is");
+    writer.WriteLine("      downloaded or installed. --from-dump checks a saved dump instead of this PC.");
+    writer.WriteLine("      --verbose logs every catalog request to stderr.");
     writer.WriteLine("  driverlift --version");
     return exitCode;
 }

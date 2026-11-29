@@ -27,8 +27,9 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
     private readonly ConcurrentDictionary<string, Task<IReadOnlyList<CatalogSearchRow>>> _searches = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<Guid, Task<CatalogUpdateDetails>> _details = new();
 
-    public MicrosoftUpdateCatalogSource(ResponseCache? cache = null)
-        : this(new CatalogClient(cache: cache))
+    /// <param name="log">Receives one line per request and per "busy" pause (for --verbose).</param>
+    public MicrosoftUpdateCatalogSource(ResponseCache? cache = null, Action<string>? log = null)
+        : this(new CatalogClient(cache: cache, log: log))
     {
     }
 
@@ -72,12 +73,19 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
     /// The catalog indexes the IDs as written in INF files, so the device's most specific ID (with REV)
     /// usually finds nothing and the next one does. IDs less specific than the one the installed driver
     /// matched are skipped: anything found only through them would be rejected as a less specific match.
+    /// WHY no IDs with braces (<c>BTHENUM\{guid}...</c>, <c>VMBUS\{guid}</c>): the catalog search answers them
+    /// with the same empty page it uses when rate-limiting, every time (checked 2026-11-29), so they can
+    /// never find anything and would only trigger busy back-off.
     /// </summary>
     internal static IReadOnlyList<string> QueryIds(Device device)
     {
         var ids = DriverRanker.UsableIds(device);
         int limit = DriverRanker.InstalledMatchIndex(device) is { } installed ? installed + 1 : ids.Count;
-        return ids.Take(Math.Min(limit, MaxQueriesPerDevice)).ToList();
+        return ids
+            .Take(limit)
+            .Where(id => id.IndexOfAny(['{', '}']) < 0)
+            .Take(MaxQueriesPerDevice)
+            .ToList();
     }
 
     /// <summary>

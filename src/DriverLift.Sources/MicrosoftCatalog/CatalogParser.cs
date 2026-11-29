@@ -36,6 +36,16 @@ internal static partial class CatalogParser
 {
     private const int RegexTimeoutMs = 2000;
 
+    /// <summary>
+    /// WHY this exists: when the catalog is overloaded or rate-limits a client, it answers 200 OK with a
+    /// search page whose results container is empty and that has no "no results" note. Seen 2026-11-29
+    /// after a burst of about 400 requests: queries that had just returned 25 rows came back like this.
+    /// It must never be read as "zero results", or every device would silently look up to date.
+    /// </summary>
+    public static bool IsBusyPage(string html) =>
+        !html.Contains("id=\"ctl00_catalogBody_noResults\"", StringComparison.Ordinal)
+        && EmptyResultsContainer().IsMatch(html);
+
     /// <summary>Empty when the page says there are no results.</summary>
     public static IReadOnlyList<CatalogSearchRow> ParseSearch(string html)
     {
@@ -43,6 +53,11 @@ internal static partial class CatalogParser
         if (html.Contains("id=\"ctl00_catalogBody_noResults\"", StringComparison.Ordinal))
         {
             return [];
+        }
+
+        if (IsBusyPage(html))
+        {
+            throw new SourceException("Microsoft Update Catalog is busy or rate-limiting requests (empty result page). Try again later.");
         }
 
         if (!html.Contains("id=\"ctl00_catalogBody_updateMatches\"", StringComparison.Ordinal))
@@ -176,6 +191,9 @@ internal static partial class CatalogParser
         RegexOptions.Singleline | RegexOptions.CultureInvariant,
         RegexTimeoutMs)]
     private static partial Regex SearchCell();
+
+    [GeneratedRegex("""<div id="tableContainer" class="resultsBackGround">\s*</div>""", RegexOptions.CultureInvariant, RegexTimeoutMs)]
+    private static partial Regex EmptyResultsContainer();
 
     [GeneratedRegex("""_originalSize">\s*(?<v>\d+)\s*<""", RegexOptions.CultureInvariant, RegexTimeoutMs)]
     private static partial Regex OriginalSize();

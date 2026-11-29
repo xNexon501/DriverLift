@@ -19,6 +19,9 @@ internal static class Fixtures
 
     public static string DetailsAx210 => Catalog($"details-{Ax210UpdateId}.html");
 
+    /// <summary>What the catalog answers while it rate-limits a client.</summary>
+    public static string SearchBusy => Catalog("search-busy.html");
+
     public static Device DevPcAx210()
     {
         var dump = DumpSerializer.Deserialize(File.ReadAllText(Path.Combine(_dir.Value, "dumps", "dev-pc-gigabyte-z590d.json")));

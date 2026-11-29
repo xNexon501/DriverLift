@@ -9,6 +9,62 @@ public class MicrosoftUpdateCatalogSourceTests
 {
     private static readonly TargetPlatform _win11 = new("amd64", 10, 0, 26300);
 
+    /// <summary>No pacing and near-instant busy backoff, so tests stay fast.</summary>
+    private static CatalogClient FastClient(FakeHandler handler, ResponseCache? cache = null) =>
+        new(handler, cache, TimeSpan.Zero, [TimeSpan.FromMilliseconds(1), TimeSpan.FromMilliseconds(1)]);
+
+    [Fact]
+    public async Task Client_BusyPage_IsRetriedThenSucceeds()
+    {
+        int calls = 0;
+        using var client = FastClient(new FakeHandler(_ =>
+            FakeHandler.Html(++calls <= 2 ? Fixtures.SearchBusy : Fixtures.SearchAx210)));
+
+        var rows = await client.GetAsync("Search.aspx?q=x", CatalogParser.ParseSearch, TestContext.Current.CancellationToken);
+
+        Assert.Equal(25, rows.Count);
+        Assert.Equal(3, calls);
+    }
+
+    [Fact]
+    public async Task Client_StaysBusy_FailsAndCachesNothing()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "DriverLift.Tests", Guid.NewGuid().ToString("N"));
+        try
+        {
+            var cache = new ResponseCache(dir, TimeSpan.FromHours(1));
+            var handler = new FakeHandler(_ => FakeHandler.Html(Fixtures.SearchBusy));
+            using var client = FastClient(handler, cache);
+
+            await Assert.ThrowsAsync<SourceException>(() =>
+                client.GetAsync("Search.aspx?q=x", CatalogParser.ParseSearch, TestContext.Current.CancellationToken));
+
+            Assert.Equal(3, handler.Requests.Count);
+            Assert.False(cache.TryGet(new Uri(CatalogClient.BaseUri, "Search.aspx?q=x").AbsoluteUri, out _));
+        }
+        finally
+        {
+            if (Directory.Exists(dir))
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Client_PacesRequestStarts()
+    {
+        var handler = new FakeHandler(_ => FakeHandler.Html("ok"));
+        using var client = new CatalogClient(handler, minInterval: TimeSpan.FromMilliseconds(100));
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(i =>
+            client.GetAsync($"Search.aspx?q={i}", html => html, TestContext.Current.CancellationToken)));
+
+        // Four starts 100 ms apart: the last one can't begin before 300 ms.
+        Assert.True(sw.ElapsedMilliseconds >= 290, $"took {sw.ElapsedMilliseconds} ms");
+    }
+
     /// <summary>The catalog as recorded: the AX210 SUBSYS search, an empty search for anything else, one details page.</summary>
     private static FakeHandler RecordedCatalog() => new(uri =>
     {
@@ -34,6 +90,19 @@ public class MicrosoftUpdateCatalogSourceTests
     }
 
     [Fact]
+    public void QueryIds_SkipsIdsWithBraces()
+    {
+        var device = Fixtures.DevPcAx210() with
+        {
+            Driver = null,
+            HardwareIds = ["BTHENUM\\{0000111e-0000-1000-8000-00805f9b34fb}_VID&0001004c_PID&2024", "BTHENUM\\Plain"],
+            CompatibleIds = [],
+        };
+
+        Assert.Equal(["BTHENUM\\Plain"], MicrosoftUpdateCatalogSource.QueryIds(device));
+    }
+
+    [Fact]
     public void QueryIds_DeviceWithoutDriver_CappedAndIncludesCompatibleIds()
     {
         var device = Fixtures.DevPcAx210() with { Driver = null };
@@ -47,7 +116,7 @@ public class MicrosoftUpdateCatalogSourceTests
     public async Task FindCandidates_UpToDateDevice_ReadsOneDetailsPage()
     {
         var handler = RecordedCatalog();
-        using var source = new MicrosoftUpdateCatalogSource(new CatalogClient(handler));
+        using var source = new MicrosoftUpdateCatalogSource(FastClient(handler));
         var device = Fixtures.DevPcAx210();
 
         var candidates = await source.FindCandidatesAsync(device, _win11, TestContext.Current.CancellationToken);
@@ -68,7 +137,7 @@ public class MicrosoftUpdateCatalogSourceTests
     public async Task FindCandidates_SameQueryTwice_FetchedOnce()
     {
         var handler = RecordedCatalog();
-        using var source = new MicrosoftUpdateCatalogSource(new CatalogClient(handler));
+        using var source = new MicrosoftUpdateCatalogSource(FastClient(handler));
         var device = Fixtures.DevPcAx210();
 
         await source.FindCandidatesAsync(device, _win11, TestContext.Current.CancellationToken);
@@ -114,13 +183,13 @@ public class MicrosoftUpdateCatalogSourceTests
         {
             var cache = new ResponseCache(dir, TimeSpan.FromHours(1));
             var first = RecordedCatalog();
-            using (var source = new MicrosoftUpdateCatalogSource(new CatalogClient(first, cache)))
+            using (var source = new MicrosoftUpdateCatalogSource(FastClient(first, cache)))
             {
                 await source.FindCandidatesAsync(Fixtures.DevPcAx210(), _win11, TestContext.Current.CancellationToken);
             }
 
             var second = new FakeHandler(_ => throw new InvalidOperationException("network used"));
-            using (var source = new MicrosoftUpdateCatalogSource(new CatalogClient(second, cache)))
+            using (var source = new MicrosoftUpdateCatalogSource(FastClient(second, cache)))
             {
                 var candidates = await source.FindCandidatesAsync(Fixtures.DevPcAx210(), _win11, TestContext.Current.CancellationToken);
                 Assert.Single(candidates);
@@ -141,7 +210,7 @@ public class MicrosoftUpdateCatalogSourceTests
     [InlineData(HttpStatusCode.NotFound)]
     public async Task Client_NonOkStatus_Throws(HttpStatusCode status)
     {
-        using var client = new CatalogClient(new FakeHandler(_ => new HttpResponseMessage(status)));
+        using var client = FastClient(new FakeHandler(_ => new HttpResponseMessage(status)));
 
         await Assert.ThrowsAsync<SourceException>(() =>
             client.GetAsync("Search.aspx?q=x", html => html, TestContext.Current.CancellationToken));
@@ -153,7 +222,7 @@ public class MicrosoftUpdateCatalogSourceTests
     public async Task Client_RefusesUrlsOutsideTheAllowlist(string url)
     {
         var handler = new FakeHandler(_ => FakeHandler.Html("x"));
-        using var client = new CatalogClient(handler);
+        using var client = FastClient(handler);
 
         await Assert.ThrowsAsync<SourceException>(() => client.GetAsync(url, html => html, TestContext.Current.CancellationToken));
         Assert.Empty(handler.Requests);
@@ -163,7 +232,7 @@ public class MicrosoftUpdateCatalogSourceTests
     public async Task Client_RetriesOnceOnNetworkError()
     {
         int calls = 0;
-        using var client = new CatalogClient(new FakeHandler(_ =>
+        using var client = FastClient(new FakeHandler(_ =>
             ++calls == 1 ? throw new HttpRequestException("reset") : FakeHandler.Html("ok")));
 
         Assert.Equal("ok", await client.GetAsync("Search.aspx?q=x", html => html, TestContext.Current.CancellationToken));
