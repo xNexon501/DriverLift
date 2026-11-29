@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WinAPI glue: SetupAPI/CfgMgr32 scan, WinVerifyTrust, PnP install, restore point. CsWin32 arrives in Stage 1. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DriverLift.Core\DriverLift.Core.csproj" />
+  </ItemGroup>
+
+</Project>

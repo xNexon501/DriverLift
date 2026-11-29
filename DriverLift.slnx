@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DriverLift.Cli/DriverLift.Cli.csproj" />
+    <Project Path="src/DriverLift.Core/DriverLift.Core.csproj" />
+    <Project Path="src/DriverLift.Sources/DriverLift.Sources.csproj" />
+    <Project Path="src/DriverLift.Windows/DriverLift.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DriverLift.Core.Tests/DriverLift.Core.Tests.csproj" />
+    <Project Path="tests/DriverLift.Sources.Tests/DriverLift.Sources.Tests.csproj" />
+  </Folder>
+</Solution>

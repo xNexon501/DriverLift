@@ -1,0 +1,10 @@
+<Project>
+  <!-- Central package management: every NuGet version lives here, projects reference packages without versions. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- xUnit v3 runs on Microsoft Testing Platform (global.json "test" section), so no VSTest packages. -->
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,20 @@
+# LF everywhere, in the repo and in the working tree. A fixed EOL keeps `dotnet format` results
+# identical on every machine and in CI, whatever core.autocrlf says.
+* text=auto eol=lf
+
+# cmd.exe needs CRLF in batch files.
+*.cmd    text eol=crlf
+*.bat    text eol=crlf
+
+*.cs     diff=csharp
+*.md     diff=markdown
+
+# Binary test fixtures (recorded responses, sample packages) must never be touched.
+*.cab    binary
+*.zip    binary
+*.exe    binary
+*.dll    binary
+*.sys    binary
+*.cat    binary
+*.png    binary
+*.ico    binary

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- IDriverSource plugins (Microsoft Update Catalog, vendors, OEMs). Windows-only because of the WUA source. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DriverLift.Core\DriverLift.Core.csproj" />
+  </ItemGroup>
+
+</Project>
