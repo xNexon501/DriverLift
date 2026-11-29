@@ -1,0 +1,13 @@
+UpdateSession
+IUpdateSession
+IUpdateSearcher
+ISearchResult
+IUpdateCollection
+IUpdate
+IUpdateIdentity
+IWindowsDriverUpdate
+IWindowsDriverUpdateEntry
+IWindowsDriverUpdateEntryCollection
+ServerSelection
+OperationResultCode
+IWindowsDriverUpdate4
