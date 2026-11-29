@@ -1,0 +1,89 @@
+using DriverLift.Core.Gpu;
+using DriverLift.Core.Hardware;
+
+namespace DriverLift.Core.Tests.Gpu;
+
+public class GpuUpdateRuleTests
+{
+    // RX 6800 XT on the dev PC: ReleaseVersion as AMD wrote it into the driver key (Adrenalin 26.11.2, RDNA2 branch).
+    private const string DevPcAmdRelease = "25.10.45.29-261112a-206089C-AMD-Software-Adrenalin-Edition";
+
+    private static Device Gpu(string? provider, string? version, string? date) => new()
+    {
+        InstanceId = @"PCI\VEN_1002&DEV_73BF&SUBSYS_52011849&REV_C1\0",
+        Driver = provider is null ? null : new InstalledDriver
+        {
+            Provider = provider,
+            Version = version,
+            Date = date is null ? null : DateOnly.Parse(date, System.Globalization.CultureInfo.InvariantCulture),
+        },
+    };
+
+    private static GpuDriverOffer Amd(string internalBuild, string date = "2026-11-18") => new()
+    {
+        Vendor = GpuVendor.Amd,
+        Channel = GpuChannel.Recommended,
+        Title = "AMD Software: Adrenalin Edition 26.11.2",
+        Version = "26.11.2",
+        InternalBuild = internalBuild,
+        Date = DateOnly.Parse(date, System.Globalization.CultureInfo.InvariantCulture),
+        DownloadUrl = new Uri("https://www2.ati.com/drivers/x.exe"),
+    };
+
+    private static GpuDriverOffer Nvidia(string version, string date = "2026-11-24") => new()
+    {
+        Vendor = GpuVendor.Nvidia,
+        Channel = GpuChannel.GameReady,
+        Title = "GeForce Game Ready Driver",
+        Version = version,
+        Date = DateOnly.Parse(date, System.Globalization.CultureInfo.InvariantCulture),
+        DownloadUrl = new Uri("https://us.download.nvidia.com/x.exe"),
+    };
+
+    [Fact]
+    public void Amd_SameBuild_IsUpToDate() =>
+        Assert.Equal(
+            GpuUpdateState.UpToDate,
+            GpuUpdateRule.Evaluate(Amd(DevPcAmdRelease), Gpu("Advanced Micro Devices, Inc.", "32.0.21045.29003", "2026-11-17"), DevPcAmdRelease));
+
+    [Fact]
+    public void Amd_NewerBuild_IsAnUpdate() =>
+        Assert.Equal(
+            GpuUpdateState.UpdateAvailable,
+            GpuUpdateRule.Evaluate(Amd("25.10.45.31-261201a-1C"), Gpu("Advanced Micro Devices, Inc.", "32.0.21045.29003", "2026-11-17"), DevPcAmdRelease));
+
+    [Fact]
+    public void Amd_OlderBuild_IsNeverOffered() =>
+        Assert.Equal(
+            GpuUpdateState.UpToDate,
+            GpuUpdateRule.Evaluate(Amd("25.10.45.26-261109a-206029E"), Gpu("Advanced Micro Devices, Inc.", "32.0.21045.29003", "2026-11-17"), DevPcAmdRelease));
+
+    [Fact]
+    public void Amd_NewerBuildWithAnOlderDate_IsNotOffered() =>
+        Assert.Equal(
+            GpuUpdateState.UpToDate,
+            GpuUpdateRule.Evaluate(Amd("25.10.45.31-1", "2026-11-01"), Gpu("Advanced Micro Devices, Inc.", "32.0.21045.29003", "2026-11-17"), DevPcAmdRelease));
+
+    [Fact]
+    public void Amd_WithoutReleaseVersion_IsUnknown() =>
+        Assert.Equal(
+            GpuUpdateState.Unknown,
+            GpuUpdateRule.Evaluate(Amd(DevPcAmdRelease), Gpu("Advanced Micro Devices, Inc.", "32.0.21045.29003", "2026-11-17"), null));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Microsoft")]
+    public void BasicDisplayOrNoDriver_IsNoVendorDriver(string? provider) =>
+        Assert.Equal(GpuUpdateState.NoVendorDriver, GpuUpdateRule.Evaluate(Amd(DevPcAmdRelease), Gpu(provider, "10.0.26100.1", "2006-06-21"), null));
+
+    [Theory]
+    [InlineData("32.0.15.6636", GpuUpdateState.UpdateAvailable)]
+    [InlineData("32.0.16.2140", GpuUpdateState.UpToDate)]
+    [InlineData("32.0.16.2210", GpuUpdateState.UpToDate)]
+    public void Nvidia_ComparesTheNvidiaNumber(string installed, GpuUpdateState expected) =>
+        Assert.Equal(expected, GpuUpdateRule.Evaluate(Nvidia("621.40"), Gpu("NVIDIA", installed, "2026-01-01"), null));
+
+    [Fact]
+    public void Nvidia_UnreadableInstalledVersion_IsUnknown() =>
+        Assert.Equal(GpuUpdateState.Unknown, GpuUpdateRule.Evaluate(Nvidia("621.40"), Gpu("NVIDIA", "32.0.15.66360", "2026-01-01"), null));
+}

@@ -1,0 +1,30 @@
+using DriverLift.Core.Drivers;
+
+namespace DriverLift.Core.Gpu;
+
+/// <summary>
+/// AMD's internal build string, e.g. <c>25.10.45.29-261112a-206089C-AMD-Software-Adrenalin-Edition</c>. AMD's driver
+/// manifests give it per package, and the AMD driver writes the same string as <c>ReleaseVersion</c> into the
+/// display adapter's driver key (seen on an RX 6800 XT with Adrenalin 26.11.2, 2026-11-29). The marketing version
+/// (<c>26.11.2</c>) is the same on several driver branches, so only the internal build tells two packages apart.
+/// </summary>
+public static class AmdRelease
+{
+    /// <summary>The four numbers before the first dash, as a version. Null when they aren't there.</summary>
+    public static DriverVersion? BuildVersion(string? internalBuild)
+    {
+        if (string.IsNullOrWhiteSpace(internalBuild))
+        {
+            return null;
+        }
+
+        string head = internalBuild.Trim();
+        int dash = head.IndexOf('-', StringComparison.Ordinal);
+        if (dash >= 0)
+        {
+            head = head[..dash];
+        }
+
+        return head.Split('.').Length == 4 && DriverVersion.TryParse(head, out var version) ? version : null;
+    }
+}
