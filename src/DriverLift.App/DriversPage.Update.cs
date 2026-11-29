@@ -367,28 +367,8 @@ public sealed partial class DriversPage
         WarningBar.IsOpen = true;
     }
 
-    private ContentDialog Dialog(string title, object content, string? primary, string? secondary, string close)
-    {
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Style = (Style)Application.Current.Resources["DefaultContentDialogStyle"],
-            Title = title,
-            Content = content,
-            CloseButtonText = close,
-        };
-        if (primary is not null)
-        {
-            dialog.PrimaryButtonText = primary;
-        }
+    private ContentDialog Dialog(string title, object content, string? primary, string? secondary, string close) =>
+        Dialogs.Create(XamlRoot, title, content, primary, secondary, close);
 
-        if (secondary is not null)
-        {
-            dialog.SecondaryButtonText = secondary;
-        }
-
-        return dialog;
-    }
-
-    private static TextBlock Text(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
+    private static TextBlock Text(string text) => Dialogs.Text(text);
 }

@@ -307,4 +307,88 @@
   <data name="RestorePoint_None" xml:space="preserve">
     <value>No restore point was created.</value>
   </data>
+  <data name="Nav_Drivers.Content" xml:space="preserve">
+    <value>Drivers</value>
+  </data>
+  <data name="Nav_History.Content" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="History_Title.Text" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="History_Body.Text" xml:space="preserve">
+    <value>Every driver change DriverLift made on this PC. For the newest change on a device you can restore the driver it had before.</value>
+  </data>
+  <data name="History_Refresh.Content" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="History_Restore.Content" xml:space="preserve">
+    <value>Restore previous driver</value>
+  </data>
+  <data name="History_Empty.Text" xml:space="preserve">
+    <value>No driver changes yet.</value>
+  </data>
+  <data name="History_RunInProgress" xml:space="preserve">
+    <value>An update or a rollback is running. Refresh the history when it has finished.</value>
+  </data>
+  <data name="History_LoadError" xml:space="preserve">
+    <value>The history could not be read: {0}</value>
+  </data>
+  <data name="Restore_Title" xml:space="preserve">
+    <value>Restore previous driver?</value>
+  </data>
+  <data name="Restore_Body" xml:space="preserve">
+    <value>{0} goes back from driver {1} to {2}, the driver it had before the update. The device may stop working for a moment while Windows installs it.</value>
+  </data>
+  <data name="Restore_Confirm" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Restore_Checking" xml:space="preserve">
+    <value>Checking the saved driver for {0}...</value>
+  </data>
+  <data name="Restore_Installing" xml:space="preserve">
+    <value>Installing the previous driver for {0}...</value>
+  </data>
+  <data name="Restore_NotRestored" xml:space="preserve">
+    <value>Not restored</value>
+  </data>
+  <data name="Restore_Done" xml:space="preserve">
+    <value>Previous driver restored</value>
+  </data>
+  <data name="Restore_Restart" xml:space="preserve">
+    <value>Restart Windows to finish</value>
+  </data>
+  <data name="Restore_DoneBody" xml:space="preserve">
+    <value>{0} now has driver {1}.</value>
+  </data>
+  <data name="Result_RolledBack" xml:space="preserve">
+    <value>Previous driver restored</value>
+  </data>
+  <data name="Result_RollbackFailed" xml:space="preserve">
+    <value>Restore failed</value>
+  </data>
+  <data name="Details_OldDriver" xml:space="preserve">
+    <value>Before</value>
+  </data>
+  <data name="Details_NewDriver" xml:space="preserve">
+    <value>After</value>
+  </data>
+  <data name="Details_Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Details_Backup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Details_NoBackup" xml:space="preserve">
+    <value>none (an inbox driver stays in Windows)</value>
+  </data>
+  <data name="Details_RestorePoint" xml:space="preserve">
+    <value>Restore point</value>
+  </data>
+  <data name="Details_None" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="Details_Entry" xml:space="preserve">
+    <value>Entry</value>
+  </data>
 </root>
