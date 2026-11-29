@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using DriverLift.Core.Drivers;
 using DriverLift.Core.Hardware;
 using DriverLift.Core.Inf;
@@ -9,7 +8,7 @@ namespace DriverLift.Sources.WindowsUpdate;
 /// Windows Update Agent, the first source: one search returns the drivers Windows Update offers this PC,
 /// with no per-device requests and no quota. Only valid for the PC DriverLift runs on (not for a saved dump).
 /// </summary>
-public sealed partial class WindowsUpdateSource : IDriverSource
+public sealed class WindowsUpdateSource : IDriverSource
 {
     public const string SourceName = "Windows Update";
 
@@ -115,24 +114,6 @@ public sealed partial class WindowsUpdateSource : IDriverSource
         };
     }
 
-    /// <summary>
-    /// WUA has no version property (checked 2026-11-29), but driver titles end with it in one of two forms:
-    /// "Intel Corporation - Bluetooth - 22.30.0.4" or "Intel net Driver Update (24.30.1.1)".
-    /// </summary>
-    internal static DriverVersion? VersionFromTitle(string title)
-    {
-        try
-        {
-            var m = TitleVersion().Match(title);
-            return m.Success ? DriverVersion.ParseOrNull(m.Groups["v"].Value) : null;
-        }
-        catch (RegexMatchTimeoutException)
-        {
-            // Treated like a title without a version: the offer is skipped, the check goes on.
-            return null;
-        }
-    }
-
-    [GeneratedRegex("""(?:\s-\s|\()(?<v>\d+(?:\.\d+){1,3})\)?\s*$""", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
-    private static partial Regex TitleVersion();
+    /// <summary>WUA has no version property, so the version comes from the title.</summary>
+    internal static DriverVersion? VersionFromTitle(string title) => UpdateTitle.Version(title);
 }

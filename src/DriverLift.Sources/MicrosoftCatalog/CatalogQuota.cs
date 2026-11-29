@@ -118,6 +118,19 @@ public sealed class CatalogQuota
         }
     }
 
+    /// <summary>Leaves <paramref name="url"/> out for <see cref="SkipDuration"/>, e.g. a page the catalog no longer serves.</summary>
+    public void Skip(string url)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        lock (_lock)
+        {
+            var now = _utcNow();
+            _skippedUntil[url] = now + SkipDuration;
+            Prune(now);
+            Save();
+        }
+    }
+
     /// <summary>A real answer for <paramref name="url"/>: an earlier busy page for it no longer counts toward a skip.</summary>
     public void MarkAnswered(string url)
     {

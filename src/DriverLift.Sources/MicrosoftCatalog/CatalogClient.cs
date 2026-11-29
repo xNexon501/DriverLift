@@ -95,8 +95,8 @@ internal sealed class CatalogClient : IDisposable
 
         if (_quota.IsSkipped(key))
         {
-            _log?.Invoke($"skipped, it got the busy page twice in a row: {uri}");
-            throw new CatalogRequestSkippedException($"Microsoft Update Catalog request skipped for now, it got the busy page twice in a row: {uri}");
+            _log?.Invoke($"skipped for now (busy page twice in a row, or no longer served): {uri}");
+            throw new CatalogRequestSkippedException($"Microsoft Update Catalog request skipped for now (busy page twice in a row, or no longer served): {uri}");
         }
 
         string html = await FetchAsync(uri, cancellationToken).ConfigureAwait(false);
@@ -146,6 +146,16 @@ internal sealed class CatalogClient : IDisposable
                         throw new SourceQuotaException($"Microsoft Update Catalog asked to slow down (HTTP {(int)response.StatusCode}).");
                     }
 
+                    if (IsErrorPageRedirect(response, uri))
+                    {
+                        // WHY skip instead of fail: the search still lists some updates whose details page is gone
+                        // (seen 2026-11-29 for an old Intel chipset package). That says nothing about the device,
+                        // and asking again on every run would spend budget on the same dead page.
+                        _quota.Skip(uri.AbsoluteUri);
+                        _log?.Invoke($"no longer served (redirect to the error page), skipping it for {CatalogQuota.SkipDuration.TotalHours:0} h: {uri}");
+                        throw new CatalogRequestSkippedException($"Microsoft Update Catalog no longer serves {uri}.");
+                    }
+
                     if (response.StatusCode != HttpStatusCode.OK)
                     {
                         throw new SourceException($"Microsoft Update Catalog answered {(int)response.StatusCode} for {uri}");
@@ -186,6 +196,17 @@ internal sealed class CatalogClient : IDisposable
             await Task.Delay(wait, cancellationToken).ConfigureAwait(false);
         }
     }
+
+    /// <summary>
+    /// The catalog answers a request for an update it no longer serves with a redirect to its error page
+    /// (<c>/Thanks.aspx?id=190</c>, seen 2026-11-29). The redirect itself is never followed.
+    /// </summary>
+    private static bool IsErrorPageRedirect(HttpResponseMessage response, Uri uri) =>
+        (int)response.StatusCode is >= 300 and < 400
+        && response.Headers.Location is { } location
+        && new Uri(uri, location) is { } target
+        && string.Equals(target.Host, Host, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(target.AbsolutePath, "/Thanks.aspx", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// WHY: the parser's regexes have match timeouts against hostile pages, and a timeout must end up as
@@ -266,8 +287,8 @@ internal sealed class CatalogClient : IDisposable
 }
 
 /// <summary>
-/// The request got the catalog's busy page on two tries in a row (see <see cref="CatalogQuota.MarkBusy"/>)
-/// and is left out for now. Nothing was sent.
+/// The request is left out for now (see <see cref="CatalogQuota.IsSkipped"/>): it got the busy page on two tries in
+/// a row, or the catalog redirected it to its error page. Nothing more is sent for it.
 /// </summary>
 internal sealed class CatalogRequestSkippedException : SourceException
 {

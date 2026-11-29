@@ -146,12 +146,24 @@ public class MicrosoftUpdateCatalogSourceTests
     });
 
     [Fact]
-    public void QueryIds_StopAtTheInstalledDriversMatch()
+    public void QueryIds_InstalledMatchFirstThenTheMostSpecificId()
     {
-        // Installed driver matched on ...&SUBSYS_00208086 (index 1), so the REV ID and that one are searched.
+        // Installed driver matched on ...&SUBSYS_00208086 (index 1): that ID first, then the one with REV.
         var ids = MicrosoftUpdateCatalogSource.QueryIds(Fixtures.DevPcAx210());
 
-        Assert.Equal([Fixtures.DevPcAx210().HardwareIds[0], Fixtures.Ax210Subsys], ids);
+        Assert.Equal([Fixtures.Ax210Subsys, Fixtures.DevPcAx210().HardwareIds[0]], ids);
+    }
+
+    [Fact]
+    public void QueryIds_InstalledMatchOnACompatibleId_IsSearched()
+    {
+        // Intel ME Interface: the INF lists PCI\VEN_8086&DEV_43E0, which Windows reports as a compatible ID.
+        const string meiDev = "PCI\\VEN_8086&DEV_43E0";
+        var mei = Fixtures.DevPcDevices().First(d => d.Driver?.MatchingDeviceId == meiDev);
+
+        var ids = MicrosoftUpdateCatalogSource.QueryIds(mei);
+
+        Assert.Equal([meiDev, mei.HardwareIds[0]], ids);
     }
 
     [Fact]
@@ -191,7 +203,7 @@ public class MicrosoftUpdateCatalogSourceTests
         Assert.Equal(new DriverVersion(24, 40, 0, 4), candidate.Version);
         Assert.Equal(26100, candidate.MinOsBuild);
         Assert.Equal(MicrosoftUpdateCatalogSource.SourceName, candidate.Source);
-        Assert.Equal(3, handler.Requests.Count);
+        Assert.Equal(2, handler.Requests.Count);
         Assert.All(handler.Requests, u => Assert.Equal("https://www.catalog.update.microsoft.com", u.GetLeftPart(UriPartial.Authority)));
 
         // The installed driver is exactly this version: the ranker reports the device as up to date.
@@ -236,18 +248,97 @@ public class MicrosoftUpdateCatalogSourceTests
         var now = new DateTime(2026, 11, 29, 6, 0, 0, DateTimeKind.Utc);
         var quota = new CatalogQuota(utcNow: () => now);
         var device = Fixtures.DevPcAx210();
+        string subsysUrl = new Uri(CatalogClient.BaseUri, MicrosoftUpdateCatalogSource.SearchUrl(Fixtures.Ax210Subsys)).AbsoluteUri;
         string revUrl = new Uri(CatalogClient.BaseUri, MicrosoftUpdateCatalogSource.SearchUrl(device.HardwareIds[0])).AbsoluteUri;
-        quota.MarkBusy(revUrl);
-        quota.MarkBusy(revUrl);
+        quota.MarkBusy(subsysUrl);
+        quota.MarkBusy(subsysUrl);
         now += CatalogQuota.Window;
 
         var handler = RecordedCatalog();
         using var source = new MicrosoftUpdateCatalogSource(FastClient(handler, quota: quota));
         var candidates = await source.FindCandidatesAsync(device, _win11, TestContext.Current.CancellationToken);
 
-        Assert.Single(candidates);
-        Assert.DoesNotContain(handler.Requests, u => u.AbsoluteUri == revUrl);
+        // The recorded catalog has nothing for the REV ID, so nothing is found, but no error either.
+        Assert.Empty(candidates);
+        Assert.Equal(revUrl, Assert.Single(handler.Requests).AbsoluteUri);
+    }
+
+    private static HttpResponseMessage ErrorPageRedirect() => new(HttpStatusCode.Found)
+    {
+        Headers = { Location = new Uri("/Thanks.aspx?id=190", UriKind.Relative) },
+    };
+
+    [Fact]
+    public async Task Client_RedirectToTheErrorPage_IsSkippedFromThenOn()
+    {
+        var handler = new FakeHandler(_ => ErrorPageRedirect());
+        using var client = FastClient(handler);
+        var ct = TestContext.Current.CancellationToken;
+
+        await Assert.ThrowsAsync<CatalogRequestSkippedException>(() => client.GetAsync("ScopedViewInline.aspx?updateid=x", html => html, ct));
+        await Assert.ThrowsAsync<CatalogRequestSkippedException>(() => client.GetAsync("ScopedViewInline.aspx?updateid=x", html => html, ct));
+        Assert.Single(handler.Requests);
+    }
+
+    [Fact]
+    public async Task Client_RedirectElsewhere_IsAnError()
+    {
+        using var client = FastClient(new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.Found)
+        {
+            Headers = { Location = new Uri("https://evil.example/Thanks.aspx") },
+        }));
+
+        var ex = await Assert.ThrowsAsync<SourceException>(() =>
+            client.GetAsync("Search.aspx?q=x", html => html, TestContext.Current.CancellationToken));
+        Assert.IsNotType<CatalogRequestSkippedException>(ex);
+    }
+
+    [Fact]
+    public async Task FindCandidates_DetailsNoLongerServed_LeavesTheRowOut()
+    {
+        var handler = new FakeHandler(uri =>
+            uri.AbsolutePath.EndsWith("Search.aspx", StringComparison.OrdinalIgnoreCase) ? FakeHandler.Html(Fixtures.SearchAx210) : ErrorPageRedirect());
+        using var source = new MicrosoftUpdateCatalogSource(FastClient(handler));
+
+        var candidates = await source.FindCandidatesAsync(Fixtures.DevPcAx210(), _win11, TestContext.Current.CancellationToken);
+
+        Assert.Empty(candidates);
         Assert.Equal(2, handler.Requests.Count);
+    }
+
+    [Theory]
+    [InlineData("n/a", "Realtek - Net - 1168.10.720.2022", "1168.10.720.2022")]
+    [InlineData("n/a", "AMD - UCM - 1.0.0.33", "1.0.0.33")]
+    [InlineData("", "Intel System Driver Update (2603.9.4.0)", "2603.9.4.0")]
+    [InlineData("24.40.0.4", "Intel net Driver Update (99.0.0.0)", "24.40.0.4")]
+    public void VersionOf_FieldFirstThenTitle(string field, string title, string expected) =>
+        Assert.Equal(DriverVersion.ParseOrNull(expected), MicrosoftUpdateCatalogSource.VersionOf(field, title));
+
+    [Fact]
+    public void SelectForDetails_ReadsTheVersionFromTheTitleWhenTheFieldIsNa()
+    {
+        var device = Fixtures.DevPcAx210();
+        var naRow = new CatalogSearchRow(Guid.NewGuid(), "Intel - net - 24.90.0.1", "Windows 11 Client, version 24H2 and later, Servicing Drivers", "Drivers", new DateOnly(2026, 9, 16), "n/a", null);
+        var oldRow = new CatalogSearchRow(Guid.NewGuid(), "Intel net Driver Update (24.40.0.4)", naRow.Products, "Drivers", new DateOnly(2026, 4, 12), "24.40.0.4", null);
+
+        var selected = MicrosoftUpdateCatalogSource.SelectForDetails([(oldRow, 26100), (naRow, 26100)], device, _win11);
+
+        Assert.Equal(naRow, Assert.Single(selected).Row);
+    }
+
+    [Fact]
+    public async Task FindCandidates_DetailsWithoutVersionField_UseTheTitle()
+    {
+        string details = Fixtures.DetailsAx210.Replace(
+            "ScopedViewHandler_version\">24.40.0.4<", "ScopedViewHandler_version\">n/a<", StringComparison.Ordinal);
+        Assert.NotEqual(Fixtures.DetailsAx210, details);
+        var handler = new FakeHandler(uri => FakeHandler.Html(
+            uri.AbsolutePath.EndsWith("Search.aspx", StringComparison.OrdinalIgnoreCase) ? Fixtures.SearchAx210 : details));
+        using var source = new MicrosoftUpdateCatalogSource(FastClient(handler));
+
+        var candidates = await source.FindCandidatesAsync(Fixtures.DevPcAx210(), _win11, TestContext.Current.CancellationToken);
+
+        Assert.Equal(new DriverVersion(24, 40, 0, 4), Assert.Single(candidates).Version);
     }
 
     [Fact]
@@ -281,7 +372,7 @@ public class MicrosoftUpdateCatalogSourceTests
         await source.FindCandidatesAsync(device, _win11, TestContext.Current.CancellationToken);
         await source.FindCandidatesAsync(device, _win11, TestContext.Current.CancellationToken);
 
-        Assert.Equal(3, handler.Requests.Count);
+        Assert.Equal(2, handler.Requests.Count);
     }
 
     [Fact]
@@ -333,7 +424,7 @@ public class MicrosoftUpdateCatalogSourceTests
                 Assert.Single(candidates);
             }
 
-            Assert.Equal(3, first.Requests.Count);
+            Assert.Equal(2, first.Requests.Count);
             Assert.Empty(second.Requests);
         }
         finally

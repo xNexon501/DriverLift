@@ -35,7 +35,7 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
 
     // Within one run, each unique query and update is fetched once even when many devices share it.
     private readonly ConcurrentDictionary<string, Task<IReadOnlyList<CatalogSearchRow>>> _searches = new(StringComparer.OrdinalIgnoreCase);
-    private readonly ConcurrentDictionary<Guid, Task<CatalogUpdateDetails>> _details = new();
+    private readonly ConcurrentDictionary<Guid, Task<CatalogUpdateDetails?>> _details = new();
 
     /// <param name="quota">Request budget shared across runs (<see cref="CatalogQuota.Default"/>); in memory when null.</param>
     /// <param name="log">Receives one line per request and per busy page (for --verbose).</param>
@@ -76,7 +76,7 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
         var candidates = new List<DriverCandidate>(details.Length);
         for (int i = 0; i < details.Length; i++)
         {
-            if (ToCandidate(details[i], selected[i].Row, selected[i].MinBuild) is { } candidate)
+            if (details[i] is { } d && ToCandidate(d, selected[i].Row, selected[i].MinBuild) is { } candidate)
             {
                 candidates.Add(candidate);
             }
@@ -118,9 +118,11 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
     }
 
     /// <summary>
-    /// The catalog indexes the IDs as written in INF files, so the device's most specific ID (with REV)
-    /// usually finds nothing and the next one does. IDs less specific than the one the installed driver
-    /// matched are skipped: anything found only through them would be rejected as a less specific match.
+    /// The catalog indexes the IDs as written in INF files. With a driver installed, the ID it matched on is
+    /// exactly such an ID, and newer packages of the same driver list it too, so it is searched first; the
+    /// device's most specific ID comes second. Without a known match, the most specific IDs go first (the
+    /// one with REV usually finds nothing, the next one does). IDs less specific than the installed match
+    /// are never searched: anything found only through them would be rejected as a less specific match.
     /// WHY no IDs with braces (<c>BTHENUM\{guid}...</c>, <c>VMBUS\{guid}</c>): the catalog search answers them
     /// with the same empty page it uses when rate-limiting, every time (checked 2026-11-29), so they can
     /// never find anything and would only cost requests.
@@ -128,9 +130,10 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
     internal static IReadOnlyList<string> QueryIds(Device device)
     {
         var ids = DriverRanker.UsableIds(device);
-        int limit = DriverRanker.InstalledMatchIndex(device) is { } installed ? installed + 1 : ids.Count;
-        return ids
-            .Take(limit)
+        IEnumerable<string> ordered = DriverRanker.InstalledMatchIndex(device) is { } installed && installed < ids.Count
+            ? ids.Skip(installed).Take(1).Concat(ids.Take(installed))
+            : ids;
+        return ordered
             .Where(id => id.IndexOfAny(['{', '}']) < 0)
             .Take(MaxQueriesPerDevice)
             .ToList();
@@ -147,7 +150,7 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
         var installed = DriverVersion.ParseOrNull(device.Driver?.Version);
         var fitting = rows
             .Where(r => r.MinBuild is { } b && b <= platform.Build)
-            .Select(r => (r.Row, r.MinBuild, Version: DriverVersion.ParseOrNull(r.Row.Version)))
+            .Select(r => (r.Row, r.MinBuild, Version: VersionOf(r.Row.Version, r.Row.Title)))
             .Where(r => r.Version is not null)
             .OrderByDescending(r => r.Version)
             .ThenByDescending(r => r.Row.LastUpdated)
@@ -187,16 +190,36 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
     internal static string SearchUrl(string hardwareId) =>
         $"Search.aspx?q={Uri.EscapeDataString(hardwareId)}&scol=DateComputed&sdir=desc";
 
-    private Task<CatalogUpdateDetails> DetailsAsync(Guid updateId, CancellationToken cancellationToken) =>
-        _details.GetOrAdd(updateId, id =>
-            _client.GetAsync(
-                $"ScopedViewInline.aspx?updateid={id.ToString("D", CultureInfo.InvariantCulture)}",
-                html => CatalogParser.ParseDetails(html, id),
-                cancellationToken));
+    private Task<CatalogUpdateDetails?> DetailsAsync(Guid updateId, CancellationToken cancellationToken) =>
+        _details.GetOrAdd(updateId, id => DetailsOrSkipAsync(id, cancellationToken));
+
+    /// <summary>Null when the catalog no longer serves the update: that row is just left out.</summary>
+    private async Task<CatalogUpdateDetails?> DetailsOrSkipAsync(Guid updateId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _client.GetAsync(
+                $"ScopedViewInline.aspx?updateid={updateId.ToString("D", CultureInfo.InvariantCulture)}",
+                html => CatalogParser.ParseDetails(html, updateId),
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (CatalogRequestSkippedException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The version field, or the version at the end of the title when the field says "n/a". WHY: older catalog
+    /// entries have no version field ("Realtek - Net - 1168.10.720.2022"), and skipping them could hide an
+    /// update. The real version is read again from the package INF before anything is installed.
+    /// </summary>
+    internal static DriverVersion? VersionOf(string field, string title) =>
+        DriverVersion.ParseOrNull(field) ?? UpdateTitle.Version(title);
 
     private static DriverCandidate? ToCandidate(CatalogUpdateDetails details, CatalogSearchRow row, int? minBuild)
     {
-        if (DriverVersion.ParseOrNull(details.Version) is not { } version)
+        if ((VersionOf(details.Version, details.Title) ?? UpdateTitle.Version(row.Title)) is not { } version)
         {
             return null;
         }
