@@ -82,6 +82,18 @@ public class CatalogQuotaTests
     }
 
     [Fact]
+    public void Busy_AnswerInBetween_IsNotASkip()
+    {
+        var quota = new CatalogQuota();
+
+        quota.MarkBusy(UrlA);
+        quota.MarkAnswered(UrlA);
+
+        Assert.False(quota.MarkBusy(UrlA));
+        Assert.False(quota.IsSkipped(UrlA));
+    }
+
+    [Fact]
     public void Busy_UrlsAreRememberedAcrossRuns()
     {
         string path = Path.Combine(Path.GetTempPath(), "DriverLift.Tests", Guid.NewGuid().ToString("N"), "quota.txt");

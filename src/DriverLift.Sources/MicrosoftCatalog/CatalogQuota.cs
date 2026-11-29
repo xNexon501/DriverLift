@@ -118,6 +118,20 @@ public sealed class CatalogQuota
         }
     }
 
+    /// <summary>A real answer for <paramref name="url"/>: an earlier busy page for it no longer counts toward a skip.</summary>
+    public void MarkAnswered(string url)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        lock (_lock)
+        {
+            if (url == _lastBusyUrl)
+            {
+                _lastBusyUrl = null;
+                Save();
+            }
+        }
+    }
+
     /// <summary>Whether <paramref name="url"/> got the busy page twice in a row and is left out for now.</summary>
     public bool IsSkipped(string url)
     {

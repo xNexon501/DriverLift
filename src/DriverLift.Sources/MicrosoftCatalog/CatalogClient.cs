@@ -111,6 +111,7 @@ internal sealed class CatalogClient : IDisposable
         }
 
         T result = Read(parse, html, uri);
+        _quota.MarkAnswered(key);
         _cache?.Set(key, html);
         return result;
     }
