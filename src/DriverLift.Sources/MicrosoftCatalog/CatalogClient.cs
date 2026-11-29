@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using DriverLift.Core;
 
 namespace DriverLift.Sources.MicrosoftCatalog;
@@ -84,7 +85,7 @@ internal sealed class CatalogClient : IDisposable
         {
             try
             {
-                return parse(cached);
+                return Read(parse, cached, uri);
             }
             catch (SourceException)
             {
@@ -93,7 +94,7 @@ internal sealed class CatalogClient : IDisposable
         }
 
         string html = await FetchAsync(uri, cancellationToken).ConfigureAwait(false);
-        if (CatalogParser.IsBusyPage(html))
+        if (Read(CatalogParser.IsBusyPage, html, uri))
         {
             // WHY no retry: busy answers count against the quota, so retrying keeps the block alive.
             _quota.MarkBusy();
@@ -101,7 +102,7 @@ internal sealed class CatalogClient : IDisposable
             throw new SourceQuotaException("Microsoft Update Catalog asked to slow down (busy page).");
         }
 
-        T result = parse(html);
+        T result = Read(parse, html, uri);
         _cache?.Set(key, html);
         return result;
     }
@@ -171,6 +172,22 @@ internal sealed class CatalogClient : IDisposable
         if (wait > TimeSpan.Zero)
         {
             await Task.Delay(wait, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// WHY: the parser's regexes have match timeouts against hostile pages, and a timeout must end up as
+    /// a source error for this one page, not as an exception that stops the whole check.
+    /// </summary>
+    private static T Read<T>(Func<string, T> parse, string html, Uri uri)
+    {
+        try
+        {
+            return parse(html);
+        }
+        catch (RegexMatchTimeoutException ex)
+        {
+            throw new SourceException($"Microsoft Update Catalog page could not be read in time: {uri}", ex);
         }
     }
 

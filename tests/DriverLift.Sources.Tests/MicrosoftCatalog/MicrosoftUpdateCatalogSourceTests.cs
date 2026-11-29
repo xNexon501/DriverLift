@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using DriverLift.Core.Drivers;
 using DriverLift.Core.Hardware;
 using DriverLift.Core.Inf;
@@ -313,6 +314,16 @@ public class MicrosoftUpdateCatalogSourceTests
         var ex = await Assert.ThrowsAsync<SourceException>(() =>
             client.GetAsync("Search.aspx?q=x", html => html, TestContext.Current.CancellationToken));
         Assert.IsNotType<SourceQuotaException>(ex);
+    }
+
+    [Fact]
+    public async Task Client_ParserTimeout_IsASourceError()
+    {
+        using var client = FastClient(new FakeHandler(_ => FakeHandler.Html("ok")));
+
+        var ex = await Assert.ThrowsAsync<SourceException>(() => client.GetAsync<string>(
+            "Search.aspx?q=x", _ => throw new RegexMatchTimeoutException(), TestContext.Current.CancellationToken));
+        Assert.IsType<RegexMatchTimeoutException>(ex.InnerException);
     }
 
     [Theory]

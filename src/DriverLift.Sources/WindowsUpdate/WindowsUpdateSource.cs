@@ -121,8 +121,16 @@ public sealed partial class WindowsUpdateSource : IDriverSource
     /// </summary>
     internal static DriverVersion? VersionFromTitle(string title)
     {
-        var m = TitleVersion().Match(title);
-        return m.Success ? DriverVersion.ParseOrNull(m.Groups["v"].Value) : null;
+        try
+        {
+            var m = TitleVersion().Match(title);
+            return m.Success ? DriverVersion.ParseOrNull(m.Groups["v"].Value) : null;
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            // Treated like a title without a version: the offer is skipped, the check goes on.
+            return null;
+        }
     }
 
     [GeneratedRegex("""(?:\s-\s|\()(?<v>\d+(?:\.\d+){1,3})\)?\s*$""", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
