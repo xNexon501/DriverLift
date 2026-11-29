@@ -63,3 +63,14 @@ COM_RIGHTS_EXECUTE_LOCAL
 RPC_E_TOO_LATE
 RPC_E_CHANGED_MODE
 SetupGetInfDriverStoreLocation
+UpdateDriverForPlugAndPlayDevices
+DiInstallDevice
+SetupDiCreateDeviceInfoList
+SetupDiOpenDeviceInfo
+SetupDiGetDeviceInstallParams
+SetupDiSetDeviceInstallParams
+SetupDiBuildDriverInfoList
+SetupDiEnumDriverInfo
+SetupDiDestroyDriverInfoList
+SP_DEVINSTALL_PARAMS_W
+SP_DRVINFO_DATA_V2_W

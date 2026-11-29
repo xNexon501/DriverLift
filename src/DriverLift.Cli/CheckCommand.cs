@@ -72,28 +72,10 @@ internal static class CheckCommand
             cancel.Cancel();
         };
 
-        var devices = dump.Devices.Where(d => d.HardwareIds.Count > 0).ToList();
-        Action<string>? log = verbose
-            ? message => Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{DateTime.Now:HH:mm:ss} {message}"))
-            : null;
-
-        var candidates = devices.ToDictionary(d => d, _ => new List<DriverCandidate>());
-        var errors = new Dictionary<Device, string>();
-        var notChecked = new HashSet<Device>();
-        var notes = new List<string>();
-        var wuaFailed = false;
+        CheckRun run;
         try
         {
-            if (dumpPath is null)
-            {
-                wuaFailed = !await AskWindowsUpdateAsync(devices, platform, candidates, notes, cancel.Token).ConfigureAwait(false);
-            }
-            else
-            {
-                notes.Add($"{WindowsUpdateSource.SourceName} skipped: it can only check the PC DriverLift runs on, not a saved dump.");
-            }
-
-            await AskCatalogAsync(devices, platform, candidates, errors, notChecked, log, cancel.Token).ConfigureAwait(false);
+            run = await CheckAsync(dump, platform, fromDump: dumpPath is not null, Log(verbose), cancel.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -102,6 +84,46 @@ internal static class CheckCommand
             return 130;
         }
 
+        if (json)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(ToReport(dump, dumpPath is not null, platform, run.Results, run.Notes), _json.CheckReport));
+        }
+        else
+        {
+            PrintReport(run.Results, run.Notes);
+        }
+
+        return run.WuaFailed || run.Results.Any(r => r.Error is not null) ? 3 : 0;
+    }
+
+    /// <summary>For --verbose: timestamped lines on stderr.</summary>
+    internal static Action<string>? Log(bool verbose) => verbose
+        ? message => Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{DateTime.Now:HH:mm:ss} {message}"))
+        : null;
+
+    /// <summary>
+    /// The update check itself (Windows Update first, then the catalog budget), shared by <c>check</c> and
+    /// <c>update</c> so both see the same offers.
+    /// </summary>
+    internal static async Task<CheckRun> CheckAsync(HardwareDump dump, TargetPlatform platform, bool fromDump, Action<string>? log, CancellationToken ct)
+    {
+        var devices = dump.Devices.Where(d => d.HardwareIds.Count > 0).ToList();
+        var candidates = devices.ToDictionary(d => d, _ => new List<DriverCandidate>());
+        var errors = new Dictionary<Device, string>();
+        var notChecked = new HashSet<Device>();
+        var notes = new List<string>();
+        var wuaFailed = false;
+        if (!fromDump)
+        {
+            wuaFailed = !await AskWindowsUpdateAsync(devices, platform, candidates, notes, ct).ConfigureAwait(false);
+        }
+        else
+        {
+            notes.Add($"{WindowsUpdateSource.SourceName} skipped: it can only check the PC DriverLift runs on, not a saved dump.");
+        }
+
+        await AskCatalogAsync(devices, platform, candidates, errors, notChecked, log, ct).ConfigureAwait(false);
+
         var results = devices
             .Select(d => new DeviceResult(
                 d,
@@ -109,18 +131,10 @@ internal static class CheckCommand
                 errors.GetValueOrDefault(d),
                 notChecked.Contains(d)))
             .ToArray();
-
-        if (json)
-        {
-            Console.WriteLine(JsonSerializer.Serialize(ToReport(dump, dumpPath is not null, platform, results, notes), _json.CheckReport));
-        }
-        else
-        {
-            PrintReport(results, notes);
-        }
-
-        return wuaFailed || results.Any(r => r.Error is not null) ? 3 : 0;
+        return new CheckRun(results, notes, wuaFailed);
     }
+
+    internal sealed record CheckRun(DeviceResult[] Results, List<string> Notes, bool WuaFailed);
 
     /// <summary>One Windows Update search covers every device; no per-device requests. False when the search failed.</summary>
     private static async Task<bool> AskWindowsUpdateAsync(
@@ -205,7 +219,7 @@ internal static class CheckCommand
         }
     }
 
-    private static HardwareDump TakeDump() => new()
+    internal static HardwareDump TakeDump() => new()
     {
         CreatedUtc = DateTimeOffset.UtcNow,
         ToolVersion = ProductInfo.Version,
@@ -214,7 +228,7 @@ internal static class CheckCommand
     };
 
     /// <param name="NotChecked">The catalog's request budget ran out before this device's turn.</param>
-    private sealed record DeviceResult(Device Device, DeviceUpdateCheck? Check, string? Error, bool NotChecked);
+    internal sealed record DeviceResult(Device Device, DeviceUpdateCheck? Check, string? Error, bool NotChecked);
 
     private static string StatusOf(DeviceResult r) =>
         r.Error is not null ? "error"
@@ -223,7 +237,7 @@ internal static class CheckCommand
         : r.Check.Status == UpdateStatus.UpToDate ? "up-to-date"
         : "not-found";
 
-    private static void PrintReport(DeviceResult[] results, List<string> notes)
+    internal static void PrintReport(DeviceResult[] results, List<string> notes)
     {
         var updates = results
             .Where(r => r.Check is { Status: UpdateStatus.UpdateAvailable })

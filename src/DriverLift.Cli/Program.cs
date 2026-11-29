@@ -15,6 +15,9 @@ try
         ["scan", .. var rest] => Commands.Scan(rest),
         ["export-dump", .. var rest] => Commands.ExportDump(rest),
         ["check", .. var rest] => await CheckCommand.RunAsync(rest),
+        ["update", .. var rest] => await UpdateCommand.RunAsync(rest),
+        ["history", .. var rest] => HistoryCommands.History(rest),
+        ["rollback", .. var rest] => HistoryCommands.Rollback(rest),
         _ => PrintUsage(Console.Error, 1),
     };
 }
@@ -46,6 +49,14 @@ static int PrintUsage(TextWriter writer, int exitCode)
     writer.WriteLine("      Read-only: nothing is downloaded or installed. --from-dump checks a saved dump's");
     writer.WriteLine("      devices against the catalog only (Windows Update can only check this PC).");
     writer.WriteLine("      --verbose logs every catalog request to stderr.");
+    writer.WriteLine("  driverlift update [--device <instance-id>]... [--yes] [--skip-restore-point] [--json] [--verbose]");
+    writer.WriteLine("      Check, show the plan, ask, then download, verify and install the updates. Needs an");
+    writer.WriteLine("      administrator terminal. Creates one restore point and backs up every replaced driver.");
+    writer.WriteLine("      Storage controllers are only updated when named with --device.");
+    writer.WriteLine("  driverlift history [--json]");
+    writer.WriteLine("      List past installs with their IDs (administrator terminal).");
+    writer.WriteLine("  driverlift rollback <id> [--yes]");
+    writer.WriteLine("      Put back the driver an update replaced, on that one device (administrator terminal).");
     writer.WriteLine("  driverlift --version");
     return exitCode;
 }
