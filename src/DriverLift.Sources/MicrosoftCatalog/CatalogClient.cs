@@ -10,7 +10,12 @@ namespace DriverLift.Sources.MicrosoftCatalog;
 internal sealed class CatalogClient : IDisposable
 {
     public const string Host = "www.catalog.update.microsoft.com";
-    public const int MaxConcurrentRequests = 2;
+    /// <summary>
+    /// Strictly one request in flight. WHY: at 2 concurrent requests 500 ms apart more than half of the
+    /// searches on the dev PC came back "busy" even after 5 tries, while single sequential requests at the
+    /// same pacing succeeded 39 of 40 times (2026-11-29). The limit sits below 2 concurrent requests.
+    /// </summary>
+    public const int MaxConcurrentRequests = 1;
 
     /// <summary>Search and details pages are 40-150 KB; anything much larger is not a catalog page.</summary>
     public const int MaxResponseBytes = 4 * 1024 * 1024;

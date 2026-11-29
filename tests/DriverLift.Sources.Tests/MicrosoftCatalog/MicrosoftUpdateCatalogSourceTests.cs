@@ -65,6 +65,36 @@ public class MicrosoftUpdateCatalogSourceTests
         Assert.True(sw.ElapsedMilliseconds >= 290, $"took {sw.ElapsedMilliseconds} ms");
     }
 
+    [Fact]
+    public async Task Client_NeverHasMoreThanOneRequestInFlight()
+    {
+        int inFlight = 0, maxInFlight = 0;
+        var handler = new FakeHandler(_ =>
+        {
+            int now = Interlocked.Increment(ref inFlight);
+            InterlockedMax(ref maxInFlight, now);
+            Thread.Sleep(50);
+            Interlocked.Decrement(ref inFlight);
+            return FakeHandler.Html("ok");
+        });
+        using var client = new CatalogClient(handler, minInterval: TimeSpan.Zero);
+
+        // Task.Run: the fake handler blocks, so without it the callers would run one after another anyway.
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(i => Task.Run(() =>
+            client.GetAsync($"Search.aspx?q={i}", html => html, TestContext.Current.CancellationToken))));
+
+        Assert.Equal(4, handler.Requests.Count);
+        Assert.Equal(1, maxInFlight);
+    }
+
+    private static void InterlockedMax(ref int target, int value)
+    {
+        int current;
+        while (value > (current = Volatile.Read(ref target)) && Interlocked.CompareExchange(ref target, value, current) != current)
+        {
+        }
+    }
+
     /// <summary>The catalog as recorded: the AX210 SUBSYS search, an empty search for anything else, one details page.</summary>
     private static FakeHandler RecordedCatalog() => new(uri =>
     {
