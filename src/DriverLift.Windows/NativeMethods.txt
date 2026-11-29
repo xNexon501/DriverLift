@@ -74,3 +74,9 @@ SetupDiEnumDriverInfo
 SetupDiDestroyDriverInfoList
 SP_DEVINSTALL_PARAMS_W
 SP_DRVINFO_DATA_V2_W
+InitiateShutdown
+OpenProcessToken
+LookupPrivilegeValue
+AdjustTokenPrivileges
+SE_SHUTDOWN_NAME
+TOKEN_PRIVILEGES
