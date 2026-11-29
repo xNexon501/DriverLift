@@ -109,6 +109,23 @@ public static unsafe class CabinetExtractor
 
         public uint Callback(void* context, uint notification, nuint param1, nuint param2)
         {
+            // WHY catch everything: this runs inside SetupIterateCabinetW. A managed exception can't unwind
+            // through the native frames, so letting one escape would end the whole process.
+            try
+            {
+                return Handle(notification, param1);
+            }
+#pragma warning disable CA1031 // Any failure must turn into a refused package, never cross the native boundary.
+            catch (Exception ex)
+#pragma warning restore CA1031
+            {
+                Error ??= $"extracting the cabinet failed: {ex.Message}";
+                return notification == PInvoke.SPFILENOTIFY_FILEINCABINET ? PInvoke.FILEOP_SKIP : (uint)WIN32_ERROR_CANCELLED;
+            }
+        }
+
+        private uint Handle(uint notification, nuint param1)
+        {
             switch (notification)
             {
                 case PInvoke.SPFILENOTIFY_FILEINCABINET:

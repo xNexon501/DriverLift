@@ -58,6 +58,32 @@ public sealed class TrustSmokeTests : IDisposable
         string source = Directory.CreateDirectory(Path.Combine(_dir, "src")).FullName;
         File.WriteAllText(Path.Combine(source, "a.inf"), "[Version]\r\nSignature=\"$Windows NT$\"\r\n");
         File.WriteAllBytes(Path.Combine(source, "b.sys"), [.. Enumerable.Range(0, 50_000).Select(i => (byte)i)]);
+        string cab = MakeCab((Path.Combine(source, "a.inf"), "a.inf"), (Path.Combine(source, "b.sys"), "b.sys"));
+
+        string target = Directory.CreateDirectory(Path.Combine(_dir, "out")).FullName;
+        var files = CabinetExtractor.Extract(cab, target);
+
+        Assert.Equal(["a.inf", "b.sys"], files);
+        Assert.Equal(File.ReadAllBytes(Path.Combine(source, "b.sys")), File.ReadAllBytes(Path.Combine(target, "b.sys")));
+    }
+
+    [Fact]
+    public void Extract_FileAndFolderWithTheSameName_IsRefusedWithoutCrashing()
+    {
+        string source = Directory.CreateDirectory(Path.Combine(_dir, "src")).FullName;
+        string file = Path.Combine(source, "x.txt");
+        File.WriteAllText(file, "x");
+
+        // "a" as a file and as a folder can't both exist. Whichever side notices (SetupAPI or the callback), the
+        // result must be a refused package, not a crashed process.
+        string cab = MakeCab((file, "a"), (file, "a\\b.inf"));
+        string target = Directory.CreateDirectory(Path.Combine(_dir, "out")).FullName;
+
+        Assert.Throws<PackageVerificationException>(() => CabinetExtractor.Extract(cab, target));
+    }
+
+    private string MakeCab(params (string Source, string NameInCab)[] files)
+    {
         string cab = Path.Combine(_dir, "pkg.cab");
         string ddf = Path.Combine(_dir, "pkg.ddf");
         File.WriteAllLines(ddf,
@@ -67,8 +93,7 @@ public sealed class TrustSmokeTests : IDisposable
             $".Set DiskDirectoryTemplate={_dir}",
             ".Set Cabinet=on",
             ".Set Compress=on",
-            $"\"{Path.Combine(source, "a.inf")}\"",
-            $"\"{Path.Combine(source, "b.sys")}\"",
+            .. files.Select(f => $"\"{f.Source}\" \"{f.NameInCab}\""),
         ]);
         var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "makecab.exe"))
         {
@@ -78,18 +103,11 @@ public sealed class TrustSmokeTests : IDisposable
         };
         start.ArgumentList.Add("/F");
         start.ArgumentList.Add(ddf);
-        using (var makecab = Process.Start(start)!)
-        {
-            makecab.StandardOutput.ReadToEnd();
-            makecab.WaitForExit();
-            Assert.Equal(0, makecab.ExitCode);
-        }
-
-        string target = Directory.CreateDirectory(Path.Combine(_dir, "out")).FullName;
-        var files = CabinetExtractor.Extract(cab, target);
-
-        Assert.Equal(["a.inf", "b.sys"], files);
-        Assert.Equal(File.ReadAllBytes(Path.Combine(source, "b.sys")), File.ReadAllBytes(Path.Combine(target, "b.sys")));
+        using var makecab = Process.Start(start)!;
+        makecab.StandardOutput.ReadToEnd();
+        makecab.WaitForExit();
+        Assert.Equal(0, makecab.ExitCode);
+        return cab;
     }
 
     [Fact]
