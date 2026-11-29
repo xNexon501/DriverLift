@@ -124,6 +124,15 @@ internal sealed class CatalogClient : IDisposable
                 try
                 {
                     using var response = await _http.GetAsync(uri, cancellationToken).ConfigureAwait(false);
+                    if (response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable)
+                    {
+                        // WHY like a busy page: both mean "back off", and as per-device errors they would
+                        // spend the whole budget on rows that only say "check failed".
+                        _quota.MarkBusy();
+                        _log?.Invoke($"HTTP {(int)response.StatusCode}, no more catalog requests for {CatalogQuota.Window.TotalMinutes:0} min: {uri}");
+                        throw new SourceQuotaException($"Microsoft Update Catalog asked to slow down (HTTP {(int)response.StatusCode}).");
+                    }
+
                     if (response.StatusCode != HttpStatusCode.OK)
                     {
                         throw new SourceException($"Microsoft Update Catalog answered {(int)response.StatusCode} for {uri}");

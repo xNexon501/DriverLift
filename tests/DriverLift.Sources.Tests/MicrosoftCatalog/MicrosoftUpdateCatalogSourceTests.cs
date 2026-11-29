@@ -304,14 +304,29 @@ public class MicrosoftUpdateCatalogSourceTests
 
     [Theory]
     [InlineData(HttpStatusCode.Found)]
-    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    [InlineData(HttpStatusCode.InternalServerError)]
     [InlineData(HttpStatusCode.NotFound)]
     public async Task Client_NonOkStatus_Throws(HttpStatusCode status)
     {
         using var client = FastClient(new FakeHandler(_ => new HttpResponseMessage(status)));
 
-        await Assert.ThrowsAsync<SourceException>(() =>
+        var ex = await Assert.ThrowsAsync<SourceException>(() =>
             client.GetAsync("Search.aspx?q=x", html => html, TestContext.Current.CancellationToken));
+        Assert.IsNotType<SourceQuotaException>(ex);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    public async Task Client_SlowDownStatus_BlocksLikeABusyPage(HttpStatusCode status)
+    {
+        var handler = new FakeHandler(_ => new HttpResponseMessage(status));
+        using var client = FastClient(handler);
+        var ct = TestContext.Current.CancellationToken;
+
+        await Assert.ThrowsAsync<SourceQuotaException>(() => client.GetAsync("Search.aspx?q=x", html => html, ct));
+        await Assert.ThrowsAsync<SourceQuotaException>(() => client.GetAsync("Search.aspx?q=y", html => html, ct));
+        Assert.Single(handler.Requests);
     }
 
     [Theory]
