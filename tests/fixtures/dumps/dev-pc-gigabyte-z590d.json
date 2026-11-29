@@ -1,0 +1,5492 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-11-29T04:11:18.9489612+00:00",
+  "toolVersion": "0.1.0",
+  "anonymized": true,
+  "system": {
+    "osVersion": "10.0.26300",
+    "osBuild": 26300,
+    "osRevision": 9818,
+    "osDisplayVersion": "26H2",
+    "osEdition": "Professional",
+    "architecture": "X64",
+    "systemManufacturer": "Gigabyte Technology Co., Ltd.",
+    "systemProductName": "Z590 D",
+    "systemFamily": "Z590 MB",
+    "systemSku": "Default string",
+    "baseBoardManufacturer": "Gigabyte Technology Co., Ltd.",
+    "baseBoardProduct": "Z590 D",
+    "biosVendor": "American Megatrends International, LLC.",
+    "biosVersion": "F11b",
+    "biosReleaseDate": "06/10/2025"
+  },
+  "devices": [
+    {
+      "instanceId": "SWD\\DRIVERENUM\\ANON_B7CEC0FE",
+      "description": "Software components",
+      "manufacturer": "Intel",
+      "enumerator": "SWD",
+      "classGuid": "5c4c3332-344d-483c-8739-259e934c9cc8",
+      "className": "SoftwareComponent",
+      "classDescription": "Software components",
+      "hardwareIds": [
+        "SWC\\3C4852D6-D47B-4F46-B05E-B5EDC1AA440E"
+      ],
+      "compatibleIds": [
+        "SWC\\Generic",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "1.44.2023.710",
+        "date": "2023-07-11",
+        "provider": "Intel",
+        "infPath": "oem23.inf",
+        "infSection": "DALInstallSection.ntamd64",
+        "matchingDeviceId": "SWC\\3C4852D6-D47B-4F46-B05E-B5EDC1AA440E",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_1002&DEV_AB28&SUBSYS_AB281002&REV_00\\ANON_4E12BBFF",
+      "description": "High Definition Audio Bus",
+      "manufacturer": "AMD",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_1002&DEV_AB28&SUBSYS_AB281002&REV_00",
+        "PCI\\VEN_1002&DEV_AB28&SUBSYS_AB281002",
+        "PCI\\VEN_1002&DEV_AB28&CC_040300",
+        "PCI\\VEN_1002&DEV_AB28&CC_0403"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_1002&DEV_AB28&REV_00",
+        "PCI\\VEN_1002&DEV_AB28",
+        "PCI\\VEN_1002&CC_040300",
+        "PCI\\VEN_1002&CC_0403",
+        "PCI\\VEN_1002",
+        "PCI\\CC_040300&DT_1",
+        "PCI\\CC_040300",
+        "PCI\\CC_0403&DT_1",
+        "PCI\\CC_0403"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "25.30.0.1",
+        "date": "2025-08-21",
+        "provider": "AMD",
+        "infPath": "oem36.inf",
+        "infSection": "amdafd_Install",
+        "matchingDeviceId": "PCI\\VEN_1002&CC_040300",
+        "rank": 16719874
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C02\\ANON_F4CB00E6",
+      "description": "Motherboard resources",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C02",
+        "ACPI\\PNP0C02",
+        "*PNP0C02"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915840,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_MBRES",
+        "matchingDeviceId": "*PNP0C02",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C02\\ANON_015B02E7",
+      "description": "Motherboard resources",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C02",
+        "ACPI\\PNP0C02",
+        "*PNP0C02"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915840,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_MBRES",
+        "matchingDeviceId": "*PNP0C02",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C02\\ANON_905DC743",
+      "description": "Motherboard resources",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C02",
+        "ACPI\\PNP0C02",
+        "*PNP0C02"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915840,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_MBRES",
+        "matchingDeviceId": "*PNP0C02",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C02\\ANON_244C149E",
+      "description": "Motherboard resources",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C02",
+        "ACPI\\PNP0C02",
+        "*PNP0C02"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915840,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_MBRES",
+        "matchingDeviceId": "*PNP0C02",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUME\\ANON_C3E4004E",
+      "description": "Volume",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "71a27cdd-812a-11d0-bec7-08002be2092f",
+      "className": "Volume",
+      "classDescription": "Storage volumes",
+      "hardwareIds": [
+        "STORAGE\\Volume"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volume.inf",
+        "infSection": "volume_install.NT",
+        "matchingDeviceId": "STORAGE\\Volume",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "HID\\VID_258A&PID_1007&MI_01&COL05\\ANON_62F8CB9F",
+      "description": "HID-compliant vendor-defined device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "HID",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "HID\\VID_258A&PID_1007&REV_0101&MI_01&Col05",
+        "HID\\VID_258A&PID_1007&MI_01&Col05",
+        "HID\\VID_258A&UP:FF00_U:0001",
+        "HID_DEVICE_UP:FF00_U:0001",
+        "HID_DEVICE_UPR:FF00-FFFF",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Raw_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_UPR:FF00-FFFF",
+        "rank": 16715780
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C0B\\ANON_F4CB00E6",
+      "description": "ACPI Fan",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C0B",
+        "ACPI\\PNP0C0B",
+        "*PNP0C0B"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "*PNP0C0B",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C0B\\ANON_015B02E7",
+      "description": "ACPI Fan",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C0B",
+        "ACPI\\PNP0C0B",
+        "*PNP0C0B"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "*PNP0C0B",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C0B\\ANON_905DC743",
+      "description": "ACPI Fan",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C0B",
+        "ACPI\\PNP0C0B",
+        "*PNP0C0B"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "*PNP0C0B",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C0B\\ANON_11CEFCCD",
+      "description": "ACPI Fan",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C0B",
+        "ACPI\\PNP0C0B",
+        "*PNP0C0B"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "*PNP0C0B",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C0B\\ANON_9043639D",
+      "description": "ACPI Fan",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C0B",
+        "ACPI\\PNP0C0B",
+        "*PNP0C0B"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "*PNP0C0B",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "BTHHFENUM\\BTHHFPAUDIO\\ANON_55F2EE64",
+      "friendlyName": "Sound, video and game controllers",
+      "description": "Sound, video and game controllers",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHHFENUM",
+      "classGuid": "4d36e96c-e325-11ce-bfc1-08002be10318",
+      "className": "MEDIA",
+      "classDescription": "Sound, video and game controllers",
+      "hardwareIds": [
+        "BTHHFENUM\\BthHFPAudio"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2026-10-25",
+        "provider": "Microsoft",
+        "infPath": "microsoft_bluetooth_hfp.inf",
+        "infSection": "Common_BthHfAud_Install",
+        "matchingDeviceId": "BTHHFENUM\\BthHFPAudio",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C04\\ANON_D907B178",
+      "description": "Numeric data processor",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C04",
+        "ACPI\\PNP0C04",
+        "*PNP0C04"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174016,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_X",
+        "matchingDeviceId": "*PNP0C04",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "HID\\VID_258A&PID_1007&MI_01&COL04\\ANON_00586333",
+      "description": "HID-compliant vendor-defined device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "HID",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "HID\\VID_258A&PID_1007&REV_0101&MI_01&Col04",
+        "HID\\VID_258A&PID_1007&MI_01&Col04",
+        "HID\\VID_258A&UP:FF00_U:0001",
+        "HID_DEVICE_UP:FF00_U:0001",
+        "HID_DEVICE_UPR:FF00-FFFF",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Raw_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_UPR:FF00-FFFF",
+        "rank": 16715780
+      }
+    },
+    {
+      "instanceId": "ACPI\\ACPI000C\\ANON_2E1EFE0B",
+      "description": "ACPI Processor Aggregator",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_ACPI&DEV_000C",
+        "ACPI\\ACPI000C",
+        "*ACPI000C"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "acpipagr.inf",
+        "infSection": "PagrInstall",
+        "matchingDeviceId": "*ACPI000C",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "BTHHFENUM\\BTHHFPAUDIO\\ANON_9EA8ACB4",
+      "friendlyName": "Sound, video and game controllers",
+      "description": "Sound, video and game controllers",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHHFENUM",
+      "classGuid": "4d36e96c-e325-11ce-bfc1-08002be10318",
+      "className": "MEDIA",
+      "classDescription": "Sound, video and game controllers",
+      "hardwareIds": [
+        "BTHHFENUM\\BthHFPAudio"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2026-10-25",
+        "provider": "Microsoft",
+        "infPath": "microsoft_bluetooth_hfp.inf",
+        "infSection": "Common_BthHfAud_Install",
+        "matchingDeviceId": "BTHHFENUM\\BthHFPAudio",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43C8&SUBSYS_A1941458&REV_11\\ANON_61C63F5E",
+      "description": "High Definition Audio Controller",
+      "manufacturer": "Microsoft",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43C8&SUBSYS_A1941458&REV_11",
+        "PCI\\VEN_8086&DEV_43C8&SUBSYS_A1941458",
+        "PCI\\VEN_8086&DEV_43C8&CC_040300",
+        "PCI\\VEN_8086&DEV_43C8&CC_0403"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_43C8&REV_11",
+        "PCI\\VEN_8086&DEV_43C8",
+        "PCI\\VEN_8086&CC_040300",
+        "PCI\\VEN_8086&CC_0403",
+        "PCI\\VEN_8086",
+        "PCI\\CC_040300",
+        "PCI\\CC_0403"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2026-10-25",
+        "provider": "Microsoft",
+        "infPath": "hdaudbus.inf",
+        "infSection": "HDAudio_Device.NT",
+        "matchingDeviceId": "PCI\\CC_0403",
+        "rank": 16719878
+      }
+    },
+    {
+      "instanceId": "HID\\VID_258A&PID_1007&MI_01&COL03\\ANON_4E547A71",
+      "description": "HID-compliant vendor-defined device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "HID",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "HID\\VID_258A&PID_1007&REV_0101&MI_01&Col03",
+        "HID\\VID_258A&PID_1007&MI_01&Col03",
+        "HID\\VID_258A&UP:FF00_U:0001",
+        "HID_DEVICE_UP:FF00_U:0001",
+        "HID_DEVICE_UPR:FF00-FFFF",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Raw_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_UPR:FF00-FFFF",
+        "rank": 16715780
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\DEV_XXXXXXXXXXXX\\ANON_02FF186B",
+      "friendlyName": "Bluetooth",
+      "description": "Bluetooth",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "e0cbf06c-cd8b-4647-bb8a-263b43f0f974",
+      "className": "Bluetooth",
+      "classDescription": "Bluetooth",
+      "hardwareIds": [
+        "BTHENUM\\Dev_XXXXXXXXXXXX"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\GENERIC_DEVICE"
+      ],
+      "statusFlags": 58744842,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "bth.inf",
+        "infSection": "BthGenericDevice.NT",
+        "matchingDeviceId": "BTHENUM\\GENERIC_DEVICE",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{0000111E-0000-1000-8000-00805F9B34FB}_VID&0001004C_PID&2024\\ANON_71F1E6C5",
+      "friendlyName": "System devices",
+      "description": "System devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "BTHENUM\\{0000111e-0000-1000-8000-00805f9b34fb}_VID&0001004c_PID&2024",
+        "BTHENUM\\{0000111e-0000-1000-8000-00805f9b34fb}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{0000111e-0000-1000-8000-00805f9b34fb}",
+        "BTHENUM\\{0000111e-0000-1000-8000-00805f9b34fb}_GENERIC"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2024-03-31",
+        "provider": "Microsoft",
+        "infPath": "microsoft_bluetooth_hfp_ag.inf",
+        "infSection": "BthHfEnum_Ag_Install",
+        "matchingDeviceId": "BTHENUM\\{0000111e-0000-1000-8000-00805f9b34fb}",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "SWD\\MMDEVAPI\\ANON_5ACC6CFD",
+      "friendlyName": "Audio inputs and outputs",
+      "description": "Audio inputs and outputs",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "c166523c-fe0c-4a94-a586-f1a80cfbbf3e",
+      "className": "AudioEndpoint",
+      "classDescription": "Audio inputs and outputs",
+      "hardwareIds": [
+        "MMDEVAPI\\AudioEndpoints"
+      ],
+      "compatibleIds": [
+        "GenericAudioEndpoint",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2024-03-31",
+        "provider": "Microsoft",
+        "infPath": "audioendpoint.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "MMDEVAPI\\AudioEndpoints",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\VOLMGR\\ANON_1DC0BDFC",
+      "description": "Volume Manager",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\VOLMGR"
+      ],
+      "compatibleIds": [
+        "DETECTEDInternal\\volmgr",
+        "DETECTED\\volmgr"
+      ],
+      "statusFlags": 1098907659,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volmgr.inf",
+        "infSection": "Volmgr",
+        "matchingDeviceId": "ROOT\\VOLMGR",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\DEV_XXXXXXXXXXXX\\ANON_5C4638A6",
+      "friendlyName": "Bluetooth",
+      "description": "Bluetooth",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "e0cbf06c-cd8b-4647-bb8a-263b43f0f974",
+      "className": "Bluetooth",
+      "classDescription": "Bluetooth",
+      "hardwareIds": [
+        "BTHENUM\\Dev_XXXXXXXXXXXX"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\GENERIC_DEVICE"
+      ],
+      "statusFlags": 58744842,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "bth.inf",
+        "infSection": "BthGenericDevice.NT",
+        "matchingDeviceId": "BTHENUM\\GENERIC_DEVICE",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "HID\\VID_258A&PID_1007&MI_01&COL02\\ANON_AEA7FF92",
+      "description": "HID-compliant consumer control device",
+      "manufacturer": "Microsoft",
+      "enumerator": "HID",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "HID\\VID_258A&PID_1007&REV_0101&MI_01&Col02",
+        "HID\\VID_258A&PID_1007&MI_01&Col02",
+        "HID\\VID_258A&UP:000C_U:0001",
+        "HID_DEVICE_SYSTEM_CONSUMER",
+        "HID_DEVICE_UP:000C_U:0001",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "hidserv.inf",
+        "infSection": "HIDSystemConsumerDevice",
+        "matchingDeviceId": "HID_DEVICE_UP:000C_U:0001",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "USB\\ROOT_HUB30\\ANON_97AF920C",
+      "description": "USB Root Hub (USB 3.0)",
+      "manufacturer": "(Standard USB HUBs)",
+      "enumerator": "USB",
+      "classGuid": "36fc9e60-c465-11cf-8056-444553540000",
+      "className": "USB",
+      "classDescription": "Universal Serial Bus controllers",
+      "hardwareIds": [
+        "USB\\ROOT_HUB30&VID8086&PID43ED&REV0011",
+        "USB\\ROOT_HUB30&VID8086&PID43ED",
+        "USB\\ROOT_HUB30"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2026-10-25",
+        "provider": "Microsoft",
+        "infPath": "usbhub3.inf",
+        "infSection": "Generic.Install.NT",
+        "matchingDeviceId": "USB\\ROOT_HUB30",
+        "rank": 8388610
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{0000110C-0000-1000-8000-00805F9B34FB}_VID&0001000A_PID&FFFF\\ANON_C3E8B80D",
+      "friendlyName": "Bluetooth",
+      "description": "Bluetooth",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "e0cbf06c-cd8b-4647-bb8a-263b43f0f974",
+      "className": "Bluetooth",
+      "classDescription": "Bluetooth",
+      "hardwareIds": [
+        "BTHENUM\\{0000110c-0000-1000-8000-00805f9b34fb}_VID&0001000a_PID&ffff",
+        "BTHENUM\\{0000110c-0000-1000-8000-00805f9b34fb}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{0000110c-0000-1000-8000-00805f9b34fb}",
+        "BTHENUM\\{0000110c-0000-1000-8000-00805f9b34fb}_GENERIC"
+      ],
+      "statusFlags": 1098932234,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2026-10-25",
+        "provider": "Microsoft",
+        "infPath": "microsoft_bluetooth_avrcptransport.inf",
+        "infSection": "Microsoft_Bluetooth_AvrcpTransport.NT",
+        "matchingDeviceId": "BTHENUM\\{0000110c-0000-1000-8000-00805f9b34fb}",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "SCSI\\DISK&VEN_NVME&PROD_WD_BLUE_SN570_1T\\ANON_08DC0E3A",
+      "friendlyName": "WD Blue SN570 1TB",
+      "description": "Disk drive",
+      "manufacturer": "(Standard disk drives)",
+      "enumerator": "SCSI",
+      "classGuid": "4d36e967-e325-11ce-bfc1-08002be10318",
+      "className": "DiskDrive",
+      "classDescription": "Disk drives",
+      "hardwareIds": [
+        "SCSI\\DiskNVMe___________________________WD_Blue_SN570_1TB234100WD",
+        "SCSI\\DiskNVMe___________________________WD_Blue_SN570_1TB",
+        "SCSI\\DiskNVMe____WD_Blue_SN570_1T00WD",
+        "SCSI\\DiskNVMe____WD_Blue_SN570_1T",
+        "SCSI\\DiskNVMe____",
+        "SCSI\\NVMe____WD_Blue_SN570_1T0",
+        "NVMe____WD_Blue_SN570_1T0",
+        "GenDisk"
+      ],
+      "compatibleIds": [
+        "SCSI\\Disk",
+        "SCSI\\RAW",
+        "Disk1667"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "disk.inf",
+        "infSection": "disk_install.NT",
+        "matchingDeviceId": "GenDisk",
+        "rank": 16711687
+      }
+    },
+    {
+      "instanceId": "UEFI\\RES_{00000000-0000-0000-0000-000000000000}\\ANON_F4CB00E6",
+      "description": "System Firmware",
+      "manufacturer": "Microsoft",
+      "enumerator": "UEFI",
+      "classGuid": "f2e7dd72-6468-4e36-b6f1-6488f42c1b52",
+      "className": "Firmware",
+      "classDescription": "Firmware",
+      "hardwareIds": [
+        "UEFI\\RES_{00000000-0000-0000-0000-000000000000}&REV_44E",
+        "UEFI\\RES_{00000000-0000-0000-0000-000000000000}"
+      ],
+      "compatibleIds": [
+        "UEFI\\CC_00010001",
+        "GenFirmwareResource"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.4768",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "c_firmware.inf",
+        "infSection": "FirmwareResource.NT",
+        "matchingDeviceId": "UEFI\\CC_00010001",
+        "rank": 16723968
+      }
+    },
+    {
+      "instanceId": "HID\\VID_258A&PID_1007&MI_01&COL01\\ANON_E94B6F8A",
+      "description": "HID Keyboard Device",
+      "manufacturer": "(Standard keyboards)",
+      "enumerator": "HID",
+      "classGuid": "4d36e96b-e325-11ce-bfc1-08002be10318",
+      "className": "Keyboard",
+      "classDescription": "Keyboards",
+      "hardwareIds": [
+        "HID\\VID_258A&PID_1007&REV_0101&MI_01&Col01",
+        "HID\\VID_258A&PID_1007&MI_01&Col01",
+        "HID\\VID_258A&UP:0001_U:0006",
+        "HID_DEVICE_SYSTEM_KEYBOARD",
+        "HID_DEVICE_UP:0001_U:0006",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "keyboard.inf",
+        "infSection": "HID_Keyboard_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_SYSTEM_KEYBOARD",
+        "rank": 16715779
+      }
+    },
+    {
+      "instanceId": "HID\\VID_048D&PID_5702&COL01\\ANON_DA4E5AE8",
+      "description": "HID-compliant vendor-defined device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "HID",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "HID\\VID_048D&PID_5702&REV_0001&Col01",
+        "HID\\VID_048D&PID_5702&Col01",
+        "HID\\VID_048D&UP:FF89_U:0010",
+        "HID_DEVICE_UP:FF89_U:0010",
+        "HID_DEVICE_UPR:FF00-FFFF",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Raw_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_UPR:FF00-FFFF",
+        "rank": 16715780
+      }
+    },
+    {
+      "instanceId": "HID\\VID_342D&PID_E40F&MI_01&COL03\\ANON_B4718118",
+      "description": "HID-compliant consumer control device",
+      "manufacturer": "Microsoft",
+      "enumerator": "HID",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "HID\\VID_342D&PID_E40F&REV_2028&MI_01&Col03",
+        "HID\\VID_342D&PID_E40F&MI_01&Col03",
+        "HID\\VID_342D&UP:000C_U:0001",
+        "HID_DEVICE_SYSTEM_CONSUMER",
+        "HID_DEVICE_UP:000C_U:0001",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "hidserv.inf",
+        "infSection": "HIDSystemConsumerDevice",
+        "matchingDeviceId": "HID_DEVICE_UP:000C_U:0001",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "ROOT\\VMBUS\\ANON_1DC0BDFC",
+      "description": "Microsoft Hyper-V Virtual Machine Bus Provider",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "root\\VMBus"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmbusr.inf",
+        "infSection": "VMBus_Device_Root.NT",
+        "matchingDeviceId": "root\\VMBus",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\BASICDISPLAY\\ANON_1DC0BDFC",
+      "description": "Microsoft Basic Display Driver",
+      "manufacturer": "(Standard display types)",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\BasicDisplay"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098907659,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.8521",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "basicdisplay.inf",
+        "infSection": "MSBDD_Fallback",
+        "matchingDeviceId": "ROOT\\BasicDisplay",
+        "rank": 16449536
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43C4&SUBSYS_50011458&REV_11\\ANON_DD6433EE",
+      "description": "Intel(R) PCI Express Root Port #21 - 43C4",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43C4&SUBSYS_50011458&REV_11",
+        "PCI\\VEN_8086&DEV_43C4&SUBSYS_50011458",
+        "PCI\\VEN_8086&DEV_43C4&CC_060400",
+        "PCI\\VEN_8086&DEV_43C4&CC_0604"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_43C4&REV_11",
+        "PCI\\VEN_8086&DEV_43C4",
+        "PCI\\VEN_8086&CC_060400",
+        "PCI\\VEN_8086&CC_0604",
+        "PCI\\VEN_8086",
+        "PCI\\CC_060400&DT_4",
+        "PCI\\CC_060400",
+        "PCI\\CC_0604&DT_4",
+        "PCI\\CC_0604"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.34.13",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem32.inf",
+        "infSection": "Needs_PCI_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_43C4",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{0000110B-0000-1000-8000-00805F9B34FB}_VID&0001004C_PID&2024\\ANON_71F1E6C5",
+      "friendlyName": "Sound, video and game controllers",
+      "description": "Sound, video and game controllers",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "4d36e96c-e325-11ce-bfc1-08002be10318",
+      "className": "MEDIA",
+      "classDescription": "Sound, video and game controllers",
+      "hardwareIds": [
+        "BTHENUM\\{0000110b-0000-1000-8000-00805f9b34fb}_VID&0001004c_PID&2024",
+        "BTHENUM\\{0000110b-0000-1000-8000-00805f9b34fb}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{0000110b-0000-1000-8000-00805f9b34fb}",
+        "BTHENUM\\{0000110b-0000-1000-8000-00805f9b34fb}_GENERIC"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2024-03-31",
+        "provider": "Microsoft",
+        "infPath": "microsoft_bluetooth_a2dp_src.inf",
+        "infSection": "BthA2dpSrc",
+        "matchingDeviceId": "BTHENUM\\{0000110b-0000-1000-8000-00805f9b34fb}",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "DISPLAY\\GBT2724\\ANON_0B39846B",
+      "friendlyName": "Generic Monitor (GS27QA)",
+      "description": "Generic PnP Monitor",
+      "manufacturer": "(Standard monitor types)",
+      "enumerator": "DISPLAY",
+      "classGuid": "4d36e96e-e325-11ce-bfc1-08002be10318",
+      "className": "Monitor",
+      "classDescription": "Monitors",
+      "hardwareIds": [
+        "MONITOR\\GBT2724"
+      ],
+      "compatibleIds": [
+        "*PNP09FF"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "monitor.inf",
+        "infSection": "PnPMonitor.Install",
+        "matchingDeviceId": "*PNP09FF",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C0E\\ANON_2E1EFE0B",
+      "description": "ACPI Sleep Button",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C0E",
+        "ACPI\\PNP0C0E",
+        "*PNP0C0E"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098907658,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "*PNP0C0E",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C14\\ANON_31600D5D",
+      "description": "Microsoft Windows Management Interface for ACPI",
+      "manufacturer": "Microsoft",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C14",
+        "ACPI\\PNP0C14",
+        "*PNP0C14"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098907658,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wmiacpi.inf",
+        "infSection": "WMIMAP_Inst.NT",
+        "matchingDeviceId": "*PNP0C14",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "SWD\\DRIVERENUM\\ANON_BA75DB1E",
+      "description": "Software components",
+      "manufacturer": "Advanced Micro Devices, Inc.",
+      "enumerator": "SWD",
+      "classGuid": "5c4c3332-344d-483c-8739-259e934c9cc8",
+      "className": "SoftwareComponent",
+      "classDescription": "Software components",
+      "hardwareIds": [
+        "SWC\\AMDWIN-25.10"
+      ],
+      "compatibleIds": [
+        "SWC\\Generic",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "32.0.21045.29003",
+        "date": "2026-11-17",
+        "provider": "Advanced Micro Devices, Inc.",
+        "infPath": "oem76.inf",
+        "infSection": "AMDWINDriver.NT",
+        "matchingDeviceId": "SWC\\AMDWIN-25.10",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\AMDXE\\ANON_1DC0BDFC",
+      "description": "AMD Controller Emulation",
+      "manufacturer": "AMD",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\AMDXE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "25.10.0.1",
+        "date": "2025-09-23",
+        "provider": "AMD",
+        "infPath": "oem5.inf",
+        "infSection": "AMDXE.NT",
+        "matchingDeviceId": "ROOT\\AMDXE",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\HVSERVICE\\ANON_1DC0BDFC",
+      "description": "Microsoft Hypervisor Service",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\hvservice"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "hvservice.inf",
+        "infSection": "hvservice_Inst.NT",
+        "matchingDeviceId": "ROOT\\hvservice",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_VID&0001000A_PID&FFFF\\ANON_2A73DD59",
+      "friendlyName": "Ports (COM & LPT)",
+      "description": "Ports (COM & LPT)",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "4d36e978-e325-11ce-bfc1-08002be10318",
+      "className": "Ports",
+      "classDescription": "Ports (COM & LPT)",
+      "hardwareIds": [
+        "BTHENUM\\{00001101-0000-1000-8000-00805f9b34fb}_VID&0001000a_PID&ffff",
+        "BTHENUM\\{00001101-0000-1000-8000-00805f9b34fb}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{00001101-0000-1000-8000-00805f9b34fb}",
+        "BTHENUM\\{00001101-0000-1000-8000-00805f9b34fb}_GENERIC"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.2161",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "bthspp.inf",
+        "infSection": "GenericSerial",
+        "matchingDeviceId": "bthenum\\{00001101-0000-1000-8000-00805f9b34fb}",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "SCSI\\DISK&VEN_ATA&PROD_IR-SSDPR-S25A-24\\ANON_2D42B43A",
+      "friendlyName": "IR-SSDPR-S25A-240",
+      "description": "Disk drive",
+      "manufacturer": "(Standard disk drives)",
+      "enumerator": "SCSI",
+      "classGuid": "4d36e967-e325-11ce-bfc1-08002be10318",
+      "className": "DiskDrive",
+      "classDescription": "Disk drives",
+      "hardwareIds": [
+        "SCSI\\DiskATA_____IR-SSDPR-S25A-2491.3",
+        "SCSI\\DiskATA_____IR-SSDPR-S25A-24",
+        "SCSI\\DiskATA_____",
+        "SCSI\\ATA_____IR-SSDPR-S25A-249",
+        "ATA_____IR-SSDPR-S25A-249",
+        "GenDisk"
+      ],
+      "compatibleIds": [
+        "SCSI\\Disk",
+        "SCSI\\RAW"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "disk.inf",
+        "infSection": "disk_install.NT",
+        "matchingDeviceId": "GenDisk",
+        "rank": 16711685
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43EF&SUBSYS_00000000&REV_11\\ANON_CC0630B3",
+      "description": "Intel(R) Shared SRAM - 43EF",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43EF&SUBSYS_00000000&REV_11",
+        "PCI\\VEN_8086&DEV_43EF&SUBSYS_00000000",
+        "PCI\\VEN_8086&DEV_43EF&REV_11",
+        "PCI\\VEN_8086&DEV_43EF",
+        "PCI\\VEN_8086&DEV_43EF&CC_050000",
+        "PCI\\VEN_8086&DEV_43EF&CC_0500"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&CC_050000",
+        "PCI\\VEN_8086&CC_0500",
+        "PCI\\VEN_8086",
+        "PCI\\CC_050000",
+        "PCI\\CC_0500"
+      ],
+      "statusFlags": 25174016,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.34.13",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem32.inf",
+        "infSection": "Needs_NO_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_43EF",
+        "rank": 16711683
+      }
+    },
+    {
+      "instanceId": "SWD\\MMDEVAPI\\ANON_D162EFA8",
+      "friendlyName": "Audio inputs and outputs",
+      "description": "Audio inputs and outputs",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "c166523c-fe0c-4a94-a586-f1a80cfbbf3e",
+      "className": "AudioEndpoint",
+      "classDescription": "Audio inputs and outputs",
+      "hardwareIds": [
+        "MMDEVAPI\\AudioEndpoints"
+      ],
+      "compatibleIds": [
+        "GenericAudioEndpoint",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2024-03-31",
+        "provider": "Microsoft",
+        "infPath": "audioendpoint.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "MMDEVAPI\\AudioEndpoints",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUME\\ANON_995AAC80",
+      "description": "Volume",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "71a27cdd-812a-11d0-bec7-08002be2092f",
+      "className": "Volume",
+      "classDescription": "Storage volumes",
+      "hardwareIds": [
+        "STORAGE\\Volume"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volume.inf",
+        "infSection": "volume_install.NT",
+        "matchingDeviceId": "STORAGE\\Volume",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0100\\ANON_D907B178",
+      "description": "System timer",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0100",
+        "ACPI\\PNP0100",
+        "*PNP0100"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174016,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_X",
+        "matchingDeviceId": "*PNP0100",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ROOT\\VMS_VSMP\\ANON_1DC0BDFC",
+      "friendlyName": "Hyper-V Virtual Switch Extension Adapter",
+      "description": "Hyper-V Virtual Switch Extension Adapter",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e972-e325-11ce-bfc1-08002be10318",
+      "className": "Net",
+      "classDescription": "Network adapters",
+      "hardwareIds": [
+        "vms_vsmp"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915851,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvms_mp_windows.inf",
+        "infSection": "VMSVSMP.ndi",
+        "matchingDeviceId": "vms_vsmp",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43BC&SUBSYS_50011458&REV_11\\ANON_9BC31646",
+      "description": "Intel(R) PCI Express Root Port #5 - 43BC",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43BC&SUBSYS_50011458&REV_11",
+        "PCI\\VEN_8086&DEV_43BC&SUBSYS_50011458",
+        "PCI\\VEN_8086&DEV_43BC&CC_060400",
+        "PCI\\VEN_8086&DEV_43BC&CC_0604"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_43BC&REV_11",
+        "PCI\\VEN_8086&DEV_43BC",
+        "PCI\\VEN_8086&CC_060400",
+        "PCI\\VEN_8086&CC_0604",
+        "PCI\\VEN_8086",
+        "PCI\\CC_060400&DT_4",
+        "PCI\\CC_060400",
+        "PCI\\CC_0604&DT_4",
+        "PCI\\CC_0604"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.34.13",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem32.inf",
+        "infSection": "Needs_PCI_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_43BC",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "HDAUDIO\\FUNC_01&VEN_1002&DEV_AA01&SUBSYS_00AA0100&REV_1008\\ANON_B4F16BC1",
+      "description": "AMD High Definition Audio Device",
+      "manufacturer": "Advanced Micro Devices",
+      "enumerator": "HDAUDIO",
+      "classGuid": "4d36e96c-e325-11ce-bfc1-08002be10318",
+      "className": "MEDIA",
+      "classDescription": "Sound, video and game controllers",
+      "hardwareIds": [
+        "HDAUDIO\\FUNC_01&VEN_1002&DEV_AA01&SUBSYS_00AA0100&REV_1008",
+        "HDAUDIO\\FUNC_01&VEN_1002&DEV_AA01&SUBSYS_00AA0100"
+      ],
+      "compatibleIds": [
+        "HDAUDIO\\FUNC_01&CTLR_VEN_1002&CTLR_DEV_AB28&VEN_1002&DEV_AA01&REV_1008",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_1002&VEN_1002&DEV_AA01&REV_1008",
+        "HDAUDIO\\FUNC_01&VEN_1002&DEV_AA01&REV_1008",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_1002&CTLR_DEV_AB28&VEN_1002&DEV_AA01",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_1002&VEN_1002&DEV_AA01",
+        "HDAUDIO\\FUNC_01&VEN_1002&DEV_AA01",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_1002&CTLR_DEV_AB28&VEN_1002",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_1002&VEN_1002",
+        "HDAUDIO\\FUNC_01&VEN_1002",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_1002&CTLR_DEV_AB28",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_1002",
+        "HDAUDIO\\FUNC_01&GF&VEN_1002&DEV_AA01&SUBSYS_00AA0100&REV_1008",
+        "HDAUDIO\\FUNC_01"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.1.42",
+        "date": "2025-11-04",
+        "provider": "Advanced Micro Devices",
+        "infPath": "oem44.inf",
+        "infSection": "HDAudioInstallwNxt",
+        "matchingDeviceId": "HDAUDIO\\FUNC_01&VEN_1002&DEV_AA01&SUBSYS_00AA0100&REV_1008",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\THERMALZONE\\ANON_CAEB72CF",
+      "description": "ACPI Thermal Zone",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\ThermalZone",
+        "*ThermalZone"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "ACPI\\ThermalZone",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\THERMALZONE\\ANON_BF945255",
+      "description": "ACPI Thermal Zone",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\ThermalZone",
+        "*ThermalZone"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098907658,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "ACPI\\ThermalZone",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43A4&SUBSYS_00000000&REV_11\\ANON_1D4998FF",
+      "description": "Intel(R) SPI (flash) Controller - 43A4",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43A4&SUBSYS_00000000&REV_11",
+        "PCI\\VEN_8086&DEV_43A4&SUBSYS_00000000",
+        "PCI\\VEN_8086&DEV_43A4&REV_11",
+        "PCI\\VEN_8086&DEV_43A4",
+        "PCI\\VEN_8086&DEV_43A4&CC_0C8000",
+        "PCI\\VEN_8086&DEV_43A4&CC_0C80"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&CC_0C8000",
+        "PCI\\VEN_8086&CC_0C80",
+        "PCI\\VEN_8086",
+        "PCI\\CC_0C8000",
+        "PCI\\CC_0C80"
+      ],
+      "statusFlags": 25174016,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.34.13",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem32.inf",
+        "infSection": "Needs_NO_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_43A4",
+        "rank": 16711683
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_15B7&DEV_501A&SUBSYS_501A15B7&REV_00\\ANON_E43DD1F6",
+      "description": "Standard NVM Express Controller",
+      "manufacturer": "Standard NVM Express Controller",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97b-e325-11ce-bfc1-08002be10318",
+      "className": "SCSIAdapter",
+      "classDescription": "Storage controllers",
+      "hardwareIds": [
+        "PCI\\VEN_15B7&DEV_501A&SUBSYS_501A15B7&REV_00",
+        "PCI\\VEN_15B7&DEV_501A&SUBSYS_501A15B7",
+        "PCI\\VEN_15B7&DEV_501A&CC_010802",
+        "PCI\\VEN_15B7&DEV_501A&CC_0108"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_15B7&DEV_501A&REV_00",
+        "PCI\\VEN_15B7&DEV_501A",
+        "PCI\\VEN_15B7&CC_010802",
+        "PCI\\VEN_15B7&CC_0108",
+        "PCI\\VEN_15B7",
+        "PCI\\CC_010802&DT_0",
+        "PCI\\CC_010802",
+        "PCI\\CC_0108&DT_0",
+        "PCI\\CC_0108"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "stornvme.inf",
+        "infSection": "Stornvme_Inst",
+        "matchingDeviceId": "PCI\\CC_010802",
+        "rank": 16719878
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43B0&SUBSYS_50011458&REV_11\\ANON_EC369DFB",
+      "description": "Intel(R) PCI Express Root Port #9 - 43B0",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43B0&SUBSYS_50011458&REV_11",
+        "PCI\\VEN_8086&DEV_43B0&SUBSYS_50011458",
+        "PCI\\VEN_8086&DEV_43B0&CC_060400",
+        "PCI\\VEN_8086&DEV_43B0&CC_0604"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_43B0&REV_11",
+        "PCI\\VEN_8086&DEV_43B0",
+        "PCI\\VEN_8086&CC_060400",
+        "PCI\\VEN_8086&CC_0604",
+        "PCI\\VEN_8086",
+        "PCI\\CC_060400&DT_4",
+        "PCI\\CC_060400",
+        "PCI\\CC_0604&DT_4",
+        "PCI\\CC_0604"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.34.13",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem32.inf",
+        "infSection": "Needs_PCI_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_43B0",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "USB\\VID_342D&PID_E40F\\ANON_8C4A281F",
+      "description": "USB Composite Device",
+      "manufacturer": "(Standard USB Host Controller)",
+      "enumerator": "USB",
+      "classGuid": "36fc9e60-c465-11cf-8056-444553540000",
+      "className": "USB",
+      "classDescription": "Universal Serial Bus controllers",
+      "hardwareIds": [
+        "USB\\VID_342D&PID_E40F&REV_2028",
+        "USB\\VID_342D&PID_E40F"
+      ],
+      "compatibleIds": [
+        "USB\\COMPAT_VID_342D&DevClass_00&SubClass_00&Prot00",
+        "USB\\COMPAT_VID_342D&DevClass_00&SubClass_00",
+        "USB\\COMPAT_VID_342D&DevClass_00",
+        "USB\\DevClass_00&SubClass_00&Prot_00",
+        "USB\\DevClass_00&SubClass_00",
+        "USB\\DevClass_00",
+        "USB\\COMPOSITE"
+      ],
+      "statusFlags": 25182218,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "usb.inf",
+        "infSection": "Composite.Dev.NT",
+        "matchingDeviceId": "USB\\COMPOSITE",
+        "rank": 16719878
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUME\\ANON_6B7F96A8",
+      "description": "Volume",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "71a27cdd-812a-11d0-bec7-08002be2092f",
+      "className": "Volume",
+      "classDescription": "Storage volumes",
+      "hardwareIds": [
+        "STORAGE\\Volume"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volume.inf",
+        "infSection": "volume_install.NT",
+        "matchingDeviceId": "STORAGE\\Volume",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_4385&SUBSYS_50011458&REV_11\\ANON_215D7E4E",
+      "description": "Intel(R) LPC Controller (Z590) - 4385",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_4385&SUBSYS_50011458&REV_11",
+        "PCI\\VEN_8086&DEV_4385&SUBSYS_50011458",
+        "PCI\\VEN_8086&DEV_4385&CC_060100",
+        "PCI\\VEN_8086&DEV_4385&CC_0601"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_4385&REV_11",
+        "PCI\\VEN_8086&DEV_4385",
+        "PCI\\VEN_8086&CC_060100",
+        "PCI\\VEN_8086&CC_0601",
+        "PCI\\VEN_8086",
+        "PCI\\CC_060100",
+        "PCI\\CC_0601"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.34.13",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem32.inf",
+        "infSection": "Needs_MSISADRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_4385",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "ROOT\\VID\\ANON_1DC0BDFC",
+      "description": "Microsoft Hyper-V Virtualization Infrastructure Driver",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\VID"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvid.inf",
+        "infSection": "Vid_Device_Client.NT",
+        "matchingDeviceId": "ROOT\\VID",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0103\\ANON_F4CB00E6",
+      "description": "High precision event timer",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0103",
+        "ACPI\\PNP0103",
+        "*PNP0103"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174016,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_HPET",
+        "matchingDeviceId": "*PNP0103",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C02\\ANON_45A37018",
+      "description": "Motherboard resources",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C02",
+        "ACPI\\PNP0C02",
+        "*PNP0C02"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915840,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_MBRES",
+        "matchingDeviceId": "*PNP0C02",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "SWD\\DRIVERENUM\\ANON_77702128",
+      "friendlyName": "Software components",
+      "description": "Software components",
+      "manufacturer": "Realtek",
+      "enumerator": "SWD",
+      "classGuid": "5c4c3332-344d-483c-8739-259e934c9cc8",
+      "className": "SoftwareComponent",
+      "classDescription": "Software components",
+      "hardwareIds": [
+        "SWC\\VEN_10EC&AID_0001"
+      ],
+      "compatibleIds": [
+        "SWC\\Generic",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "11.0.6000.844",
+        "date": "2020-12-01",
+        "provider": "Realtek",
+        "infPath": "oem20.inf",
+        "infSection": "ApoComponent_Install",
+        "matchingDeviceId": "SWC\\VEN_10EC&AID_0001",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43B8&SUBSYS_50011458&REV_11\\ANON_22927933",
+      "description": "Intel(R) PCI Express Root Port #1 - 43B8",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43B8&SUBSYS_50011458&REV_11",
+        "PCI\\VEN_8086&DEV_43B8&SUBSYS_50011458",
+        "PCI\\VEN_8086&DEV_43B8&CC_060400",
+        "PCI\\VEN_8086&DEV_43B8&CC_0604"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_43B8&REV_11",
+        "PCI\\VEN_8086&DEV_43B8",
+        "PCI\\VEN_8086&CC_060400",
+        "PCI\\VEN_8086&CC_0604",
+        "PCI\\VEN_8086",
+        "PCI\\CC_060400&DT_4",
+        "PCI\\CC_060400",
+        "PCI\\CC_0604&DT_4",
+        "PCI\\CC_0604"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.34.13",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem32.inf",
+        "infSection": "Needs_PCI_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_43B8",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{0000110E-0000-1000-8000-00805F9B34FB}_VID&0001000A_PID&FFFF\\ANON_C3E8B80D",
+      "friendlyName": "Bluetooth",
+      "description": "Bluetooth",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "e0cbf06c-cd8b-4647-bb8a-263b43f0f974",
+      "className": "Bluetooth",
+      "classDescription": "Bluetooth",
+      "hardwareIds": [
+        "BTHENUM\\{0000110e-0000-1000-8000-00805f9b34fb}_VID&0001000a_PID&ffff",
+        "BTHENUM\\{0000110e-0000-1000-8000-00805f9b34fb}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{0000110e-0000-1000-8000-00805f9b34fb}",
+        "BTHENUM\\{0000110e-0000-1000-8000-00805f9b34fb}_GENERIC"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2026-10-25",
+        "provider": "Microsoft",
+        "infPath": "microsoft_bluetooth_avrcptransport.inf",
+        "infSection": "Microsoft_Bluetooth_AvrcpTransport.NT",
+        "matchingDeviceId": "BTHENUM\\{0000110e-0000-1000-8000-00805f9b34fb}",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "SWD\\DRIVERENUM\\ANON_70D5C76A",
+      "description": "Audio Processing Objects (APOs)",
+      "manufacturer": "Microsoft Corporation",
+      "enumerator": "SWD",
+      "classGuid": "5989fce8-9cd0-467d-8a6a-5419e31529d4",
+      "className": "AudioProcessingObject",
+      "classDescription": "Audio Processing Objects (APOs)",
+      "hardwareIds": [
+        "SWC\\VEN_MSFT&AUDIO_EFFECTPACK_VOICECLARITY"
+      ],
+      "compatibleIds": [
+        "SWC\\Generic",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "1.0.4.55794",
+        "date": "2026-10-16",
+        "provider": "Microsoft Corporation",
+        "infPath": "oem17.inf",
+        "infSection": "MSVoiceClarityComponentAPO_Install.NTamd64",
+        "matchingDeviceId": "SWC\\VEN_MSFT&AUDIO_EFFECTPACK_VOICECLARITY",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\COMPOSITEBUS\\ANON_1DC0BDFC",
+      "description": "Composite Bus Enumerator",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\CompositeBus"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "compositebus.inf",
+        "infSection": "CompositeBus_Device.NT",
+        "matchingDeviceId": "ROOT\\CompositeBus",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\VDRVROOT\\ANON_1DC0BDFC",
+      "description": "Microsoft Virtual Drive Enumerator",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\vdrvroot"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1591",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "vdrvroot.inf",
+        "infSection": "VDRVROOT",
+        "matchingDeviceId": "ROOT\\vdrvroot",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\INT3F0D\\ANON_D907B178",
+      "description": "Intel(R) Watchdog Timer Driver (Intel(R) WDT)",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_INT&DEV_3F0D",
+        "ACPI\\INT3F0D",
+        "*INT3F0D"
+      ],
+      "compatibleIds": [
+        "*PNP0C02"
+      ],
+      "statusFlags": 1098907658,
+      "isHidden": true,
+      "driver": {
+        "version": "11.7.0.1003",
+        "date": "2021-07-11",
+        "provider": "Intel",
+        "infPath": "oem55.inf",
+        "infSection": "ICCWDT.NT",
+        "matchingDeviceId": "ACPI\\INT3F0D",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "ROOT\\SPACEPORT\\ANON_1DC0BDFC",
+      "description": "Microsoft Storage Spaces Controller",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97b-e325-11ce-bfc1-08002be10318",
+      "className": "SCSIAdapter",
+      "classDescription": "Storage controllers",
+      "hardwareIds": [
+        "Root\\Spaceport"
+      ],
+      "compatibleIds": [
+        "DETECTEDInternal\\spaceport",
+        "DETECTED\\spaceport"
+      ],
+      "statusFlags": 25165835,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "spaceport.inf",
+        "infSection": "Spaceport_Install",
+        "matchingDeviceId": "Root\\Spaceport",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_4C53&SUBSYS_50001458&REV_01\\ANON_7A7C8A11",
+      "description": "Intel(R) Host Bridge/DRAM Registers - 4C53",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_4C53&SUBSYS_50001458&REV_01",
+        "PCI\\VEN_8086&DEV_4C53&SUBSYS_50001458",
+        "PCI\\VEN_8086&DEV_4C53&CC_060000",
+        "PCI\\VEN_8086&DEV_4C53&CC_0600"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_4C53&REV_01",
+        "PCI\\VEN_8086&DEV_4C53",
+        "PCI\\VEN_8086&CC_060000",
+        "PCI\\VEN_8086&CC_0600",
+        "PCI\\VEN_8086",
+        "PCI\\CC_060000",
+        "PCI\\CC_0600"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.41.5",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem27.inf",
+        "infSection": "Needs_NO_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_4C53",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0501\\ANON_F4CB00E6",
+      "friendlyName": "Communications Port (COM1)",
+      "description": "Communications Port",
+      "manufacturer": "(Standard port types)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e978-e325-11ce-bfc1-08002be10318",
+      "className": "Ports",
+      "classDescription": "Ports (COM & LPT)",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0501",
+        "ACPI\\PNP0501",
+        "*PNP0501"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "msports.inf",
+        "infSection": "ComPort",
+        "matchingDeviceId": "*pnp0501",
+        "rank": 16715778
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43ED&SUBSYS_50071458&REV_11\\ANON_AF1C4052",
+      "friendlyName": "Intel(R) USB 3.20 eXtensible Host Controller - 1.20 (Microsoft)",
+      "description": "USB xHCI Compliant Host Controller",
+      "manufacturer": "Generic USB xHCI Host Controller",
+      "enumerator": "PCI",
+      "classGuid": "36fc9e60-c465-11cf-8056-444553540000",
+      "className": "USB",
+      "classDescription": "Universal Serial Bus controllers",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43ED&SUBSYS_50071458&REV_11",
+        "PCI\\VEN_8086&DEV_43ED&SUBSYS_50071458",
+        "PCI\\VEN_8086&DEV_43ED&CC_0C0330",
+        "PCI\\VEN_8086&DEV_43ED&CC_0C03"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_43ED&REV_11",
+        "PCI\\VEN_8086&DEV_43ED",
+        "PCI\\VEN_8086&CC_0C0330",
+        "PCI\\VEN_8086&CC_0C03",
+        "PCI\\VEN_8086",
+        "PCI\\CC_0C0330",
+        "PCI\\CC_0C03"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2026-10-25",
+        "provider": "Microsoft",
+        "infPath": "usbxhci.inf",
+        "infSection": "Generic.Install.NT",
+        "matchingDeviceId": "PCI\\CC_0C0330",
+        "rank": 8396805
+      }
+    },
+    {
+      "instanceId": "ROOT\\KDNIC\\ANON_1DC0BDFC",
+      "friendlyName": "Microsoft Kernel Debug Network Adapter",
+      "description": "Microsoft Kernel Debug Network Adapter",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e972-e325-11ce-bfc1-08002be10318",
+      "className": "Net",
+      "classDescription": "Network adapters",
+      "hardwareIds": [
+        "root\\kdnic"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915851,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.8521",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "kdnic.inf",
+        "infSection": "KdNic.ndi",
+        "matchingDeviceId": "root\\kdnic",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_1002&DEV_73BF&SUBSYS_52011849&REV_C1\\ANON_3E81EC75",
+      "description": "AMD Radeon RX 6800 XT",
+      "manufacturer": "Advanced Micro Devices, Inc.",
+      "enumerator": "PCI",
+      "classGuid": "4d36e968-e325-11ce-bfc1-08002be10318",
+      "className": "Display",
+      "classDescription": "Display adapters",
+      "hardwareIds": [
+        "PCI\\VEN_1002&DEV_73BF&SUBSYS_52011849&REV_C1",
+        "PCI\\VEN_1002&DEV_73BF&SUBSYS_52011849",
+        "PCI\\VEN_1002&DEV_73BF&CC_030000",
+        "PCI\\VEN_1002&DEV_73BF&CC_0300"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_1002&DEV_73BF&REV_C1",
+        "PCI\\VEN_1002&DEV_73BF",
+        "PCI\\VEN_1002&CC_030000",
+        "PCI\\VEN_1002&CC_0300",
+        "PCI\\VEN_1002",
+        "PCI\\CC_030000&DT_1",
+        "PCI\\CC_030000",
+        "PCI\\CC_0300&DT_1",
+        "PCI\\CC_0300"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "32.0.21045.29003",
+        "date": "2026-11-17",
+        "provider": "Advanced Micro Devices, Inc.",
+        "infPath": "oem74.inf",
+        "infSection": "ati2mtag_Navi21",
+        "matchingDeviceId": "PCI\\VEN_1002&DEV_73BF&SUBSYS_52011849&REV_C1",
+        "rank": 13565952
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUMESNAPSHOT\\ANON_C804084E",
+      "description": "Generic volume shadow copy",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "533c5b84-ec70-11d2-9505-00c04f79deaf",
+      "className": "VolumeSnapshot",
+      "classDescription": "Storage volume shadow copies",
+      "hardwareIds": [
+        "STORAGE\\VolumeSnapshot"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volsnap.inf",
+        "infSection": "volume_snapshot_install.NTamd64",
+        "matchingDeviceId": "STORAGE\\VolumeSnapshot",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "HID\\VID_048D&PID_5702&COL02\\ANON_FFB0CE43",
+      "description": "HID-compliant vendor-defined device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "HID",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "HID\\VID_048D&PID_5702&REV_0001&Col02",
+        "HID\\VID_048D&PID_5702&Col02",
+        "HID\\VID_048D&UP:FF89_U:00CC",
+        "HID_DEVICE_UP:FF89_U:00CC",
+        "HID_DEVICE_UPR:FF00-FFFF",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Raw_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_UPR:FF00-FFFF",
+        "rank": 16715780
+      }
+    },
+    {
+      "instanceId": "ROOT\\AMDSAFD&FUN_01&REV_01\\ANON_1DC0BDFC",
+      "description": "AMD Streaming Audio Device",
+      "manufacturer": "AMD",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e96c-e325-11ce-bfc1-08002be10318",
+      "className": "MEDIA",
+      "classDescription": "Sound, video and game controllers",
+      "hardwareIds": [
+        "Root\\AMDSAFD&FUN_01&REV_01"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "1.0.0.14",
+        "date": "2024-06-05",
+        "provider": "AMD",
+        "infPath": "oem46.inf",
+        "infSection": "AMDSAfdInstall",
+        "matchingDeviceId": "Root\\AMDSAFD&FUN_01&REV_01",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "HID\\VID_342D&PID_E40F&MI_01&COL04\\ANON_AF10AF28",
+      "description": "HID-compliant vendor-defined device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "HID",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "HID\\VID_342D&PID_E40F&REV_2028&MI_01&Col04",
+        "HID\\VID_342D&PID_E40F&MI_01&Col04",
+        "HID\\VID_342D&UP:FF00_U:0001",
+        "HID_DEVICE_UP:FF00_U:0001",
+        "HID_DEVICE_UPR:FF00-FFFF",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Raw_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_UPR:FF00-FFFF",
+        "rank": 16715780
+      }
+    },
+    {
+      "instanceId": "DISPLAY\\AOC2402\\ANON_444F7FD7",
+      "friendlyName": "Generic Monitor (24G2W1G3-)",
+      "description": "Generic PnP Monitor",
+      "manufacturer": "(Standard monitor types)",
+      "enumerator": "DISPLAY",
+      "classGuid": "4d36e96e-e325-11ce-bfc1-08002be10318",
+      "className": "Monitor",
+      "classDescription": "Monitors",
+      "hardwareIds": [
+        "MONITOR\\AOC2402"
+      ],
+      "compatibleIds": [
+        "*PNP09FF"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "monitor.inf",
+        "infSection": "PnPMonitor.Install",
+        "matchingDeviceId": "*PNP09FF",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "SWD\\DRIVERENUM\\ANON_80CCD3FF",
+      "description": "Software components",
+      "manufacturer": "Advanced Micro Devices, Inc.",
+      "enumerator": "SWD",
+      "classGuid": "5c4c3332-344d-483c-8739-259e934c9cc8",
+      "className": "SoftwareComponent",
+      "classDescription": "Software components",
+      "hardwareIds": [
+        "SWC\\AMDOCL-25.10"
+      ],
+      "compatibleIds": [
+        "SWC\\Generic",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "32.0.21045.29003",
+        "date": "2026-11-17",
+        "provider": "Advanced Micro Devices, Inc.",
+        "infPath": "oem75.inf",
+        "infSection": "AMDOCLDriver.NT",
+        "matchingDeviceId": "SWC\\AMDOCL-25.10",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "USB\\ROOT_HUB30\\ANON_18E9A1B2",
+      "description": "USB Root Hub (USB 3.0)",
+      "manufacturer": "(Standard USB HUBs)",
+      "enumerator": "USB",
+      "classGuid": "36fc9e60-c465-11cf-8056-444553540000",
+      "className": "USB",
+      "classDescription": "Universal Serial Bus controllers",
+      "hardwareIds": [
+        "USB\\ROOT_HUB30&VID1002&PID73A6&REV0000",
+        "USB\\ROOT_HUB30&VID1002&PID73A6",
+        "USB\\ROOT_HUB30"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2026-10-25",
+        "provider": "Microsoft",
+        "infPath": "usbhub3.inf",
+        "infSection": "Generic.Install.NT",
+        "matchingDeviceId": "USB\\ROOT_HUB30",
+        "rank": 8388610
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C02\\ANON_D8D961BB",
+      "description": "Motherboard resources",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C02",
+        "ACPI\\PNP0C02",
+        "*PNP0C02"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915840,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_MBRES",
+        "matchingDeviceId": "*PNP0C02",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "HID\\VID_342D&PID_E40F&MI_02\\ANON_B0771B15",
+      "description": "HID-compliant vendor-defined device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "HID",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "HID\\VID_342D&PID_E40F&REV_2028&MI_02",
+        "HID\\VID_342D&PID_E40F&MI_02",
+        "HID\\VID_342D&UP:FF01_U:0001",
+        "HID_DEVICE_UP:FF01_U:0001",
+        "HID_DEVICE_UPR:FF00-FFFF",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Raw_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_UPR:FF00-FFFF",
+        "rank": 16715780
+      }
+    },
+    {
+      "instanceId": "UEFI\\RES_{F5536E63-E4C0-4E0D-84D4-E8E152B1BA65}\\ANON_F4CB00E6",
+      "description": "Device Firmware",
+      "manufacturer": "Microsoft",
+      "enumerator": "UEFI",
+      "classGuid": "f2e7dd72-6468-4e36-b6f1-6488f42c1b52",
+      "className": "Firmware",
+      "classDescription": "Firmware",
+      "hardwareIds": [
+        "UEFI\\RES_{f5536e63-e4c0-4e0d-84d4-e8e152b1ba65}&REV_30000",
+        "UEFI\\RES_{f5536e63-e4c0-4e0d-84d4-e8e152b1ba65}"
+      ],
+      "compatibleIds": [
+        "UEFI\\CC_00010002",
+        "GenFirmwareResource"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.4768",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "c_firmware.inf",
+        "infSection": "FirmwareResource.NT",
+        "matchingDeviceId": "UEFI\\CC_00010002",
+        "rank": 16723968
+      }
+    },
+    {
+      "instanceId": "{5D624F94-8850-40C3-A3FA-A4FD2080BAF3}\\VWIFIMP_WFD\\ANON_798D4B3A",
+      "friendlyName": "Microsoft Wi-Fi Direct Virtual Adapter",
+      "description": "Microsoft Wi-Fi Direct Virtual Adapter",
+      "manufacturer": "Microsoft",
+      "enumerator": "{5D624F94-8850-40C3-A3FA-A4FD2080BAF3}",
+      "classGuid": "4d36e972-e325-11ce-bfc1-08002be10318",
+      "className": "Net",
+      "classDescription": "Network adapters",
+      "hardwareIds": [
+        "{5d624f94-8850-40c3-a3fa-a4fd2080baf3}\\vwifimp_wfd"
+      ],
+      "compatibleIds": [
+        "{5d624f94-8850-40c3-a3fa-a4fd2080baf3}\\vwifimp_wfd"
+      ],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "netvwifimp.inf",
+        "infSection": "vwifimp_wfd.ndi",
+        "matchingDeviceId": "{5d624f94-8850-40c3-a3fa-a4fd2080baf3}\\vwifimp_wfd",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "{5D624F94-8850-40C3-A3FA-A4FD2080BAF3}\\VWIFIMP_WFD\\ANON_835BB21A",
+      "friendlyName": "Microsoft Wi-Fi Direct Virtual Adapter #2",
+      "description": "Microsoft Wi-Fi Direct Virtual Adapter",
+      "manufacturer": "Microsoft",
+      "enumerator": "{5D624F94-8850-40C3-A3FA-A4FD2080BAF3}",
+      "classGuid": "4d36e972-e325-11ce-bfc1-08002be10318",
+      "className": "Net",
+      "classDescription": "Network adapters",
+      "hardwareIds": [
+        "{5d624f94-8850-40c3-a3fa-a4fd2080baf3}\\vwifimp_wfd"
+      ],
+      "compatibleIds": [
+        "{5d624f94-8850-40c3-a3fa-a4fd2080baf3}\\vwifimp_wfd"
+      ],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "netvwifimp.inf",
+        "infSection": "vwifimp_wfd.ndi",
+        "matchingDeviceId": "{5d624f94-8850-40c3-a3fa-a4fd2080baf3}\\vwifimp_wfd",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "SWD\\MMDEVAPI\\ANON_3A46C935",
+      "friendlyName": "Audio inputs and outputs",
+      "description": "Audio inputs and outputs",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "c166523c-fe0c-4a94-a586-f1a80cfbbf3e",
+      "className": "AudioEndpoint",
+      "classDescription": "Audio inputs and outputs",
+      "hardwareIds": [
+        "MMDEVAPI\\AudioEndpoints"
+      ],
+      "compatibleIds": [
+        "GenericAudioEndpoint",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2024-03-31",
+        "provider": "Microsoft",
+        "infPath": "audioendpoint.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "MMDEVAPI\\AudioEndpoints",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\INT34C6\\ANON_2E1EFE0B",
+      "description": "Intel(R) Serial IO GPIO Host Controller - INT34C6",
+      "manufacturer": "Intel Corporation",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_INT&DEV_34C6",
+        "ACPI\\INT34C6",
+        "*INT34C6"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "30.100.2413.49",
+        "date": "2024-03-29",
+        "provider": "Intel Corporation",
+        "infPath": "oem33.inf",
+        "infSection": "iaLPSS2_GPIO2_TGL_Device.NT",
+        "matchingDeviceId": "ACPI\\INT34C6",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "SWD\\MMDEVAPI\\ANON_BCB67514",
+      "friendlyName": "Audio inputs and outputs",
+      "description": "Audio inputs and outputs",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "c166523c-fe0c-4a94-a586-f1a80cfbbf3e",
+      "className": "AudioEndpoint",
+      "classDescription": "Audio inputs and outputs",
+      "hardwareIds": [
+        "MMDEVAPI\\AudioEndpoints"
+      ],
+      "compatibleIds": [
+        "GenericAudioEndpoint",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2024-03-31",
+        "provider": "Microsoft",
+        "infPath": "audioendpoint.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "MMDEVAPI\\AudioEndpoints",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "SWD\\DRIVERENUM\\ANON_DC83E8E7",
+      "friendlyName": "Software components",
+      "description": "Software components",
+      "manufacturer": "Realtek",
+      "enumerator": "SWD",
+      "classGuid": "5c4c3332-344d-483c-8739-259e934c9cc8",
+      "className": "SoftwareComponent",
+      "classDescription": "Software components",
+      "hardwareIds": [
+        "SWC\\VEN_10EC&SID_0001"
+      ],
+      "compatibleIds": [
+        "SWC\\Generic",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "1.0.0.327",
+        "date": "2021-01-06",
+        "provider": "Realtek",
+        "infPath": "oem25.inf",
+        "infSection": "SrvComponent_Install",
+        "matchingDeviceId": "SWC\\VEN_10EC&SID_0001",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUME\\ANON_3C6FF459",
+      "description": "Volume",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "71a27cdd-812a-11d0-bec7-08002be2092f",
+      "className": "Volume",
+      "classDescription": "Storage volumes",
+      "hardwareIds": [
+        "STORAGE\\Volume"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volume.inf",
+        "infSection": "volume_install.NT",
+        "matchingDeviceId": "STORAGE\\Volume",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\UMBUS\\ANON_1DC0BDFC",
+      "description": "UMBus Root Bus Enumerator",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "root\\umbus"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "umbus.inf",
+        "infSection": "UmBusRoot_Device.NT",
+        "matchingDeviceId": "root\\umbus",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUME\\ANON_0EF3F104",
+      "description": "Volume",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "71a27cdd-812a-11d0-bec7-08002be2092f",
+      "className": "Volume",
+      "classDescription": "Storage volumes",
+      "hardwareIds": [
+        "STORAGE\\Volume"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098907658,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volume.inf",
+        "infSection": "volume_install.NT",
+        "matchingDeviceId": "STORAGE\\Volume",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{00001000-0000-1000-8000-00805F9B34FB}_VID&0001004C_PID&2024\\ANON_71F1E6C5",
+      "description": "Bluetooth",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "e0cbf06c-cd8b-4647-bb8a-263b43f0f974",
+      "className": "Bluetooth",
+      "classDescription": "Bluetooth",
+      "hardwareIds": [
+        "BTHENUM\\{00001000-0000-1000-8000-00805f9b34fb}_VID&0001004c_PID&2024",
+        "BTHENUM\\{00001000-0000-1000-8000-00805f9b34fb}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{00001000-0000-1000-8000-00805f9b34fb}",
+        "BTHENUM\\{00001000-0000-1000-8000-00805f9b34fb}_GENERIC"
+      ],
+      "statusFlags": 1098932234,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "bth.inf",
+        "infSection": "BthDefaultService.NT",
+        "matchingDeviceId": "BTHENUM\\{00001000-0000-1000-8000-00805f9b34fb}",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{00001801-0000-1000-8000-00805F9B34FB}_VID&0001004C_PID&2024\\ANON_71F1E6C5",
+      "description": "Device",
+      "enumerator": "BTHENUM",
+      "hardwareIds": [
+        "BTHENUM\\{00001801-0000-1000-8000-00805f9b34fb}_VID&0001004c_PID&2024",
+        "BTHENUM\\{00001801-0000-1000-8000-00805f9b34fb}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{00001801-0000-1000-8000-00805f9b34fb}",
+        "BTHENUM\\{00001801-0000-1000-8000-00805f9b34fb}_GENERIC"
+      ],
+      "statusFlags": 1098932234,
+      "isHidden": true
+    },
+    {
+      "instanceId": "ACPI\\PNP0C14\\ANON_0C89B91B",
+      "description": "Microsoft Windows Management Interface for ACPI",
+      "manufacturer": "Microsoft",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C14",
+        "ACPI\\PNP0C14",
+        "*PNP0C14"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wmiacpi.inf",
+        "infSection": "WMIMAP_Inst.NT",
+        "matchingDeviceId": "*PNP0C14",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "SWD\\RADIO\\ANON_87D0FCF7",
+      "friendlyName": "Software devices",
+      "description": "Software devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "62f9c741-b25a-46ce-b54c-9bccce08b6f2",
+      "className": "SoftwareDevice",
+      "classDescription": "Software devices",
+      "hardwareIds": [],
+      "compatibleIds": [
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "c_swdevice.inf",
+        "infSection": "SoftwareDevice",
+        "matchingDeviceId": "SWD\\GenericRaw",
+        "rank": 16723968
+      }
+    },
+    {
+      "instanceId": "SWD\\MSDAS\\ANON_C1D88864",
+      "friendlyName": "Software devices",
+      "description": "Software devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "62f9c741-b25a-46ce-b54c-9bccce08b6f2",
+      "className": "SoftwareDevice",
+      "classDescription": "Software devices",
+      "hardwareIds": [],
+      "compatibleIds": [
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "c_swdevice.inf",
+        "infSection": "SoftwareDevice",
+        "matchingDeviceId": "SWD\\GenericRaw",
+        "rank": 16723968
+      }
+    },
+    {
+      "instanceId": "ROOT\\ACPI_HAL\\ANON_1DC0BDFC",
+      "description": "ACPI x64-based PC",
+      "manufacturer": "(Standard computers)",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e966-e325-11ce-bfc1-08002be10318",
+      "className": "Computer",
+      "classDescription": "Computer",
+      "hardwareIds": [
+        "acpiapic"
+      ],
+      "compatibleIds": [
+        "DETECTEDInternal\\ACPI_HAL",
+        "DETECTED\\ACPI_HAL"
+      ],
+      "statusFlags": 25165835,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "hal.inf",
+        "infSection": "ACPI_AMD64_HAL",
+        "matchingDeviceId": "acpiapic",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{0000111E-0000-1000-8000-00805F9B34FB}_VID&0001000A_PID&FFFF\\ANON_C3E8B80D",
+      "friendlyName": "System devices",
+      "description": "System devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "BTHENUM\\{0000111e-0000-1000-8000-00805f9b34fb}_VID&0001000a_PID&ffff",
+        "BTHENUM\\{0000111e-0000-1000-8000-00805f9b34fb}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{0000111e-0000-1000-8000-00805f9b34fb}",
+        "BTHENUM\\{0000111e-0000-1000-8000-00805f9b34fb}_GENERIC"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2024-03-31",
+        "provider": "Microsoft",
+        "infPath": "microsoft_bluetooth_hfp_ag.inf",
+        "infSection": "BthHfEnum_Ag_Install",
+        "matchingDeviceId": "BTHENUM\\{0000111e-0000-1000-8000-00805f9b34fb}",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C02\\ANON_D40B5DA5",
+      "description": "Motherboard resources",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C02",
+        "ACPI\\PNP0C02",
+        "*PNP0C02"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915840,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_MBRES",
+        "matchingDeviceId": "*PNP0C02",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C14\\ANON_210FDF84",
+      "description": "Microsoft Windows Management Interface for ACPI",
+      "manufacturer": "Microsoft",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C14",
+        "ACPI\\PNP0C14",
+        "*PNP0C14"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wmiacpi.inf",
+        "infSection": "WMIMAP_Inst.NT",
+        "matchingDeviceId": "*PNP0C14",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0A08\\ANON_F4CB00E6",
+      "description": "PCI Express Root Complex",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0A08",
+        "ACPI\\PNP0A08",
+        "*PNP0A08"
+      ],
+      "compatibleIds": [
+        "*PNP0A03"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "pci.inf",
+        "infSection": "PCI_ROOT",
+        "matchingDeviceId": "*PNP0A08",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_1002&DEV_73A4&SUBSYS_04081002&REV_00\\ANON_201DFDBC",
+      "description": "AMD UCM-UCSI Device",
+      "manufacturer": "AMD",
+      "enumerator": "PCI",
+      "classGuid": "e6f1aa1c-7f3b-4473-b2e8-c97d8ac71d53",
+      "className": "UCM",
+      "classDescription": "USB Connector Managers",
+      "hardwareIds": [
+        "PCI\\VEN_1002&DEV_73A4&SUBSYS_04081002&REV_00",
+        "PCI\\VEN_1002&DEV_73A4&SUBSYS_04081002",
+        "PCI\\VEN_1002&DEV_73A4&CC_0C8000",
+        "PCI\\VEN_1002&DEV_73A4&CC_0C80"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_1002&DEV_73A4&REV_00",
+        "PCI\\VEN_1002&DEV_73A4",
+        "PCI\\VEN_1002&CC_0C8000",
+        "PCI\\VEN_1002&CC_0C80",
+        "PCI\\VEN_1002",
+        "PCI\\CC_0C8000&DT_0",
+        "PCI\\CC_0C8000",
+        "PCI\\CC_0C80&DT_0",
+        "PCI\\CC_0C80"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "1.0.0.33",
+        "date": "2022-06-02",
+        "provider": "AMD",
+        "infPath": "oem50.inf",
+        "infSection": "AMDUCSI_Device.NT",
+        "matchingDeviceId": "PCI\\VEN_1002&DEV_73A4",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "USB\\VID_342D&PID_E40F&MI_02\\ANON_89FC2C25",
+      "description": "USB Input Device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "USB",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "USB\\VID_342D&PID_E40F&REV_2028&MI_02",
+        "USB\\VID_342D&PID_E40F&MI_02"
+      ],
+      "compatibleIds": [
+        "USB\\COMPAT_VID_342d&Class_03&SubClass_00&Prot_02",
+        "USB\\COMPAT_VID_342d&Class_03&SubClass_00",
+        "USB\\COMPAT_VID_342d&Class_03",
+        "USB\\Class_03&SubClass_00&Prot_02",
+        "USB\\Class_03&SubClass_00",
+        "USB\\Class_03"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Inst.NT",
+        "matchingDeviceId": "USB\\Class_03",
+        "rank": 16724485
+      }
+    },
+    {
+      "instanceId": "USB\\VID_258A&PID_1007\\ANON_78210699",
+      "description": "USB Composite Device",
+      "manufacturer": "(Standard USB Host Controller)",
+      "enumerator": "USB",
+      "classGuid": "36fc9e60-c465-11cf-8056-444553540000",
+      "className": "USB",
+      "classDescription": "Universal Serial Bus controllers",
+      "hardwareIds": [
+        "USB\\VID_258A&PID_1007&REV_0101",
+        "USB\\VID_258A&PID_1007"
+      ],
+      "compatibleIds": [
+        "USB\\COMPAT_VID_258A&DevClass_00&SubClass_00&Prot00",
+        "USB\\COMPAT_VID_258A&DevClass_00&SubClass_00",
+        "USB\\COMPAT_VID_258A&DevClass_00",
+        "USB\\DevClass_00&SubClass_00&Prot_00",
+        "USB\\DevClass_00&SubClass_00",
+        "USB\\DevClass_00",
+        "USB\\COMPOSITE"
+      ],
+      "statusFlags": 25182218,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "usb.inf",
+        "infSection": "Composite.Dev.NT",
+        "matchingDeviceId": "USB\\COMPOSITE",
+        "rank": 16719878
+      }
+    },
+    {
+      "instanceId": "BTH\\MS_BTHLE\\ANON_30F35578",
+      "description": "Bluetooth",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTH",
+      "classGuid": "e0cbf06c-cd8b-4647-bb8a-263b43f0f974",
+      "className": "Bluetooth",
+      "classDescription": "Bluetooth",
+      "hardwareIds": [
+        "BTH\\MS_BTHLE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "bthleenum.inf",
+        "infSection": "BthLEEnum.NT",
+        "matchingDeviceId": "BTH\\MS_BTHLE",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "HID\\VID_342D&PID_E40F&MI_01&COL05\\ANON_38371E07",
+      "description": "HID Keyboard Device",
+      "manufacturer": "(Standard keyboards)",
+      "enumerator": "HID",
+      "classGuid": "4d36e96b-e325-11ce-bfc1-08002be10318",
+      "className": "Keyboard",
+      "classDescription": "Keyboards",
+      "hardwareIds": [
+        "HID\\VID_342D&PID_E40F&REV_2028&MI_01&Col05",
+        "HID\\VID_342D&PID_E40F&MI_01&Col05",
+        "HID\\VID_342D&UP:0001_U:0006",
+        "HID_DEVICE_SYSTEM_KEYBOARD",
+        "HID_DEVICE_UP:0001_U:0006",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "keyboard.inf",
+        "infSection": "HID_Keyboard_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_SYSTEM_KEYBOARD",
+        "rank": 16715779
+      }
+    },
+    {
+      "instanceId": "ROOT\\VPCIVSP\\ANON_1DC0BDFC",
+      "description": "Microsoft Hyper-V PCI Server",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "root\\Vpcivsp"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvpcivsp.inf",
+        "infSection": "Vpcivsp_Device.NT",
+        "matchingDeviceId": "root\\Vpcivsp",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43D2&SUBSYS_B0051458&REV_11\\ANON_5CFE4501",
+      "description": "Intel(R) 500 Series Chipset Family SATA AHCI Controller",
+      "manufacturer": "Intel Corporation",
+      "enumerator": "PCI",
+      "classGuid": "4d36e96a-e325-11ce-bfc1-08002be10318",
+      "className": "HDC",
+      "classDescription": "IDE ATA/ATAPI controllers",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43D2&SUBSYS_B0051458&REV_11",
+        "PCI\\VEN_8086&DEV_43D2&SUBSYS_B0051458",
+        "PCI\\VEN_8086&DEV_43D2&CC_010601",
+        "PCI\\VEN_8086&DEV_43D2&CC_0106"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_43D2&REV_11",
+        "PCI\\VEN_8086&DEV_43D2",
+        "PCI\\VEN_8086&CC_010601",
+        "PCI\\VEN_8086&CC_0106",
+        "PCI\\VEN_8086",
+        "PCI\\CC_010601",
+        "PCI\\CC_0106"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "18.36.1.1016",
+        "date": "2021-07-23",
+        "provider": "Intel Corporation",
+        "infPath": "oem37.inf",
+        "infSection": "AHCI_inst.NTamd64",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_43D2&CC_0106",
+        "rank": 8388611
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_1002&DEV_1479&SUBSYS_14791002&REV_00\\ANON_4BF370BF",
+      "friendlyName": "AMD PCI Express Downstream Switch Port",
+      "description": "PCI Express Downstream Switch Port",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_1002&DEV_1479&SUBSYS_14791002&REV_00",
+        "PCI\\VEN_1002&DEV_1479&SUBSYS_14791002",
+        "PCI\\VEN_1002&DEV_1479&CC_060400",
+        "PCI\\VEN_1002&DEV_1479&CC_0604"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_1002&DEV_1479&REV_00",
+        "PCI\\VEN_1002&DEV_1479",
+        "PCI\\VEN_1002&CC_060400",
+        "PCI\\VEN_1002&CC_0604",
+        "PCI\\VEN_1002",
+        "PCI\\CC_060400&DT_6",
+        "PCI\\CC_060400",
+        "PCI\\CC_0604&DT_6",
+        "PCI\\CC_0604"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "pci.inf",
+        "infSection": "PCI_BRIDGE",
+        "matchingDeviceId": "PCI\\CC_0604&DT_6",
+        "rank": 16719879
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{0000110B-0000-1000-8000-00805F9B34FB}_VID&0001000A_PID&FFFF\\ANON_C3E8B80D",
+      "friendlyName": "Sound, video and game controllers",
+      "description": "Sound, video and game controllers",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "4d36e96c-e325-11ce-bfc1-08002be10318",
+      "className": "MEDIA",
+      "classDescription": "Sound, video and game controllers",
+      "hardwareIds": [
+        "BTHENUM\\{0000110b-0000-1000-8000-00805f9b34fb}_VID&0001000a_PID&ffff",
+        "BTHENUM\\{0000110b-0000-1000-8000-00805f9b34fb}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{0000110b-0000-1000-8000-00805f9b34fb}",
+        "BTHENUM\\{0000110b-0000-1000-8000-00805f9b34fb}_GENERIC"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2024-03-31",
+        "provider": "Microsoft",
+        "infPath": "microsoft_bluetooth_a2dp_src.inf",
+        "infSection": "BthA2dpSrc",
+        "matchingDeviceId": "BTHENUM\\{0000110b-0000-1000-8000-00805f9b34fb}",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "USB\\VID_342D&PID_E40F&MI_01\\ANON_336F9F31",
+      "description": "USB Input Device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "USB",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "USB\\VID_342D&PID_E40F&REV_2028&MI_01",
+        "USB\\VID_342D&PID_E40F&MI_01"
+      ],
+      "compatibleIds": [
+        "USB\\COMPAT_VID_342d&Class_03&SubClass_01&Prot_01",
+        "USB\\COMPAT_VID_342d&Class_03&SubClass_01",
+        "USB\\COMPAT_VID_342d&Class_03",
+        "USB\\Class_03&SubClass_01&Prot_01",
+        "USB\\Class_03&SubClass_01",
+        "USB\\Class_03"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Inst.NT",
+        "matchingDeviceId": "USB\\Class_03&SubClass_01",
+        "rank": 16724228
+      }
+    },
+    {
+      "instanceId": "HID\\VID_258A&PID_1007&MI_00\\ANON_9A0B6600",
+      "description": "HID-compliant mouse",
+      "manufacturer": "Microsoft",
+      "enumerator": "HID",
+      "classGuid": "4d36e96f-e325-11ce-bfc1-08002be10318",
+      "className": "Mouse",
+      "classDescription": "Mice and other pointing devices",
+      "hardwareIds": [
+        "HID\\VID_258A&PID_1007&REV_0101&MI_00",
+        "HID\\VID_258A&PID_1007&MI_00",
+        "HID\\VID_258A&UP:0001_U:0002",
+        "HID_DEVICE_SYSTEM_MOUSE",
+        "HID_DEVICE_UP:0001_U:0002",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "msmouse.inf",
+        "infSection": "HID_Mouse_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_SYSTEM_MOUSE",
+        "rank": 16715779
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43BB&SUBSYS_50011458&REV_11\\ANON_6A401D2F",
+      "description": "Intel(R) PCI Express Root Port #4 - 43BB",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43BB&SUBSYS_50011458&REV_11",
+        "PCI\\VEN_8086&DEV_43BB&SUBSYS_50011458",
+        "PCI\\VEN_8086&DEV_43BB&CC_060400",
+        "PCI\\VEN_8086&DEV_43BB&CC_0604"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_43BB&REV_11",
+        "PCI\\VEN_8086&DEV_43BB",
+        "PCI\\VEN_8086&CC_060400",
+        "PCI\\VEN_8086&CC_0604",
+        "PCI\\VEN_8086",
+        "PCI\\CC_060400&DT_4",
+        "PCI\\CC_060400",
+        "PCI\\CC_0604&DT_4",
+        "PCI\\CC_0604"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.34.13",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem32.inf",
+        "infSection": "Needs_PCI_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_43BB",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C0C\\ANON_2E1EFE0B",
+      "description": "ACPI Power Button",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C0C",
+        "ACPI\\PNP0C0C",
+        "*PNP0C0C"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "*PNP0C0C",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI_HAL\\PNP0C08\\ANON_F4CB00E6",
+      "description": "Microsoft ACPI-Compliant System",
+      "manufacturer": "Microsoft",
+      "enumerator": "ACPI_HAL",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI_HAL\\PNP0C08",
+        "*PNP0C08"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "acpi.inf",
+        "infSection": "ACPI_Inst.NT",
+        "matchingDeviceId": "*PNP0C08",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "HTREE\\ROOT\\ANON_F4CB00E6",
+      "enumerator": "HTREE",
+      "hardwareIds": [],
+      "compatibleIds": [],
+      "statusFlags": 1098907658,
+      "isHidden": true
+    },
+    {
+      "instanceId": "ROOT\\BASICRENDER\\ANON_1DC0BDFC",
+      "description": "Microsoft Basic Render Driver",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\BasicRender"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098907659,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "basicrender.inf",
+        "infSection": "BasicRender",
+        "matchingDeviceId": "ROOT\\BasicRender",
+        "rank": 16449536
+      }
+    },
+    {
+      "instanceId": "ROOT\\SOFTWAREDEVICE\\ANON_1DC0BDFC",
+      "description": "PawnIO",
+      "manufacturer": "namazso",
+      "enumerator": "ROOT",
+      "classGuid": "62f9c741-b25a-46ce-b54c-9bccce08b6f2",
+      "className": "SoftwareDevice",
+      "classDescription": "Software devices",
+      "hardwareIds": [
+        "Root\\PawnIO"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "2.2.0.0",
+        "date": "2026-03-11",
+        "provider": "namazso",
+        "infPath": "oem3.inf",
+        "infSection": "PawnIO_Device.NT",
+        "matchingDeviceId": "Root\\PawnIO",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\SOFTWAREDEVICE\\ANON_23C83E3D",
+      "description": "PawnIO",
+      "manufacturer": "namazso",
+      "enumerator": "ROOT",
+      "classGuid": "62f9c741-b25a-46ce-b54c-9bccce08b6f2",
+      "className": "SoftwareDevice",
+      "classDescription": "Software devices",
+      "hardwareIds": [
+        "Root\\PawnIO"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "2.2.0.0",
+        "date": "2026-03-11",
+        "provider": "namazso",
+        "infPath": "oem3.inf",
+        "infSection": "PawnIO_Device.NT",
+        "matchingDeviceId": "Root\\PawnIO",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "USB\\VID_342D&PID_E40F&MI_00\\ANON_1EDDDE8A",
+      "description": "USB Input Device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "USB",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "USB\\VID_342D&PID_E40F&REV_2028&MI_00",
+        "USB\\VID_342D&PID_E40F&MI_00"
+      ],
+      "compatibleIds": [
+        "USB\\COMPAT_VID_342d&Class_03&SubClass_01&Prot_01",
+        "USB\\COMPAT_VID_342d&Class_03&SubClass_01",
+        "USB\\COMPAT_VID_342d&Class_03",
+        "USB\\Class_03&SubClass_01&Prot_01",
+        "USB\\Class_03&SubClass_01",
+        "USB\\Class_03"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Inst.NT",
+        "matchingDeviceId": "USB\\Class_03&SubClass_01",
+        "rank": 16724228
+      }
+    },
+    {
+      "instanceId": "SCSI\\DISK&VEN_ATA&PROD_SSDPR-CX400-01T-\\ANON_45A08907",
+      "friendlyName": "SSDPR-CX400-01T-G2",
+      "description": "Disk drive",
+      "manufacturer": "(Standard disk drives)",
+      "enumerator": "SCSI",
+      "classGuid": "4d36e967-e325-11ce-bfc1-08002be10318",
+      "className": "DiskDrive",
+      "classDescription": "Disk drives",
+      "hardwareIds": [
+        "SCSI\\DiskATA_____SSDPR-CX400-01T-LB.5",
+        "SCSI\\DiskATA_____SSDPR-CX400-01T-",
+        "SCSI\\DiskATA_____",
+        "SCSI\\ATA_____SSDPR-CX400-01T-L",
+        "ATA_____SSDPR-CX400-01T-L",
+        "GenDisk"
+      ],
+      "compatibleIds": [
+        "SCSI\\Disk",
+        "SCSI\\RAW"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "disk.inf",
+        "infSection": "disk_install.NT",
+        "matchingDeviceId": "GenDisk",
+        "rank": 16711685
+      }
+    },
+    {
+      "instanceId": "ACPI_HAL\\UEFI\\ANON_F4CB00E6",
+      "description": "Microsoft UEFI-Compliant System",
+      "manufacturer": "Microsoft",
+      "enumerator": "ACPI_HAL",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI_HAL\\UEFI"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "uefi.inf",
+        "infSection": "UEFI_Inst.NT",
+        "matchingDeviceId": "ACPI_HAL\\UEFI",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUME\\ANON_5F6BAF15",
+      "description": "Volume",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "71a27cdd-812a-11d0-bec7-08002be2092f",
+      "className": "Volume",
+      "classDescription": "Storage volumes",
+      "hardwareIds": [
+        "STORAGE\\Volume"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volume.inf",
+        "infSection": "volume_install.NT",
+        "matchingDeviceId": "STORAGE\\Volume",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{74EC2172-0BAD-4D01-8F77-997B2BE0722A}_VID&0001004C_PID&2024\\ANON_71F1E6C5",
+      "description": "Device",
+      "enumerator": "BTHENUM",
+      "hardwareIds": [
+        "BTHENUM\\{74ec2172-0bad-4d01-8f77-997b2be0722a}_VID&0001004c_PID&2024",
+        "BTHENUM\\{74ec2172-0bad-4d01-8f77-997b2be0722a}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{74ec2172-0bad-4d01-8f77-997b2be0722a}",
+        "BTHENUM\\{74ec2172-0bad-4d01-8f77-997b2be0722a}_GENERIC"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false
+    },
+    {
+      "instanceId": "SWD\\RADIO\\ANON_183714F6",
+      "friendlyName": "Software devices",
+      "description": "Software devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "62f9c741-b25a-46ce-b54c-9bccce08b6f2",
+      "className": "SoftwareDevice",
+      "classDescription": "Software devices",
+      "hardwareIds": [],
+      "compatibleIds": [
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "c_swdevice.inf",
+        "infSection": "SoftwareDevice",
+        "matchingDeviceId": "SWD\\GenericRaw",
+        "rank": 16723968
+      }
+    },
+    {
+      "instanceId": "SWD\\DRIVERENUM\\ANON_0AE00965",
+      "friendlyName": "Software components",
+      "description": "Software components",
+      "manufacturer": "Realtek",
+      "enumerator": "SWD",
+      "classGuid": "5c4c3332-344d-483c-8739-259e934c9cc8",
+      "className": "SoftwareComponent",
+      "classDescription": "Software components",
+      "hardwareIds": [
+        "SWC\\VEN_10EC&HID_0001"
+      ],
+      "compatibleIds": [
+        "SWC\\Generic",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "11.0.6000.240",
+        "date": "2020-12-18",
+        "provider": "Realtek",
+        "infPath": "oem26.inf",
+        "infSection": "HsaComponent_Install",
+        "matchingDeviceId": "SWC\\VEN_10EC&HID_0001",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43C0&SUBSYS_50011458&REV_11\\ANON_60B4BF6A",
+      "description": "Intel(R) PCI Express Root Port #17 - 43C0",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43C0&SUBSYS_50011458&REV_11",
+        "PCI\\VEN_8086&DEV_43C0&SUBSYS_50011458",
+        "PCI\\VEN_8086&DEV_43C0&CC_060400",
+        "PCI\\VEN_8086&DEV_43C0&CC_0604"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_43C0&REV_11",
+        "PCI\\VEN_8086&DEV_43C0",
+        "PCI\\VEN_8086&CC_060400",
+        "PCI\\VEN_8086&CC_0604",
+        "PCI\\VEN_8086",
+        "PCI\\CC_060400&DT_4",
+        "PCI\\CC_060400",
+        "PCI\\CC_0604&DT_4",
+        "PCI\\CC_0604"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.34.13",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem32.inf",
+        "infSection": "Needs_PCI_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_43C0",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "ACPI\\FIXEDBUTTON\\ANON_2E1EFE0B",
+      "description": "ACPI Fixed Feature Button",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\FixedButton",
+        "*FixedButton"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV",
+        "matchingDeviceId": "ACPI\\FixedButton",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "UEFI\\RES_{0EAB05C1-766A-4805-A039-3081DE0210C7}\\ANON_F4CB00E6",
+      "description": "Device Firmware",
+      "manufacturer": "Microsoft",
+      "enumerator": "UEFI",
+      "classGuid": "f2e7dd72-6468-4e36-b6f1-6488f42c1b52",
+      "className": "Firmware",
+      "classDescription": "Firmware",
+      "hardwareIds": [
+        "UEFI\\RES_{0eab05c1-766a-4805-a039-3081de0210c7}&REV_A8C",
+        "UEFI\\RES_{0eab05c1-766a-4805-a039-3081de0210c7}"
+      ],
+      "compatibleIds": [
+        "UEFI\\CC_00010002",
+        "GenFirmwareResource"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.4768",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "c_firmware.inf",
+        "infSection": "FirmwareResource.NT",
+        "matchingDeviceId": "UEFI\\CC_00010002",
+        "rank": 16723968
+      }
+    },
+    {
+      "instanceId": "UEFI\\RES_{F766F6E6-B43D-4ACD-A4BD-80FF2F0AF5CC}\\ANON_F4CB00E6",
+      "description": "Device Firmware",
+      "manufacturer": "Microsoft",
+      "enumerator": "UEFI",
+      "classGuid": "f2e7dd72-6468-4e36-b6f1-6488f42c1b52",
+      "className": "Firmware",
+      "classDescription": "Firmware",
+      "hardwareIds": [
+        "UEFI\\RES_{f766f6e6-b43d-4acd-a4bd-80ff2f0af5cc}&REV_1401002A",
+        "UEFI\\RES_{f766f6e6-b43d-4acd-a4bd-80ff2f0af5cc}"
+      ],
+      "compatibleIds": [
+        "UEFI\\CC_00010002",
+        "GenFirmwareResource"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.4768",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "c_firmware.inf",
+        "infSection": "FirmwareResource.NT",
+        "matchingDeviceId": "UEFI\\CC_00010002",
+        "rank": 16723968
+      }
+    },
+    {
+      "instanceId": "USB\\VID_8087&PID_0032\\ANON_651FB868",
+      "description": "Intel(R) Wireless Bluetooth(R)",
+      "manufacturer": "Intel Corporation",
+      "enumerator": "USB",
+      "classGuid": "e0cbf06c-cd8b-4647-bb8a-263b43f0f974",
+      "className": "Bluetooth",
+      "classDescription": "Bluetooth",
+      "hardwareIds": [
+        "USB\\VID_8087&PID_0032&REV_0000",
+        "USB\\VID_8087&PID_0032"
+      ],
+      "compatibleIds": [
+        "USB\\COMPAT_VID_8087&Class_E0&SubClass_01&Prot_01",
+        "USB\\COMPAT_VID_8087&Class_E0&SubClass_01",
+        "USB\\COMPAT_VID_8087&Class_E0",
+        "USB\\Class_E0&SubClass_01&Prot_01",
+        "USB\\Class_E0&SubClass_01",
+        "USB\\Class_E0"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "24.40.0.3",
+        "date": "2026-03-28",
+        "provider": "Intel Corporation",
+        "infPath": "oem41.inf",
+        "infSection": "ibtusb",
+        "matchingDeviceId": "USB\\VID_8087&PID_0032&REV_0000",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\ACPI000E\\ANON_2E1EFE0B",
+      "description": "ACPI Wake Alarm",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_ACPI&DEV_000E",
+        "ACPI\\ACPI000E",
+        "*ACPI000E"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "acpitime.inf",
+        "infSection": "AcpiTime_Inst.NT",
+        "matchingDeviceId": "*ACPI000E",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "USB\\VID_258A&PID_1007&MI_00\\ANON_BDB72614",
+      "description": "USB Input Device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "USB",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "USB\\VID_258A&PID_1007&REV_0101&MI_00",
+        "USB\\VID_258A&PID_1007&MI_00"
+      ],
+      "compatibleIds": [
+        "USB\\COMPAT_VID_258a&Class_03&SubClass_01&Prot_02",
+        "USB\\COMPAT_VID_258a&Class_03&SubClass_01",
+        "USB\\COMPAT_VID_258a&Class_03",
+        "USB\\Class_03&SubClass_01&Prot_02",
+        "USB\\Class_03&SubClass_01",
+        "USB\\Class_03"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Inst.NT",
+        "matchingDeviceId": "USB\\Class_03&SubClass_01",
+        "rank": 16724228
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_A62DAE03",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_7EB1C91C",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_A4F49D00",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_B6BF03FD",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_9A7145D5",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_1D6E21E7",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_B6E13CDB",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_23F3482E",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_171B4519",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_B0EEF9D8",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_ED18D32E",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_64F8059B",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711684
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_1002&DEV_73A6&SUBSYS_73A61002&REV_00\\ANON_E632FF11",
+      "friendlyName": "ATI/AMD USB 3.10 eXtensible Host Controller - 1.10 (Microsoft)",
+      "description": "USB xHCI Compliant Host Controller",
+      "manufacturer": "Generic USB xHCI Host Controller",
+      "enumerator": "PCI",
+      "classGuid": "36fc9e60-c465-11cf-8056-444553540000",
+      "className": "USB",
+      "classDescription": "Universal Serial Bus controllers",
+      "hardwareIds": [
+        "PCI\\VEN_1002&DEV_73A6&SUBSYS_73A61002&REV_00",
+        "PCI\\VEN_1002&DEV_73A6&SUBSYS_73A61002",
+        "PCI\\VEN_1002&DEV_73A6&CC_0C0330",
+        "PCI\\VEN_1002&DEV_73A6&CC_0C03"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_1002&DEV_73A6&REV_00",
+        "PCI\\VEN_1002&DEV_73A6",
+        "PCI\\VEN_1002&CC_0C0330",
+        "PCI\\VEN_1002&CC_0C03",
+        "PCI\\VEN_1002",
+        "PCI\\CC_0C0330&DT_0",
+        "PCI\\CC_0C0330",
+        "PCI\\CC_0C03&DT_0",
+        "PCI\\CC_0C03"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2026-10-25",
+        "provider": "Microsoft",
+        "infPath": "usbxhci.inf",
+        "infSection": "Generic.Install.NT",
+        "matchingDeviceId": "PCI\\CC_0C0330",
+        "rank": 8396806
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43E0&SUBSYS_1C3A1458&REV_11\\ANON_FBA3FBBE",
+      "description": "Intel(R) Management Engine Interface #1",
+      "manufacturer": "Intel",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43E0&SUBSYS_1C3A1458&REV_11",
+        "PCI\\VEN_8086&DEV_43E0&SUBSYS_1C3A1458",
+        "PCI\\VEN_8086&DEV_43E0&CC_078000",
+        "PCI\\VEN_8086&DEV_43E0&CC_0780"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_43E0&REV_11",
+        "PCI\\VEN_8086&DEV_43E0",
+        "PCI\\VEN_8086&CC_078000",
+        "PCI\\VEN_8086&CC_0780",
+        "PCI\\VEN_8086",
+        "PCI\\CC_078000",
+        "PCI\\CC_0780"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "2603.9.4.0",
+        "date": "2026-01-13",
+        "provider": "Intel",
+        "infPath": "oem34.inf",
+        "infSection": "TEE_DDI_x64_NO_ICLS",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_43E0",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43A3&SUBSYS_50011458&REV_11\\ANON_2543CB2D",
+      "description": "Intel(R) SMBus - 43A3",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43A3&SUBSYS_50011458&REV_11",
+        "PCI\\VEN_8086&DEV_43A3&SUBSYS_50011458",
+        "PCI\\VEN_8086&DEV_43A3&CC_0C0500",
+        "PCI\\VEN_8086&DEV_43A3&CC_0C05"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_43A3&REV_11",
+        "PCI\\VEN_8086&DEV_43A3",
+        "PCI\\VEN_8086&CC_0C0500",
+        "PCI\\VEN_8086&CC_0C05",
+        "PCI\\VEN_8086",
+        "PCI\\CC_0C0500",
+        "PCI\\CC_0C05"
+      ],
+      "statusFlags": 25174016,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.34.13",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem32.inf",
+        "infSection": "Needs_NO_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_43A3",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "ACPI\\INT33A1\\ANON_015B02E7",
+      "description": "Intel(R) Power Engine Plug-in",
+      "manufacturer": "Intel Corporation",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_INT&DEV_33A1",
+        "ACPI\\INT33A1",
+        "*INT33A1"
+      ],
+      "compatibleIds": [
+        "*PNP0D80"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "intelpep.inf",
+        "infSection": "HSWULT",
+        "matchingDeviceId": "ACPI\\INT33A1",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "ROOT\\STORVSP\\ANON_1DC0BDFC",
+      "description": "Microsoft Hyper-V Virtual Disk Server",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "root\\storvsp"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wstorvsp.inf",
+        "infSection": "Storage_VSP.NT",
+        "matchingDeviceId": "root\\storvsp",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C02\\ANON_B5BB620A",
+      "description": "Motherboard resources",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C02",
+        "ACPI\\PNP0C02",
+        "*PNP0C02"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915840,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_MBRES",
+        "matchingDeviceId": "*PNP0C02",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{0000110C-0000-1000-8000-00805F9B34FB}_VID&0001004C_PID&2024\\ANON_71F1E6C5",
+      "friendlyName": "Bluetooth",
+      "description": "Bluetooth",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "e0cbf06c-cd8b-4647-bb8a-263b43f0f974",
+      "className": "Bluetooth",
+      "classDescription": "Bluetooth",
+      "hardwareIds": [
+        "BTHENUM\\{0000110c-0000-1000-8000-00805f9b34fb}_VID&0001004c_PID&2024",
+        "BTHENUM\\{0000110c-0000-1000-8000-00805f9b34fb}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{0000110c-0000-1000-8000-00805f9b34fb}",
+        "BTHENUM\\{0000110c-0000-1000-8000-00805f9b34fb}_GENERIC"
+      ],
+      "statusFlags": 1098932234,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2026-10-25",
+        "provider": "Microsoft",
+        "infPath": "microsoft_bluetooth_avrcptransport.inf",
+        "infSection": "Microsoft_Bluetooth_AvrcpTransport.NT",
+        "matchingDeviceId": "BTHENUM\\{0000110c-0000-1000-8000-00805f9b34fb}",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "HID\\VID_342D&PID_E40F&MI_01&COL01\\ANON_2B5B7034",
+      "description": "HID-compliant vendor-defined device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "HID",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "HID\\VID_342D&PID_E40F&REV_2028&MI_01&Col01",
+        "HID\\VID_342D&PID_E40F&MI_01&Col01",
+        "HID\\VID_342D&UP:FF00_U:FF00",
+        "HID_DEVICE_UP:FF00_U:FF00",
+        "HID_DEVICE_UPR:FF00-FFFF",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Raw_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_UPR:FF00-FFFF",
+        "rank": 16715780
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG&0000\\ANON_678C4D41",
+      "friendlyName": "Ports (COM & LPT)",
+      "description": "Ports (COM & LPT)",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "4d36e978-e325-11ce-bfc1-08002be10318",
+      "className": "Ports",
+      "classDescription": "Ports (COM & LPT)",
+      "hardwareIds": [
+        "BTHENUM\\{00001101-0000-1000-8000-00805f9b34fb}_LOCALMFG&0000"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{00001101-0000-1000-8000-00805f9b34fb}",
+        "BTHENUM\\{00001101-0000-1000-8000-00805f9b34fb}_GENERIC"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.2161",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "bthspp.inf",
+        "infSection": "GenericSerial",
+        "matchingDeviceId": "bthenum\\{00001101-0000-1000-8000-00805f9b34fb}",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_43B4&SUBSYS_50011458&REV_11\\ANON_B8F164A5",
+      "description": "Intel(R) PCI Express Root Port #13 - 43B4",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_43B4&SUBSYS_50011458&REV_11",
+        "PCI\\VEN_8086&DEV_43B4&SUBSYS_50011458",
+        "PCI\\VEN_8086&DEV_43B4&CC_060400",
+        "PCI\\VEN_8086&DEV_43B4&CC_0604"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_43B4&REV_11",
+        "PCI\\VEN_8086&DEV_43B4",
+        "PCI\\VEN_8086&CC_060400",
+        "PCI\\VEN_8086&CC_0604",
+        "PCI\\VEN_8086",
+        "PCI\\CC_060400&DT_4",
+        "PCI\\CC_060400",
+        "PCI\\CC_0604&DT_4",
+        "PCI\\CC_0604"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.34.13",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem32.inf",
+        "infSection": "Needs_PCI_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_43B4",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "SWD\\RADIO\\ANON_0B709BA1",
+      "friendlyName": "Software devices",
+      "description": "Software devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "62f9c741-b25a-46ce-b54c-9bccce08b6f2",
+      "className": "SoftwareDevice",
+      "classDescription": "Software devices",
+      "hardwareIds": [],
+      "compatibleIds": [
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "c_swdevice.inf",
+        "infSection": "SoftwareDevice",
+        "matchingDeviceId": "SWD\\GenericRaw",
+        "rank": 16723968
+      }
+    },
+    {
+      "instanceId": "SWD\\MMDEVAPI\\ANON_EADCEB32",
+      "friendlyName": "Software devices",
+      "description": "Software devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "62f9c741-b25a-46ce-b54c-9bccce08b6f2",
+      "className": "SoftwareDevice",
+      "classDescription": "Software devices",
+      "hardwareIds": [],
+      "compatibleIds": [
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "c_swdevice.inf",
+        "infSection": "SoftwareDevice",
+        "matchingDeviceId": "SWD\\GenericRaw",
+        "rank": 16723968
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_4C09&SUBSYS_00000000&REV_01\\ANON_49DF163A",
+      "description": "Intel(R) PEG60 - 4C09",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_4C09&SUBSYS_00000000&REV_01",
+        "PCI\\VEN_8086&DEV_4C09&SUBSYS_00000000",
+        "PCI\\VEN_8086&DEV_4C09&REV_01",
+        "PCI\\VEN_8086&DEV_4C09",
+        "PCI\\VEN_8086&DEV_4C09&CC_060400",
+        "PCI\\VEN_8086&DEV_4C09&CC_0604"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&CC_060400",
+        "PCI\\VEN_8086&CC_0604",
+        "PCI\\VEN_8086",
+        "PCI\\CC_060400&DT_4",
+        "PCI\\CC_060400",
+        "PCI\\CC_0604&DT_4",
+        "PCI\\CC_0604"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.41.5",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem27.inf",
+        "infSection": "Needs_PCI_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_4C09",
+        "rank": 16711683
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{4715650B-5E9D-4AC2-B898-A4FC0AA5DF78}_VID&0001004C_PID&2024\\ANON_71F1E6C5",
+      "description": "Device",
+      "enumerator": "BTHENUM",
+      "hardwareIds": [
+        "BTHENUM\\{4715650b-5e9d-4ac2-b898-a4fc0aa5df78}_VID&0001004c_PID&2024",
+        "BTHENUM\\{4715650b-5e9d-4ac2-b898-a4fc0aa5df78}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{4715650b-5e9d-4ac2-b898-a4fc0aa5df78}",
+        "BTHENUM\\{4715650b-5e9d-4ac2-b898-a4fc0aa5df78}_GENERIC"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_2725&SUBSYS_00208086&REV_1A\\ANON_4092AF2D",
+      "friendlyName": "Intel(R) Wi-Fi 6E AX210 160MHz",
+      "description": "Intel(R) Wi-Fi 6E AX210 160MHz",
+      "manufacturer": "Intel Corporation",
+      "enumerator": "PCI",
+      "classGuid": "4d36e972-e325-11ce-bfc1-08002be10318",
+      "className": "Net",
+      "classDescription": "Network adapters",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_2725&SUBSYS_00208086&REV_1A",
+        "PCI\\VEN_8086&DEV_2725&SUBSYS_00208086",
+        "PCI\\VEN_8086&DEV_2725&CC_028000",
+        "PCI\\VEN_8086&DEV_2725&CC_0280"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_2725&REV_1A",
+        "PCI\\VEN_8086&DEV_2725",
+        "PCI\\VEN_8086&CC_028000",
+        "PCI\\VEN_8086&CC_0280",
+        "PCI\\VEN_8086",
+        "PCI\\CC_028000&DT_0",
+        "PCI\\CC_028000",
+        "PCI\\CC_0280&DT_0",
+        "PCI\\CC_0280"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "24.40.0.4",
+        "date": "2026-04-13",
+        "provider": "Intel",
+        "infPath": "oem67.inf",
+        "infSection": "Install_GEN_SLR_TyP_210_AX_6G_2x2_WinT",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_2725&SUBSYS_00208086",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "HDAUDIO\\FUNC_01&VEN_10EC&DEV_0897&SUBSYS_1458A194&REV_1004\\ANON_1EC266A9",
+      "friendlyName": "Realtek(R) Audio",
+      "description": "Realtek High Definition Audio",
+      "manufacturer": "Realtek",
+      "enumerator": "HDAUDIO",
+      "classGuid": "4d36e96c-e325-11ce-bfc1-08002be10318",
+      "className": "MEDIA",
+      "classDescription": "Sound, video and game controllers",
+      "hardwareIds": [
+        "HDAUDIO\\FUNC_01&VEN_10EC&DEV_0897&SUBSYS_1458A194&REV_1004",
+        "HDAUDIO\\FUNC_01&VEN_10EC&DEV_0897&SUBSYS_1458A194"
+      ],
+      "compatibleIds": [
+        "HDAUDIO\\FUNC_01&CTLR_VEN_8086&CTLR_DEV_43C8&VEN_10EC&DEV_0897&REV_1004",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_8086&VEN_10EC&DEV_0897&REV_1004",
+        "HDAUDIO\\FUNC_01&VEN_10EC&DEV_0897&REV_1004",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_8086&CTLR_DEV_43C8&VEN_10EC&DEV_0897",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_8086&VEN_10EC&DEV_0897",
+        "HDAUDIO\\FUNC_01&VEN_10EC&DEV_0897",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_8086&CTLR_DEV_43C8&VEN_10EC",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_8086&VEN_10EC",
+        "HDAUDIO\\FUNC_01&VEN_10EC",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_8086&CTLR_DEV_43C8",
+        "HDAUDIO\\FUNC_01&CTLR_VEN_8086",
+        "HDAUDIO\\FUNC_01&GF&VEN_10EC&DEV_0897&SUBSYS_1458A194&REV_1004",
+        "HDAUDIO\\FUNC_01"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "6.0.9800.1",
+        "date": "2025-02-18",
+        "provider": "Realtek Semiconductor Corp.",
+        "infPath": "oem38.inf",
+        "infSection": "IntcAzAudModel.NTamd64",
+        "matchingDeviceId": "HDAUDIO\\FUNC_01&VEN_10EC&DEV_0897&SUBSYS_1458A194",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "ROOT\\AMDLOG\\ANON_1DC0BDFC",
+      "description": "AMD Crash Defender",
+      "manufacturer": "Advanced Micro Devices, Inc.",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\AMDLOG"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "25.10.0.7",
+        "date": "2026-02-06",
+        "provider": "Advanced Micro Devices, Inc.",
+        "infPath": "oem18.inf",
+        "infSection": "AMDFENDR_INSTALL",
+        "matchingDeviceId": "ROOT\\AMDLOG",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\NDISVIRTUALBUS\\ANON_1DC0BDFC",
+      "description": "NDIS Virtual Network Adapter Enumerator",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\NdisVirtualBus"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "ndisvirtualbus.inf",
+        "infSection": "NdisVirtualBus_Device.NT",
+        "matchingDeviceId": "ROOT\\NdisVirtualBus",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_4C8A&SUBSYS_D0001458&REV_04\\ANON_0DF1F797",
+      "description": "Intel(R) UHD Graphics 750",
+      "manufacturer": "Intel Corporation",
+      "enumerator": "PCI",
+      "classGuid": "4d36e968-e325-11ce-bfc1-08002be10318",
+      "className": "Display",
+      "classDescription": "Display adapters",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_4C8A&SUBSYS_D0001458&REV_04",
+        "PCI\\VEN_8086&DEV_4C8A&SUBSYS_D0001458",
+        "PCI\\VEN_8086&DEV_4C8A&CC_030000",
+        "PCI\\VEN_8086&DEV_4C8A&CC_0300"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_4C8A&REV_04",
+        "PCI\\VEN_8086&DEV_4C8A",
+        "PCI\\VEN_8086&CC_030000",
+        "PCI\\VEN_8086&CC_0300",
+        "PCI\\VEN_8086",
+        "PCI\\CC_030000&DT_9",
+        "PCI\\CC_030000",
+        "PCI\\CC_0300&DT_9",
+        "PCI\\CC_0300"
+      ],
+      "statusFlags": 25175040,
+      "problemCode": 22,
+      "isHidden": false,
+      "driver": {
+        "version": "32.0.101.7085",
+        "date": "2026-03-03",
+        "provider": "Intel Corporation",
+        "infPath": "oem56.inf",
+        "infSection": "iRKLD_w11_DS",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_4C8A&SUBSYS_D0001458",
+        "rank": 13565953
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_10EC&DEV_8168&SUBSYS_E0001458&REV_16\\ANON_CA758FF2",
+      "friendlyName": "Realtek Gaming GbE Family Controller",
+      "description": "Realtek Gaming GbE Family Controller",
+      "manufacturer": "Realtek",
+      "enumerator": "PCI",
+      "classGuid": "4d36e972-e325-11ce-bfc1-08002be10318",
+      "className": "Net",
+      "classDescription": "Network adapters",
+      "hardwareIds": [
+        "PCI\\VEN_10EC&DEV_8168&SUBSYS_E0001458&REV_16",
+        "PCI\\VEN_10EC&DEV_8168&SUBSYS_E0001458",
+        "PCI\\VEN_10EC&DEV_8168&CC_020000",
+        "PCI\\VEN_10EC&DEV_8168&CC_0200"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_10EC&DEV_8168&REV_16",
+        "PCI\\VEN_10EC&DEV_8168",
+        "PCI\\VEN_10EC&CC_020000",
+        "PCI\\VEN_10EC&CC_0200",
+        "PCI\\VEN_10EC",
+        "PCI\\CC_020000&DT_0",
+        "PCI\\CC_020000",
+        "PCI\\CC_0200&DT_0",
+        "PCI\\CC_0200"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "1168.28.1224.2025",
+        "date": "2025-12-24",
+        "provider": "Realtek",
+        "infPath": "oem40.inf",
+        "infSection": "RTL8118AS.ndi.NT",
+        "matchingDeviceId": "PCI\\VEN_10EC&DEV_8168&SUBSYS_E0001458&REV_16",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "{8E7BD593-6E6C-4C52-86A6-77175494DD8E}\\MSVHDHBA\\ANON_2FB7C1B0",
+      "description": "Microsoft VHD Loopback Controller",
+      "manufacturer": "Microsoft",
+      "enumerator": "{8E7BD593-6E6C-4C52-86A6-77175494DD8E}",
+      "classGuid": "4d36e97b-e325-11ce-bfc1-08002be10318",
+      "className": "SCSIAdapter",
+      "classDescription": "Storage controllers",
+      "hardwareIds": [
+        "{8e7bd593-6e6c-4c52-86a6-77175494dd8e}\\MsVhdHba"
+      ],
+      "compatibleIds": [
+        "{8e7bd593-6e6c-4c52-86a6-77175494dd8e}\\MsCompatibleVhdHba"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "vhdmp.inf",
+        "infSection": "vhdmp_inst",
+        "matchingDeviceId": "{8e7bd593-6e6c-4c52-86a6-77175494dd8e}\\MsVhdHba",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUME\\ANON_E0C1FA7A",
+      "description": "Volume",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "71a27cdd-812a-11d0-bec7-08002be2092f",
+      "className": "Volume",
+      "classDescription": "Storage volumes",
+      "hardwareIds": [
+        "STORAGE\\Volume"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volume.inf",
+        "infSection": "volume_install.NT",
+        "matchingDeviceId": "STORAGE\\Volume",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "BTHENUM\\{0000110E-0000-1000-8000-00805F9B34FB}_VID&0001004C_PID&2024\\ANON_71F1E6C5",
+      "friendlyName": "Bluetooth",
+      "description": "Bluetooth",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTHENUM",
+      "classGuid": "e0cbf06c-cd8b-4647-bb8a-263b43f0f974",
+      "className": "Bluetooth",
+      "classDescription": "Bluetooth",
+      "hardwareIds": [
+        "BTHENUM\\{0000110e-0000-1000-8000-00805f9b34fb}_VID&0001004c_PID&2024",
+        "BTHENUM\\{0000110e-0000-1000-8000-00805f9b34fb}_LOCALMFG&0002"
+      ],
+      "compatibleIds": [
+        "BTHENUM\\{0000110e-0000-1000-8000-00805f9b34fb}",
+        "BTHENUM\\{0000110e-0000-1000-8000-00805f9b34fb}_GENERIC"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2026-10-25",
+        "provider": "Microsoft",
+        "infPath": "microsoft_bluetooth_avrcptransport.inf",
+        "infSection": "Microsoft_Bluetooth_AvrcpTransport.NT",
+        "matchingDeviceId": "BTHENUM\\{0000110e-0000-1000-8000-00805f9b34fb}",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "BTH\\MS_BTHBRB\\ANON_0AFF43BF",
+      "description": "Bluetooth",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTH",
+      "classGuid": "e0cbf06c-cd8b-4647-bb8a-263b43f0f974",
+      "className": "Bluetooth",
+      "classDescription": "Bluetooth",
+      "hardwareIds": [
+        "BTH\\MS_BTHBRB"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "bth.inf",
+        "infSection": "BthEnum.NT",
+        "matchingDeviceId": "BTH\\MS_BTHBRB",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0000\\ANON_D907B178",
+      "description": "Programmable interrupt controller",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0000",
+        "ACPI\\PNP0000",
+        "*PNP0000"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174016,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_PIC",
+        "matchingDeviceId": "*PNP0000",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "USB\\VID_258A&PID_1007&MI_01\\ANON_5F4CDBDB",
+      "description": "USB Input Device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "USB",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "USB\\VID_258A&PID_1007&REV_0101&MI_01",
+        "USB\\VID_258A&PID_1007&MI_01"
+      ],
+      "compatibleIds": [
+        "USB\\COMPAT_VID_258a&Class_03&SubClass_01&Prot_01",
+        "USB\\COMPAT_VID_258a&Class_03&SubClass_01",
+        "USB\\COMPAT_VID_258a&Class_03",
+        "USB\\Class_03&SubClass_01&Prot_01",
+        "USB\\Class_03&SubClass_01",
+        "USB\\Class_03"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Inst.NT",
+        "matchingDeviceId": "USB\\Class_03&SubClass_01",
+        "rank": 16724228
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUME\\ANON_FC9CAE45",
+      "description": "Volume",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "71a27cdd-812a-11d0-bec7-08002be2092f",
+      "className": "Volume",
+      "classDescription": "Storage volumes",
+      "hardwareIds": [
+        "STORAGE\\Volume"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098907658,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volume.inf",
+        "infSection": "volume_install.NT",
+        "matchingDeviceId": "STORAGE\\Volume",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\MSSMBIOS\\ANON_1DC0BDFC",
+      "description": "Microsoft System Management BIOS Driver",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\mssmbios"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "mssmbios.inf",
+        "infSection": "MSSMBIOS_DRV",
+        "matchingDeviceId": "ROOT\\mssmbios",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\INT340E\\ANON_2E1EFE0B",
+      "description": "Intel Power and Temperature Instrumentation Monitor Driver",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_INT&DEV_340E",
+        "ACPI\\INT340E",
+        "*INT340E"
+      ],
+      "compatibleIds": [
+        "*PNP0C02"
+      ],
+      "statusFlags": 1098907658,
+      "isHidden": true,
+      "driver": {
+        "version": "1.9.0.1004",
+        "date": "2012-04-27",
+        "provider": "Intel",
+        "infPath": "oem54.inf",
+        "infSection": "DriverInstall.NT",
+        "matchingDeviceId": "*INT340E",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0C14\\ANON_FCA83F85",
+      "description": "Microsoft Windows Management Interface for ACPI",
+      "manufacturer": "Microsoft",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0C14",
+        "ACPI\\PNP0C14",
+        "*PNP0C14"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wmiacpi.inf",
+        "infSection": "WMIMAP_Inst.NT",
+        "matchingDeviceId": "*PNP0C14",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "SWD\\DRIVERENUM\\ANON_C87A84AC",
+      "description": "Software components",
+      "manufacturer": "Advanced Micro Devices, Inc.",
+      "enumerator": "SWD",
+      "classGuid": "5c4c3332-344d-483c-8739-259e934c9cc8",
+      "className": "SoftwareComponent",
+      "classDescription": "Software components",
+      "hardwareIds": [
+        "SWC\\AMDFDANS-1.0.0"
+      ],
+      "compatibleIds": [
+        "SWC\\Generic",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "1.4.41.0",
+        "date": "2026-06-18",
+        "provider": "Advanced Micro Devices, Inc.",
+        "infPath": "oem47.inf",
+        "infSection": "AMDFDANS.NT",
+        "matchingDeviceId": "SWC\\AMDFDANS-1.0.0",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "HID\\VID_342D&PID_E40F&MI_01&COL02\\ANON_C8232B6F",
+      "description": "HID-compliant mouse",
+      "manufacturer": "Microsoft",
+      "enumerator": "HID",
+      "classGuid": "4d36e96f-e325-11ce-bfc1-08002be10318",
+      "className": "Mouse",
+      "classDescription": "Mice and other pointing devices",
+      "hardwareIds": [
+        "HID\\VID_342D&PID_E40F&REV_2028&MI_01&Col02",
+        "HID\\VID_342D&PID_E40F&MI_01&Col02",
+        "HID\\VID_342D&UP:0001_U:0002",
+        "HID_DEVICE_SYSTEM_MOUSE",
+        "HID_DEVICE_UP:0001_U:0002",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "msmouse.inf",
+        "infSection": "HID_Mouse_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_SYSTEM_MOUSE",
+        "rank": 16715779
+      }
+    },
+    {
+      "instanceId": "HID\\VID_342D&PID_E40F&MI_00\\ANON_1FE9C2E9",
+      "description": "HID Keyboard Device",
+      "manufacturer": "(Standard keyboards)",
+      "enumerator": "HID",
+      "classGuid": "4d36e96b-e325-11ce-bfc1-08002be10318",
+      "className": "Keyboard",
+      "classDescription": "Keyboards",
+      "hardwareIds": [
+        "HID\\VID_342D&PID_E40F&REV_2028&MI_00",
+        "HID\\VID_342D&PID_E40F&MI_00",
+        "HID\\VID_342D&UP:0001_U:0006",
+        "HID_DEVICE_SYSTEM_KEYBOARD",
+        "HID_DEVICE_UP:0001_U:0006",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "keyboard.inf",
+        "infSection": "HID_Keyboard_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_SYSTEM_KEYBOARD",
+        "rank": 16715779
+      }
+    },
+    {
+      "instanceId": "ROOT\\SYSTEM\\ANON_1DC0BDFC",
+      "description": "Plug and Play Software Device Enumerator",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\SWENUM"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165835,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.4202",
+        "date": "2025-05-23",
+        "provider": "Microsoft",
+        "infPath": "swenum.inf",
+        "infSection": "SWENUM",
+        "matchingDeviceId": "ROOT\\SWENUM",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "BTH\\MS_RFCOMM\\ANON_87C36FB6",
+      "description": "Bluetooth",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTH",
+      "classGuid": "e0cbf06c-cd8b-4647-bb8a-263b43f0f974",
+      "className": "Bluetooth",
+      "classDescription": "Bluetooth",
+      "hardwareIds": [
+        "BTH\\MS_RFCOMM"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "tdibth.inf",
+        "infSection": "RFCOMM.Install",
+        "matchingDeviceId": "BTH\\MS_RFCOMM",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "BTH\\MS_BTHPAN\\ANON_4F9B702D",
+      "friendlyName": "Network adapters",
+      "description": "Network adapters",
+      "manufacturer": "Microsoft",
+      "enumerator": "BTH",
+      "classGuid": "4d36e972-e325-11ce-bfc1-08002be10318",
+      "className": "Net",
+      "classDescription": "Network adapters",
+      "hardwareIds": [
+        "BTH\\MS_BTHPAN"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "bthpan.inf",
+        "infSection": "BthPan.Install",
+        "matchingDeviceId": "BTH\\MS_BTHPAN",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\RDPBUS\\ANON_1DC0BDFC",
+      "description": "Remote Desktop Device Redirector Bus",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\RDPBUS"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "rdpbus.inf",
+        "infSection": "RDPBUS",
+        "matchingDeviceId": "ROOT\\RDPBUS",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "USB\\VID_048D&PID_5702\\ANON_3D5C23BE",
+      "description": "USB Input Device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "USB",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "USB\\VID_048D&PID_5702&REV_0001",
+        "USB\\VID_048D&PID_5702"
+      ],
+      "compatibleIds": [
+        "USB\\COMPAT_VID_048D&Class_03&SubClass_00&Prot_00",
+        "USB\\COMPAT_VID_048D&Class_03&SubClass_00",
+        "USB\\COMPAT_VID_048D&Class_03",
+        "USB\\Class_03&SubClass_00&Prot_00",
+        "USB\\Class_03&SubClass_00",
+        "USB\\Class_03"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "input.inf",
+        "infSection": "HID_Inst.NT",
+        "matchingDeviceId": "USB\\Class_03",
+        "rank": 16724485
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_8086&DEV_4C01&SUBSYS_50001458&REV_01\\ANON_54B5B99C",
+      "description": "Intel(R) PEG10 - 4C01",
+      "manufacturer": "INTEL",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_8086&DEV_4C01&SUBSYS_50001458&REV_01",
+        "PCI\\VEN_8086&DEV_4C01&SUBSYS_50001458",
+        "PCI\\VEN_8086&DEV_4C01&CC_060400",
+        "PCI\\VEN_8086&DEV_4C01&CC_0604"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_8086&DEV_4C01&REV_01",
+        "PCI\\VEN_8086&DEV_4C01",
+        "PCI\\VEN_8086&CC_060400",
+        "PCI\\VEN_8086&CC_0604",
+        "PCI\\VEN_8086",
+        "PCI\\CC_060400&DT_4",
+        "PCI\\CC_060400",
+        "PCI\\CC_0604&DT_4",
+        "PCI\\CC_0604"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.1.41.5",
+        "date": "1968-07-18",
+        "provider": "INTEL",
+        "infPath": "oem27.inf",
+        "infSection": "Needs_PCI_DRV",
+        "matchingDeviceId": "PCI\\VEN_8086&DEV_4C01",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "SWD\\COMPUTER\\ANON_2EF4909F",
+      "friendlyName": "Computer",
+      "description": "Computer",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "4d36e966-e325-11ce-bfc1-08002be10318",
+      "className": "Computer",
+      "classDescription": "Computer",
+      "hardwareIds": [
+        "COMPUTER\\{66F7E685-6791-59BA-9B93-95F92C467651}",
+        "COMPUTER\\{4F07A111-745B-5725-9CD9-38E72B889920}",
+        "COMPUTER\\{B28D40BD-6535-57E1-9677-AC720DB0C261}",
+        "COMPUTER\\{D433DFF4-4B61-5BB3-AE87-05D77E4254B0}",
+        "COMPUTER\\{C2E36726-FAFB-5341-AB1D-60E1F9C77482}",
+        "COMPUTER\\{8333A07E-E13C-5C77-A63D-5A19D497B08E}",
+        "COMPUTER\\{950D7366-83D2-5F1A-850F-136E440E4D69}",
+        "COMPUTER\\{85901B68-3535-52E2-8BC2-E0BCF902A095}",
+        "COMPUTER\\{5D9C0917-52B8-5BEA-BA69-71FDE3C9A421}",
+        "COMPUTER\\{B6AA89D6-3FF8-5700-887B-BFAB4FB61740}",
+        "COMPUTER\\{E2B50AC9-A318-53CF-B348-35CD83874B36}",
+        "COMPUTER\\{5B05535B-A6E6-5486-98EC-266CD0B0056D}"
+      ],
+      "compatibleIds": [
+        "COMPUTER\\Generic",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "compdev.inf",
+        "infSection": "CompDev_Install",
+        "matchingDeviceId": "COMPUTER\\Generic",
+        "rank": 8192
+      }
+    },
+    {
+      "instanceId": "PCI\\VEN_1002&DEV_1478&SUBSYS_00000000&REV_C1\\ANON_72E2768D",
+      "friendlyName": "AMD PCI Express Upstream Switch Port",
+      "description": "PCI Express Upstream Switch Port",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "PCI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "PCI\\VEN_1002&DEV_1478&SUBSYS_00000000&REV_C1",
+        "PCI\\VEN_1002&DEV_1478&SUBSYS_00000000",
+        "PCI\\VEN_1002&DEV_1478&REV_C1",
+        "PCI\\VEN_1002&DEV_1478",
+        "PCI\\VEN_1002&DEV_1478&CC_060400",
+        "PCI\\VEN_1002&DEV_1478&CC_0604"
+      ],
+      "compatibleIds": [
+        "PCI\\VEN_1002&CC_060400",
+        "PCI\\VEN_1002&CC_0604",
+        "PCI\\VEN_1002",
+        "PCI\\CC_060400&DT_5",
+        "PCI\\CC_060400",
+        "PCI\\CC_0604&DT_5",
+        "PCI\\CC_0604"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9818",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "pci.inf",
+        "infSection": "PCI_BRIDGE",
+        "matchingDeviceId": "PCI\\CC_0604&DT_5",
+        "rank": 16719877
+      }
+    },
+    {
+      "instanceId": "SWD\\DRIVERENUM\\ANON_6C7A898B",
+      "description": "Software components",
+      "manufacturer": "Intel",
+      "enumerator": "SWD",
+      "classGuid": "5c4c3332-344d-483c-8739-259e934c9cc8",
+      "className": "SoftwareComponent",
+      "classDescription": "Software components",
+      "hardwareIds": [
+        "SWC\\06657A6D-FE0F-4C90-8DDA-A1501C74CE4B"
+      ],
+      "compatibleIds": [
+        "SWC\\Generic",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "2408.5.4.0",
+        "date": "2024-02-21",
+        "provider": "Intel",
+        "infPath": "oem35.inf",
+        "infSection": "MEWMIProvInstallSection",
+        "matchingDeviceId": "SWC\\06657A6D-FE0F-4C90-8DDA-A1501C74CE4B",
+        "rank": 16711680
+      }
+    }
+  ]
+}
