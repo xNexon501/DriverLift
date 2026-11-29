@@ -1,0 +1,1601 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-11-29T04:15:10.3732291+00:00",
+  "toolVersion": "0.1.0",
+  "anonymized": true,
+  "system": {
+    "osVersion": "10.0.26300",
+    "osBuild": 26300,
+    "osRevision": 9457,
+    "osDisplayVersion": "26H2",
+    "osEdition": "Professional",
+    "architecture": "X64",
+    "systemManufacturer": "Microsoft Corporation",
+    "systemProductName": "Virtual Machine",
+    "systemFamily": "Virtual Machine",
+    "systemSku": "None",
+    "baseBoardManufacturer": "Microsoft Corporation",
+    "baseBoardProduct": "Virtual Machine",
+    "biosVendor": "Microsoft Corporation",
+    "biosVersion": "Hyper-V UEFI Release v4.1",
+    "biosReleaseDate": "09/25/2025"
+  },
+  "devices": [
+    {
+      "instanceId": "SWD\\PRINTENUM\\ANON_95EE4897",
+      "friendlyName": "Print queues",
+      "description": "Print queues",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "1ed2bbf9-11f0-4084-b21f-ad83a8e6dcdc",
+      "className": "PrintQueue",
+      "classDescription": "Print queues",
+      "hardwareIds": [
+        "PRINTENUM\\{084f01fa-e634-4d77-83ee-074817c03581}",
+        "PRINTENUM\\LocalPrintQueue",
+        "{084f01fa-e634-4d77-83ee-074817c03581}"
+      ],
+      "compatibleIds": [
+        "GenPrintQueue",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "printqueue.inf",
+        "infSection": "NO_DRV_LOCAL",
+        "matchingDeviceId": "PRINTENUM\\LocalPrintQueue",
+        "rank": 1
+      }
+    },
+    {
+      "instanceId": "ACPI\\ACPI0004\\ANON_F993D83E",
+      "description": "ACPI Module Device",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_ACPI&DEV_0004",
+        "ACPI\\ACPI0004",
+        "*ACPI0004"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_X_PNP",
+        "matchingDeviceId": "*ACPI0004",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "SWD\\PRINTENUM\\ANON_A5F5822A",
+      "friendlyName": "Print queues",
+      "description": "Print queues",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "1ed2bbf9-11f0-4084-b21f-ad83a8e6dcdc",
+      "className": "PrintQueue",
+      "classDescription": "Print queues",
+      "hardwareIds": [
+        "PRINTENUM\\LocalPrintQueue"
+      ],
+      "compatibleIds": [
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "printqueue.inf",
+        "infSection": "NO_DRV_LOCAL",
+        "matchingDeviceId": "PRINTENUM\\LocalPrintQueue",
+        "rank": 0
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{F8615163-DF3E-46C5-913F-F2D2F965ED0E}\\ANON_B8AADD36",
+      "friendlyName": "Microsoft Hyper-V Network Adapter",
+      "description": "Microsoft Hyper-V Network Adapter",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e972-e325-11ce-bfc1-08002be10318",
+      "className": "Net",
+      "classDescription": "Network adapters",
+      "hardwareIds": [
+        "VMBUS\\{f8615163-df3e-46c5-913f-f2d2f965ed0e}",
+        "VMBUS\\{7b550e50-fc2c-4453-9820-9055ec07ced9}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{f8615163-df3e-46c5-913f-f2d2f965ed0e}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9278",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wnetvsc.inf",
+        "infSection": "netvsc_Device",
+        "matchingDeviceId": "VMBUS\\{f8615163-df3e-46c5-913f-f2d2f965ed0e}",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\VOLMGR\\ANON_82B47270",
+      "description": "Volume Manager",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\VOLMGR"
+      ],
+      "compatibleIds": [
+        "DETECTEDInternal\\volmgr",
+        "DETECTED\\volmgr"
+      ],
+      "statusFlags": 1098907659,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.9278",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volmgr.inf",
+        "infSection": "Volmgr",
+        "matchingDeviceId": "ROOT\\VOLMGR",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "SCSI\\CDROM&VEN_MSFT&PROD_VIRTUAL_DVD-ROM\\ANON_066F434B",
+      "friendlyName": "Microsoft Virtual DVD-ROM",
+      "description": "CD-ROM Drive",
+      "manufacturer": "(Standard CD-ROM drives)",
+      "enumerator": "SCSI",
+      "classGuid": "4d36e965-e325-11ce-bfc1-08002be10318",
+      "className": "CDROM",
+      "classDescription": "DVD/CD-ROM drives",
+      "hardwareIds": [
+        "SCSI\\CdRomMsft____Virtual_DVD-ROM_1.0_",
+        "SCSI\\CdRomMsft____Virtual_DVD-ROM_",
+        "SCSI\\CdRomMsft____",
+        "SCSI\\Msft____Virtual_DVD-ROM_1",
+        "Msft____Virtual_DVD-ROM_1",
+        "GenCdRom"
+      ],
+      "compatibleIds": [
+        "SCSI\\CdRom",
+        "SCSI\\RAW"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9444",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "cdrom.inf",
+        "infSection": "cdrom_install_ISO_drive",
+        "matchingDeviceId": "SCSI\\CdRomMsft____Virtual_DVD-ROM_",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{0E0B6031-5213-4934-818B-38D90CED39DB}\\ANON_E45740FC",
+      "description": "Microsoft Hyper-V Guest Shutdown",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "VMBUS\\{0e0b6031-5213-4934-818b-38d90ced39db}",
+        "VMBUS\\{b6650ff7-33bc-4840-8048-e0676786f393}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{0e0b6031-5213-4934-818b-38d90ced39db}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmic_shutdown.inf",
+        "infSection": "VmIcShutdown.NT",
+        "matchingDeviceId": "VMBUS\\{b6650ff7-33bc-4840-8048-e0676786f393}",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "ROOT\\BASICDISPLAY\\ANON_82B47270",
+      "description": "Microsoft Basic Display Driver",
+      "manufacturer": "(Standard display types)",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\BasicDisplay"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098907659,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.8521",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "basicdisplay.inf",
+        "infSection": "MSBDD_Fallback",
+        "matchingDeviceId": "ROOT\\BasicDisplay",
+        "rank": 16449536
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{DA0A7802-E377-4AAC-8E77-0558EB1073F8}\\ANON_B47844A2",
+      "description": "Microsoft Hyper-V Video",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e968-e325-11ce-bfc1-08002be10318",
+      "className": "Display",
+      "classDescription": "Display adapters",
+      "hardwareIds": [
+        "VMBUS\\{da0a7802-e377-4aac-8e77-0558eb1073f8}",
+        "VMBUS\\{5620e0c7-8062-4dce-aeb7-520c7ef76171}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{da0a7802-e377-4aac-8e77-0558eb1073f8}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmbusvideo.inf",
+        "infSection": "HyperVideo_Install",
+        "matchingDeviceId": "VMBUS\\{da0a7802-e377-4aac-8e77-0558eb1073f8}",
+        "rank": 14483456
+      }
+    },
+    {
+      "instanceId": "HID\\{CFA8B69E-5B4A-4CC0-B98B-8BA1A1F3F95A}\\ANON_6EE1158E",
+      "description": "HID-compliant mouse",
+      "manufacturer": "Microsoft",
+      "enumerator": "HID",
+      "classGuid": "4d36e96f-e325-11ce-bfc1-08002be10318",
+      "className": "Mouse",
+      "classDescription": "Mice and other pointing devices",
+      "hardwareIds": [
+        "HID\\{cfa8b69e-5b4a-4cc0-b98b-8ba1a1f3f95a}",
+        "HID\\{58f75a6d-d949-4320-99e1-a2a2576d581c}",
+        "HID\\VID_045E&UP:0001_U:0002",
+        "HID_DEVICE_SYSTEM_MOUSE",
+        "HID_DEVICE_UP:0001_U:0002",
+        "HID_DEVICE"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "msmouse.inf",
+        "infSection": "HID_Mouse_Inst.NT",
+        "matchingDeviceId": "HID_DEVICE_SYSTEM_MOUSE",
+        "rank": 16715779
+      }
+    },
+    {
+      "instanceId": "UMB\\UMB\\ANON_C5C7BFC3",
+      "description": "System devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "UMB",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "UMB\\UMBUS"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "umbus.inf",
+        "infSection": "UmBus_Device.NT",
+        "matchingDeviceId": "UMB\\UMBUS",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\VID\\ANON_82B47270",
+      "description": "Microsoft Hyper-V Virtualization Infrastructure Driver",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\VID"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9278",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvid.inf",
+        "infSection": "Vid_Device_Client.NT",
+        "matchingDeviceId": "ROOT\\VID",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\COMPOSITEBUS\\ANON_82B47270",
+      "description": "Composite Bus Enumerator",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\CompositeBus"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "compositebus.inf",
+        "infSection": "CompositeBus_Device.NT",
+        "matchingDeviceId": "ROOT\\CompositeBus",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\VDRVROOT\\ANON_82B47270",
+      "description": "Microsoft Virtual Drive Enumerator",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\vdrvroot"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1591",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "vdrvroot.inf",
+        "infSection": "VDRVROOT",
+        "matchingDeviceId": "ROOT\\vdrvroot",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "SWD\\COMPUTER\\ANON_090754A3",
+      "friendlyName": "Computer",
+      "description": "Computer",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "4d36e966-e325-11ce-bfc1-08002be10318",
+      "className": "Computer",
+      "classDescription": "Computer",
+      "hardwareIds": [
+        "COMPUTER\\{F6C7E91E-C4A5-555D-B72D-B6B4AA7B7C17}",
+        "COMPUTER\\{E7D326AF-283D-5AFB-AA18-5182211FF5FF}",
+        "COMPUTER\\{99F7465A-34BB-5454-8B35-5187732EF22A}",
+        "COMPUTER\\{F6D11450-9814-5CA6-AFC5-AA9F79EDA934}",
+        "COMPUTER\\{4DF1FB0A-E4C2-54EF-92BD-77E33B683B49}",
+        "COMPUTER\\{A3C0BCC5-05F2-52F3-AEEB-C4EA4A082DBB}",
+        "COMPUTER\\{1E6D517D-274F-5F72-AAC8-A8EFD0922E55}",
+        "COMPUTER\\{A39CADF4-A4C7-5D94-A830-21DCFA5F93FA}",
+        "COMPUTER\\{27793478-B19B-57B6-9B0B-17FD52BB3E83}",
+        "COMPUTER\\{6D4071DB-0B8F-520B-806C-81E804431336}",
+        "COMPUTER\\{27793478-B19B-57B6-9B0B-17FD52BB3E83}",
+        "COMPUTER\\{6D4071DB-0B8F-520B-806C-81E804431336}"
+      ],
+      "compatibleIds": [
+        "COMPUTER\\Generic",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "compdev.inf",
+        "infSection": "CompDev_Install",
+        "matchingDeviceId": "COMPUTER\\Generic",
+        "rank": 8192
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0003\\ANON_9C378025",
+      "description": "Advanced programmable interrupt controller",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0003",
+        "ACPI\\PNP0003",
+        "*PNP0003"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174016,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_PIC",
+        "matchingDeviceId": "*PNP0003",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "ROOT\\SPACEPORT\\ANON_82B47270",
+      "description": "Microsoft Storage Spaces Controller",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97b-e325-11ce-bfc1-08002be10318",
+      "className": "SCSIAdapter",
+      "classDescription": "Storage controllers",
+      "hardwareIds": [
+        "Root\\Spaceport"
+      ],
+      "compatibleIds": [
+        "DETECTEDInternal\\spaceport",
+        "DETECTED\\spaceport"
+      ],
+      "statusFlags": 25165835,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9444",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "spaceport.inf",
+        "infSection": "Spaceport_Install",
+        "matchingDeviceId": "Root\\Spaceport",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\KDNIC\\ANON_82B47270",
+      "friendlyName": "Microsoft Kernel Debug Network Adapter",
+      "description": "Microsoft Kernel Debug Network Adapter",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e972-e325-11ce-bfc1-08002be10318",
+      "className": "Net",
+      "classDescription": "Network adapters",
+      "hardwareIds": [
+        "root\\kdnic"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915851,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.8521",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "kdnic.inf",
+        "infSection": "KdNic.ndi",
+        "matchingDeviceId": "root\\kdnic",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUMESNAPSHOT\\ANON_2456ACD8",
+      "description": "Generic volume shadow copy",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "533c5b84-ec70-11d2-9505-00c04f79deaf",
+      "className": "VolumeSnapshot",
+      "classDescription": "Storage volume shadow copies",
+      "hardwareIds": [
+        "STORAGE\\VolumeSnapshot"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volsnap.inf",
+        "infSection": "volume_snapshot_install.NTamd64",
+        "matchingDeviceId": "STORAGE\\VolumeSnapshot",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{F912AD6D-2B17-48EA-BD65-F927A61C7684}\\ANON_8766ECA6",
+      "description": "Microsoft Hyper-V Virtual Keyboard",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e96b-e325-11ce-bfc1-08002be10318",
+      "className": "Keyboard",
+      "classDescription": "Keyboards",
+      "hardwareIds": [
+        "VMBUS\\{f912ad6d-2b17-48ea-bd65-f927a61c7684}",
+        "VMBUS\\{d34b2567-b9b6-42b9-8778-0a4ec0b955bf}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{f912ad6d-2b17-48ea-bd65-f927a61c7684}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "whyperkbd.inf",
+        "infSection": "HyperKbd",
+        "matchingDeviceId": "VMBUS\\{f912ad6d-2b17-48ea-bd65-f927a61c7684}",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "UMB\\UMB\\ANON_E30A7351",
+      "description": "System devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "UMB",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "UMB\\UMBUS"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "umbus.inf",
+        "infSection": "UmBus_Device.NT",
+        "matchingDeviceId": "UMB\\UMBUS",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "VMBUS\\POWERDEVICE\\ANON_2EA39D84",
+      "enumerator": "VMBUS",
+      "hardwareIds": [
+        "VMBUS\\PowerDevice"
+      ],
+      "compatibleIds": [
+        "VMBUS\\PowerDevice"
+      ],
+      "statusFlags": 1098915850,
+      "isHidden": true
+    },
+    {
+      "instanceId": "STORAGE\\VOLUME\\ANON_841BED58",
+      "description": "Volume",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "71a27cdd-812a-11d0-bec7-08002be2092f",
+      "className": "Volume",
+      "classDescription": "Storage volumes",
+      "hardwareIds": [
+        "STORAGE\\Volume"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098907658,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volume.inf",
+        "infSection": "volume_install.NT",
+        "matchingDeviceId": "STORAGE\\Volume",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUME\\ANON_C79C6267",
+      "description": "Volume",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "71a27cdd-812a-11d0-bec7-08002be2092f",
+      "className": "Volume",
+      "classDescription": "Storage volumes",
+      "hardwareIds": [
+        "STORAGE\\Volume"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volume.inf",
+        "infSection": "volume_install.NT",
+        "matchingDeviceId": "STORAGE\\Volume",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\UMBUS\\ANON_82B47270",
+      "description": "UMBus Root Bus Enumerator",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "root\\umbus"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "umbus.inf",
+        "infSection": "UmBusRoot_Device.NT",
+        "matchingDeviceId": "root\\umbus",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\MSFT1000\\ANON_F993D83E",
+      "description": "Microsoft Hyper-V Virtual Machine Bus",
+      "manufacturer": "Microsoft",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_MSFT&DEV_1000",
+        "ACPI\\MSFT1000",
+        "*MSFT1000"
+      ],
+      "compatibleIds": [
+        "ACPI\\VMBus",
+        "VMBus"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9278",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmbus.inf",
+        "infSection": "VMBus_Device_Child.NT",
+        "matchingDeviceId": "ACPI\\VMBus",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "ACPI\\MSFT1001\\ANON_439CB3E3",
+      "description": "Trusted Platform Module 2.0",
+      "manufacturer": "(Standard)",
+      "enumerator": "ACPI",
+      "classGuid": "d94ee5d8-d189-4994-83d2-f68d7d41b0e6",
+      "className": "SecurityDevices",
+      "classDescription": "Security devices",
+      "hardwareIds": [
+        "ACPI\\VEN_MSFT&DEV_1001",
+        "ACPI\\MSFT1001",
+        "*MSFT1001"
+      ],
+      "compatibleIds": [
+        "ACPI\\MSFT0101",
+        "MSFT0101",
+        "ACPI\\VTPM0101",
+        "VTPM0101"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.8972",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "tpm.inf",
+        "infSection": "Tpm2BaseInstall",
+        "matchingDeviceId": "ACPI\\MSFT0101",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "ACPI\\MSFT1002\\ANON_F993D83E",
+      "description": "Microsoft Hyper-V Generation Counter",
+      "manufacturer": "Microsoft",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_MSFT&DEV_1002",
+        "ACPI\\MSFT1002",
+        "*MSFT1002"
+      ],
+      "compatibleIds": [
+        "ACPI\\VM_Gen_Counter",
+        "VM_Gen_Counter",
+        "ACPI\\VMGENCTR",
+        "VMGENCTR",
+        "ACPI\\Hyper_V_Gen_Counter_V1",
+        "Hyper_V_Gen_Counter_V1"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wgencounter.inf",
+        "infSection": "VmGenCounter.NT",
+        "matchingDeviceId": "VM_Gen_Counter",
+        "rank": 16719873
+      }
+    },
+    {
+      "instanceId": "SWD\\RADIO\\ANON_EDB7B887",
+      "friendlyName": "Software devices",
+      "description": "Software devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "62f9c741-b25a-46ce-b54c-9bccce08b6f2",
+      "className": "SoftwareDevice",
+      "classDescription": "Software devices",
+      "hardwareIds": [],
+      "compatibleIds": [
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "c_swdevice.inf",
+        "infSection": "SoftwareDevice",
+        "matchingDeviceId": "SWD\\GenericRaw",
+        "rank": 16723968
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{9527E630-D0AE-497B-ADCE-E80AB0175CAF}\\ANON_7A270373",
+      "description": "Microsoft Hyper-V Time Synchronization",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "VMBUS\\{9527e630-d0ae-497b-adce-e80ab0175caf}",
+        "VMBUS\\{2dd1ce17-079e-403c-b352-a1921ee207ee}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{9527e630-d0ae-497b-adce-e80ab0175caf}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmic_timesync.inf",
+        "infSection": "VmIcTimeSync.NT",
+        "matchingDeviceId": "VMBUS\\{2dd1ce17-079e-403c-b352-a1921ee207ee}",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "ROOT\\ACPI_HAL\\ANON_82B47270",
+      "description": "ACPI x64-based PC",
+      "manufacturer": "(Standard computers)",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e966-e325-11ce-bfc1-08002be10318",
+      "className": "Computer",
+      "classDescription": "Computer",
+      "hardwareIds": [
+        "acpiapic"
+      ],
+      "compatibleIds": [
+        "DETECTEDInternal\\ACPI_HAL",
+        "DETECTED\\ACPI_HAL"
+      ],
+      "statusFlags": 25165835,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "hal.inf",
+        "infSection": "ACPI_AMD64_HAL",
+        "matchingDeviceId": "acpiapic",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI_HAL\\PNP0C08\\ANON_F993D83E",
+      "description": "Microsoft ACPI-Compliant System",
+      "manufacturer": "Microsoft",
+      "enumerator": "ACPI_HAL",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI_HAL\\PNP0C08",
+        "*PNP0C08"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9278",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "acpi.inf",
+        "infSection": "ACPI_Inst.NT",
+        "matchingDeviceId": "*PNP0C08",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "HTREE\\ROOT\\ANON_F993D83E",
+      "enumerator": "HTREE",
+      "hardwareIds": [],
+      "compatibleIds": [],
+      "statusFlags": 1098907658,
+      "isHidden": true
+    },
+    {
+      "instanceId": "ROOT\\BASICRENDER\\ANON_82B47270",
+      "description": "Microsoft Basic Render Driver",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\BasicRender"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098907659,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.8972",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "basicrender.inf",
+        "infSection": "BasicRender",
+        "matchingDeviceId": "ROOT\\BasicRender",
+        "rank": 16449536
+      }
+    },
+    {
+      "instanceId": "SWD\\DRIVERENUM\\ANON_DD6E99DE",
+      "description": "Audio Processing Objects (APOs)",
+      "manufacturer": "Microsoft Corporation",
+      "enumerator": "SWD",
+      "classGuid": "5989fce8-9cd0-467d-8a6a-5419e31529d4",
+      "className": "AudioProcessingObject",
+      "classDescription": "Audio Processing Objects (APOs)",
+      "hardwareIds": [
+        "SWC\\VEN_MSFT&AUDIO_EFFECTPACK_VOICECLARITY"
+      ],
+      "compatibleIds": [
+        "SWC\\Generic",
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "1.0.4.55794",
+        "date": "2026-10-16",
+        "provider": "Microsoft Corporation",
+        "infPath": "oem1.inf",
+        "infSection": "MSVoiceClarityComponentAPO_Install.NTamd64",
+        "matchingDeviceId": "SWC\\VEN_MSFT&AUDIO_EFFECTPACK_VOICECLARITY",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "UMB\\UMB\\ANON_4A4FC80E",
+      "friendlyName": "System devices",
+      "description": "System devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "UMB",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "UMB\\UMBUS"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "umbus.inf",
+        "infSection": "UmBus_Device.NT",
+        "matchingDeviceId": "UMB\\UMBUS",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "UMB\\UMB\\ANON_4B0B614B",
+      "description": "System devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "UMB",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "UMB\\UMBUS"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "umbus.inf",
+        "infSection": "UmBus_Device.NT",
+        "matchingDeviceId": "UMB\\UMBUS",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{F8E65716-3CB3-4A06-9A60-1889C5CCCAB5}\\ANON_425800B8",
+      "description": "Microsoft Hyper-V Remote Desktop Control Channel",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "VMBUS\\{f8e65716-3cb3-4a06-9a60-1889c5cccab5}",
+        "VMBUS\\{99221fa0-24ad-11e2-be98-001aa01bbf6e}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{f8e65716-3cb3-4a06-9a60-1889c5cccab5}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmic.inf",
+        "infSection": "VmIcRdpC.NT",
+        "matchingDeviceId": "VMBUS\\{f8e65716-3cb3-4a06-9a60-1889c5cccab5}",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{CFA8B69E-5B4A-4CC0-B98B-8BA1A1F3F95A}\\ANON_49D3C444",
+      "description": "Microsoft Hyper-V Input",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "745a17a0-74d3-11d0-b6fe-00a0c90f57da",
+      "className": "HIDClass",
+      "classDescription": "Human Interface Devices",
+      "hardwareIds": [
+        "VMBUS\\{cfa8b69e-5b4a-4cc0-b98b-8ba1a1f3f95a}",
+        "VMBUS\\{58f75a6d-d949-4320-99e1-a2a2576d581c}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{cfa8b69e-5b4a-4cc0-b98b-8ba1a1f3f95a}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmbushid.inf",
+        "infSection": "VMBusHID",
+        "matchingDeviceId": "VMBUS\\{cfa8b69e-5b4a-4cc0-b98b-8ba1a1f3f95a}",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{525074DC-8985-46E2-8057-A307DC18A502}\\ANON_7D00AF65",
+      "description": "Microsoft Hyper-V Dynamic Memory",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "VMBUS\\{525074dc-8985-46e2-8057-a307dc18a502}",
+        "VMBUS\\{1eccfd72-4b41-45ef-b73a-4a6e44c12924}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{525074dc-8985-46e2-8057-a307dc18a502}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wdmvsc.inf",
+        "infSection": "DynMemDriver.NT",
+        "matchingDeviceId": "VMBUS\\{525074dc-8985-46e2-8057-a307dc18a502}",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{34D14BE3-DEE4-41C8-9AE7-6B174977C192}\\ANON_EF1CD158",
+      "description": "Microsoft Hyper-V Guest Service Interface",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "VMBUS\\{34d14be3-dee4-41c8-9ae7-6b174977c192}",
+        "VMBUS\\{eb765408-105f-49b6-b4aa-c123b64d17d4}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{34d14be3-dee4-41c8-9ae7-6b174977c192}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmic_guestinterface.inf",
+        "infSection": "VmIcGuestInterface.NT",
+        "matchingDeviceId": "VMBUS\\{eb765408-105f-49b6-b4aa-c123b64d17d4}",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "SWD\\MMDEVAPI\\ANON_1F28F652",
+      "friendlyName": "Software devices",
+      "description": "Software devices",
+      "manufacturer": "Microsoft",
+      "enumerator": "SWD",
+      "classGuid": "62f9c741-b25a-46ce-b54c-9bccce08b6f2",
+      "className": "SoftwareDevice",
+      "classDescription": "Software devices",
+      "hardwareIds": [],
+      "compatibleIds": [
+        "SWD\\GenericRaw",
+        "SWD\\Generic"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "c_swdevice.inf",
+        "infSection": "SoftwareDevice",
+        "matchingDeviceId": "SWD\\GenericRaw",
+        "rank": 16723968
+      }
+    },
+    {
+      "instanceId": "DISPLAY\\MSH062E\\ANON_6CAE795F",
+      "friendlyName": "Generic Monitor (HyperVMonitor)",
+      "description": "Generic PnP Monitor",
+      "manufacturer": "(Standard monitor types)",
+      "enumerator": "DISPLAY",
+      "classGuid": "4d36e96e-e325-11ce-bfc1-08002be10318",
+      "className": "Monitor",
+      "classDescription": "Monitors",
+      "hardwareIds": [
+        "MONITOR\\MSH062E"
+      ],
+      "compatibleIds": [
+        "*PNP09FF"
+      ],
+      "statusFlags": 25190410,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9278",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "monitor.inf",
+        "infSection": "PnPMonitor.Install",
+        "matchingDeviceId": "*PNP09FF",
+        "rank": 16719872
+      }
+    },
+    {
+      "instanceId": "ACPI\\PNP0B00\\ANON_F993D83E",
+      "description": "System CMOS/real time clock",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ACPI",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ACPI\\VEN_PNP&DEV_0B00",
+        "ACPI\\PNP0B00",
+        "*PNP0B00"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1150",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "machine.inf",
+        "infSection": "NO_DRV_X",
+        "matchingDeviceId": "*PNP0B00",
+        "rank": 16711682
+      }
+    },
+    {
+      "instanceId": "TS_USB_HUB_ENUMERATOR\\UMB\\ANON_3D0B01E3",
+      "description": "Remote Desktop USB Hub",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "TS_USB_HUB_ENUMERATOR",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "UMB\\TS_URB_HUB"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9444",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "tsusbhub.inf",
+        "infSection": "TsUsbHubXDynamicBus_Device.NT",
+        "matchingDeviceId": "UMB\\TS_URB_HUB",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_439CB3E3",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\VEN_ACPI&DEV_0007",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9278",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711685
+      }
+    },
+    {
+      "instanceId": "ACPI\\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_167_-_11TH_GEN_INTEL(R)_CORE(TM)_I5-11600K_@_3.90GHZ\\ANON_119BFC11",
+      "friendlyName": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+      "description": "Intel Processor",
+      "manufacturer": "Intel",
+      "enumerator": "ACPI",
+      "classGuid": "50127dc3-0f36-415e-a6cc-4cb3be910b65",
+      "className": "Processor",
+      "classDescription": "Processors",
+      "hardwareIds": [
+        "ACPI\\VEN_ACPI&DEV_0007",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6_Model_167",
+        "*GenuineIntel_-_Intel64_Family_6_Model_167",
+        "ACPI\\GenuineIntel_-_Intel64_Family_6",
+        "*GenuineIntel_-_Intel64_Family_6",
+        "ACPI\\GenuineIntel_-_Intel64",
+        "*GenuineIntel_-_Intel64"
+      ],
+      "compatibleIds": [
+        "ACPI\\Processor"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.9278",
+        "date": "2009-04-21",
+        "provider": "Microsoft",
+        "infPath": "cpu.inf",
+        "infSection": "IntelPPM_Inst.NT",
+        "matchingDeviceId": "ACPI\\GenuineIntel_-_Intel64",
+        "rank": 16711685
+      }
+    },
+    {
+      "instanceId": "ROOT\\NDISVIRTUALBUS\\ANON_82B47270",
+      "description": "NDIS Virtual Network Adapter Enumerator",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\NdisVirtualBus"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "ndisvirtualbus.inf",
+        "infSection": "NdisVirtualBus_Device.NT",
+        "matchingDeviceId": "ROOT\\NdisVirtualBus",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUME\\ANON_35F5455B",
+      "description": "Volume",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "71a27cdd-812a-11d0-bec7-08002be2092f",
+      "className": "Volume",
+      "classDescription": "Storage volumes",
+      "hardwareIds": [
+        "STORAGE\\Volume"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098907658,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volume.inf",
+        "infSection": "volume_install.NT",
+        "matchingDeviceId": "STORAGE\\Volume",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{57164F39-9115-4E78-AB55-382F3BD5422D}\\ANON_39C2C5F6",
+      "description": "Microsoft Hyper-V Heartbeat",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "VMBUS\\{57164f39-9115-4e78-ab55-382f3bd5422d}",
+        "VMBUS\\{fd149e91-82e0-4a7d-afa6-2a4166cbd7c0}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{57164f39-9115-4e78-ab55-382f3bd5422d}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmic_heartbeat.inf",
+        "infSection": "VmIcHeartbeat.NT",
+        "matchingDeviceId": "VMBUS\\{57164f39-9115-4e78-ab55-382f3bd5422d}",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{A9A0F4E7-5A45-4D96-B827-8A841E8C03E6}\\ANON_82D4F525",
+      "description": "Microsoft Hyper-V Data Exchange",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "VMBUS\\{a9a0f4e7-5a45-4d96-b827-8a841e8c03e6}",
+        "VMBUS\\{242ff919-07db-4180-9c2e-b86cb68c8c55}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{a9a0f4e7-5a45-4d96-b827-8a841e8c03e6}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmic_kvpexchange.inf",
+        "infSection": "VmIcKvpExchange.NT",
+        "matchingDeviceId": "VMBUS\\{242ff919-07db-4180-9c2e-b86cb68c8c55}",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{BA6163D9-04A1-4D29-B605-72E2FFB1DC7F}\\ANON_D2ED9F80",
+      "description": "Microsoft Hyper-V SCSI Controller",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e97b-e325-11ce-bfc1-08002be10318",
+      "className": "SCSIAdapter",
+      "classDescription": "Storage controllers",
+      "hardwareIds": [
+        "VMBUS\\{ba6163d9-04a1-4d29-b605-72e2ffb1dc7f}",
+        "VMBUS\\{c85cfe6c-95b9-4077-93bb-e305e3312c6e}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{ba6163d9-04a1-4d29-b605-72e2ffb1dc7f}"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.8972",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wstorvsc.inf",
+        "infSection": "storvscDriveInstall",
+        "matchingDeviceId": "VMBUS\\{ba6163d9-04a1-4d29-b605-72e2ffb1dc7f}",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{35FA2E29-EA23-4236-96AE-3A6EBACBA440}\\ANON_F52338B4",
+      "description": "Microsoft Hyper-V Volume Shadow Copy",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "VMBUS\\{35fa2e29-ea23-4236-96ae-3a6ebacba440}",
+        "VMBUS\\{2450ee40-33bf-4fbd-892e-9fb06e9214cf}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{35fa2e29-ea23-4236-96ae-3a6ebacba440}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmic_vss.inf",
+        "infSection": "VmIcVss.NT",
+        "matchingDeviceId": "VMBUS\\{2450ee40-33bf-4fbd-892e-9fb06e9214cf}",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "ROOT\\MSSMBIOS\\ANON_82B47270",
+      "description": "Microsoft System Management BIOS Driver",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\mssmbios"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "mssmbios.inf",
+        "infSection": "MSSMBIOS_DRV",
+        "matchingDeviceId": "ROOT\\mssmbios",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "SCSI\\DISK&VEN_MSFT&PROD_VIRTUAL_DISK\\ANON_35633320",
+      "friendlyName": "Microsoft Virtual Disk",
+      "description": "Disk drive",
+      "manufacturer": "(Standard disk drives)",
+      "enumerator": "SCSI",
+      "classGuid": "4d36e967-e325-11ce-bfc1-08002be10318",
+      "className": "DiskDrive",
+      "classDescription": "Disk drives",
+      "hardwareIds": [
+        "SCSI\\DiskMsft____Virtual_Disk____1.0_",
+        "SCSI\\DiskMsft____Virtual_Disk____",
+        "SCSI\\DiskMsft____",
+        "SCSI\\Msft____Virtual_Disk____1",
+        "Msft____Virtual_Disk____1",
+        "GenDisk"
+      ],
+      "compatibleIds": [
+        "SCSI\\Disk",
+        "SCSI\\RAW"
+      ],
+      "statusFlags": 25165834,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.8972",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "disk.inf",
+        "infSection": "disk_install_VHD_drive.NT",
+        "matchingDeviceId": "SCSI\\DiskMsft____Virtual_Disk____",
+        "rank": 16711681
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{3375BAF4-9E15-4B30-B765-67ACB10D607B}\\ANON_19C9444E",
+      "description": "Microsoft Hyper-V Activation Component",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "VMBUS\\{3375baf4-9e15-4b30-b765-67acb10d607b}",
+        "VMBUS\\{4487b255-b88c-403f-bb51-d1f69cf17f87}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{3375baf4-9e15-4b30-b765-67acb10d607b}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmic.inf",
+        "infSection": "VmVdAct.NT",
+        "matchingDeviceId": "VMBUS\\{3375baf4-9e15-4b30-b765-67acb10d607b}",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "VMBUS\\{276AACF4-AC15-426C-98DD-7521AD3F01FE}\\ANON_927F28A4",
+      "description": "Microsoft Hyper-V Remote Desktop Virtualization",
+      "manufacturer": "Microsoft",
+      "enumerator": "VMBUS",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "VMBUS\\{276aacf4-ac15-426c-98dd-7521ad3f01fe}",
+        "VMBUS\\{f5bee29c-1741-4aad-a4c2-8fdedb46dcc2}"
+      ],
+      "compatibleIds": [
+        "VMBUS\\{276aacf4-ac15-426c-98dd-7521ad3f01fe}"
+      ],
+      "statusFlags": 25174026,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.1",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "wvmic_ext.inf",
+        "infSection": "VmIcRdv.NT",
+        "matchingDeviceId": "VMBUS\\{276aacf4-ac15-426c-98dd-7521ad3f01fe}",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\SYSTEM\\ANON_82B47270",
+      "description": "Plug and Play Software Device Enumerator",
+      "manufacturer": "(Standard system devices)",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\SWENUM"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25165835,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.4202",
+        "date": "2025-05-23",
+        "provider": "Microsoft",
+        "infPath": "swenum.inf",
+        "infSection": "SWENUM",
+        "matchingDeviceId": "ROOT\\SWENUM",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "ROOT\\RDPBUS\\ANON_82B47270",
+      "description": "Remote Desktop Device Redirector Bus",
+      "manufacturer": "Microsoft",
+      "enumerator": "ROOT",
+      "classGuid": "4d36e97d-e325-11ce-bfc1-08002be10318",
+      "className": "System",
+      "classDescription": "System devices",
+      "hardwareIds": [
+        "ROOT\\RDPBUS"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 25174027,
+      "isHidden": false,
+      "driver": {
+        "version": "10.0.26100.8972",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "rdpbus.inf",
+        "infSection": "RDPBUS",
+        "matchingDeviceId": "ROOT\\RDPBUS",
+        "rank": 16711680
+      }
+    },
+    {
+      "instanceId": "STORAGE\\VOLUME\\ANON_E4CBA46B",
+      "description": "Volume",
+      "manufacturer": "Microsoft",
+      "enumerator": "STORAGE",
+      "classGuid": "71a27cdd-812a-11d0-bec7-08002be2092f",
+      "className": "Volume",
+      "classDescription": "Storage volumes",
+      "hardwareIds": [
+        "STORAGE\\Volume"
+      ],
+      "compatibleIds": [],
+      "statusFlags": 1098915850,
+      "isHidden": true,
+      "driver": {
+        "version": "10.0.26100.5074",
+        "date": "2006-06-21",
+        "provider": "Microsoft",
+        "infPath": "volume.inf",
+        "infSection": "volume_install.NT",
+        "matchingDeviceId": "STORAGE\\Volume",
+        "rank": 16711680
+      }
+    }
+  ]
+}
