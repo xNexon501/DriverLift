@@ -199,7 +199,9 @@ internal static class CheckCommand
         int upToDate = results.Count(r => StatusOf(r) == "up-to-date");
         int notFound = results.Count(r => StatusOf(r) == "not-found");
         int notChecked = results.Count(r => StatusOf(r) == "not-checked");
-        Console.WriteLine($"{results.Count} devices: {updates.Count} updates, {upToDate} up to date, {notFound} no update offered, {errors.Count} failed.");
+        int ignored = updates.Count(r => settings.IgnoreRuleFor(r.Check!) is not null);
+        string ignoredText = ignored > 0 ? $" ({ignored} ignored)" : "";
+        Console.WriteLine($"{results.Count} devices: {updates.Count} updates{ignoredText}, {upToDate} up to date, {notFound} no update offered, {errors.Count} failed.");
         if (notChecked > 0)
         {
             Console.WriteLine($"{notChecked} devices were not looked up in the {MicrosoftUpdateCatalogSource.SourceName} this time (it limits requests). Run the check again in 5 minutes to cover more of them.");
