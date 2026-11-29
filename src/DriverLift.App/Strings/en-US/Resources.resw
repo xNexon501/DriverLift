@@ -391,4 +391,103 @@
   <data name="Details_Entry" xml:space="preserve">
     <value>Entry</value>
   </data>
+  <data name="Section_Ignored" xml:space="preserve">
+    <value>Ignored</value>
+  </data>
+  <data name="Results_Ignored" xml:space="preserve">
+    <value>{0} ignored.</value>
+  </data>
+  <data name="Row_IgnoreDevice.Content" xml:space="preserve">
+    <value>Ignore this device</value>
+  </data>
+  <data name="Row_IgnoreVersion" xml:space="preserve">
+    <value>Ignore version {0}</value>
+  </data>
+  <data name="Row_StopIgnoring.Content" xml:space="preserve">
+    <value>Stop ignoring</value>
+  </data>
+  <data name="Row_IgnoredDevice" xml:space="preserve">
+    <value>Ignored: no updates for this device.</value>
+  </data>
+  <data name="Row_IgnoredVersion" xml:space="preserve">
+    <value>Ignored: version {0}. A different version will show again.</value>
+  </data>
+  <data name="Warning_Settings" xml:space="preserve">
+    <value>The settings could not be read ({0}). DriverLift uses the defaults, so ignored updates are listed and selected again.</value>
+  </data>
+  <data name="Error_SaveSettings" xml:space="preserve">
+    <value>The settings could not be saved: {0}</value>
+  </data>
+  <data name="Close_Title" xml:space="preserve">
+    <value>Drivers are being installed</value>
+  </data>
+  <data name="Close_Body" xml:space="preserve">
+    <value>"Stop and close" stops the downloads, lets the driver being installed now finish, then closes DriverLift. The rest is not installed.</value>
+  </data>
+  <data name="Close_Stop" xml:space="preserve">
+    <value>Stop and close</value>
+  </data>
+  <data name="Close_KeepRunning" xml:space="preserve">
+    <value>Keep running</value>
+  </data>
+  <data name="Restore_ClosingNote" xml:space="preserve">
+    <value>DriverLift closes when it is done.</value>
+  </data>
+  <data name="Settings_Title.Text" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_LanguageHeader.Text" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_LanguageWindows" xml:space="preserve">
+    <value>Windows language ({0})</value>
+  </data>
+  <data name="Settings_LanguageEnglish.Content" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Settings_LanguagePolish.Content" xml:space="preserve">
+    <value>Polski</value>
+  </data>
+  <data name="Settings_LanguageRestart.Message" xml:space="preserve">
+    <value>The new language is used after DriverLift restarts.</value>
+  </data>
+  <data name="Settings_RestartApp.Content" xml:space="preserve">
+    <value>Restart DriverLift</value>
+  </data>
+  <data name="Error_RestartApp" xml:space="preserve">
+    <value>DriverLift could not be started again: {0}</value>
+  </data>
+  <data name="Settings_UpdatesHeader.Text" xml:space="preserve">
+    <value>Storage controller drivers</value>
+  </data>
+  <data name="Settings_Storage.Header" xml:space="preserve">
+    <value>Select storage controller drivers with the other updates</value>
+  </data>
+  <data name="Settings_StorageBody.Text" xml:space="preserve">
+    <value>Off by default: a wrong storage controller driver can stop Windows from starting, so you tick them one by one. When on, they are selected like other updates, also by "driverlift update" without --device. The warning before installing stays.</value>
+  </data>
+  <data name="Settings_IgnoredHeader.Text" xml:space="preserve">
+    <value>Ignored updates</value>
+  </data>
+  <data name="Settings_IgnoredBody.Text" xml:space="preserve">
+    <value>Ignore a device or one version from its details in the result list. Ignored updates are never selected or installed, also not by "driverlift update" unless you name the device with --device.</value>
+  </data>
+  <data name="Settings_IgnoredEmpty.Text" xml:space="preserve">
+    <value>Nothing is ignored.</value>
+  </data>
+  <data name="Settings_IgnoredRemove.Content" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Settings_IgnoredAll" xml:space="preserve">
+    <value>Every update for this device</value>
+  </data>
+  <data name="Settings_IgnoredVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Settings_Storage.OnContent" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Settings_Storage.OffContent" xml:space="preserve">
+    <value>Off</value>
+  </data>
 </root>

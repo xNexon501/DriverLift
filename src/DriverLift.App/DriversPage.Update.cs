@@ -60,6 +60,7 @@ public sealed partial class DriversPage
         using var cancel = new CancellationTokenSource();
         _cancel = cancel;
         UpdateOutcome outcome;
+        Activity.Updating = true;
         try
         {
             var options = new UpdateOptions(AskWhenRestoreOff: AskRestoreOffAsync);
@@ -75,10 +76,11 @@ public sealed partial class DriversPage
         finally
         {
             _cancel = null;
+            Activity.Updating = false;
         }
 
         ShowSummary(outcome);
-        if (autoRestart && outcome.RebootRequired)
+        if (autoRestart && outcome.RebootRequired && !Activity.CloseWhenDone)
         {
             await CountdownRestartAsync();
         }
@@ -119,7 +121,7 @@ public sealed partial class DriversPage
             secondary: null,
             close: Strings.Get("Dialog_Cancel"));
         dialog.DefaultButton = ContentDialogButton.Primary;
-        return await dialog.ShowAsync() == ContentDialogResult.Primary ? restart.IsChecked == true : null;
+        return await Dialogs.ShowAsync(dialog) == ContentDialogResult.Primary ? restart.IsChecked == true : null;
     }
 
     /// <summary>Called by the engine from a worker thread when System Restore is off.</summary>
@@ -131,6 +133,16 @@ public sealed partial class DriversPage
             try
             {
                 RestorePointText.Text = Strings.Get(byPolicy ? "RestorePoint_OffByPolicy" : "RestorePoint_Off");
+
+                // WHY wait: the "close while installing" question may be open, and a second dialog can't open.
+                // Its "Stop and close" cancels the run, and then there is nothing to ask.
+                await Dialogs.WaitUntilNoneOpenAsync();
+                if (ct.IsCancellationRequested)
+                {
+                    answer.TrySetCanceled(ct);
+                    return;
+                }
+
                 var dialog = Dialog(
                     Strings.Get("RestoreOff_Title"),
                     Text(Strings.Get(byPolicy ? "RestoreOff_PolicyBody" : "RestoreOff_Body")),
@@ -158,7 +170,7 @@ public sealed partial class DriversPage
                         dialog.Hide();
                     }
                 }));
-                var result = await dialog.ShowAsync();
+                var result = await Dialogs.ShowAsync(dialog);
                 if (ct.IsCancellationRequested)
                 {
                     answer.TrySetCanceled(ct);
@@ -306,7 +318,10 @@ public sealed partial class DriversPage
         DoneButton.Visibility = Visibility.Visible;
     }
 
-    private void OnStopClick(object sender, RoutedEventArgs e)
+    private void OnStopClick(object sender, RoutedEventArgs e) => StopUpdate();
+
+    /// <summary>Same as "Stop": downloads stop, the current install finishes, the rest is recorded as cancelled.</summary>
+    internal void StopUpdate()
     {
         StopButton.IsEnabled = false;
         UpdateStatus.Text = Strings.Get("Update_Stopping");
@@ -337,7 +352,7 @@ public sealed partial class DriversPage
             }
         };
         timer.Start();
-        var result = await dialog.ShowAsync();
+        var result = await Dialogs.ShowAsync(dialog);
         timer.Stop();
         if (result == ContentDialogResult.Primary || expired)
         {

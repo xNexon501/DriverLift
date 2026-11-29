@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Graphics;
@@ -6,20 +8,109 @@ namespace DriverLift.App;
 
 public sealed partial class MainWindow : Window
 {
+    private bool _askingToClose;
+
     public MainWindow()
     {
         InitializeComponent();
         AppWindow.Resize(new SizeInt32(1100, 760));
+        AppWindow.Closing += OnClosing;
+        Activity.Changed += (_, _) =>
+        {
+            // Deferred: the run that just ended still updates its summary in the same call.
+            if (Activity.CloseWhenDone && !Activity.Busy)
+            {
+                DispatcherQueue.TryEnqueue(Close);
+            }
+        };
     }
 
     private void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        bool history = ReferenceEquals(args.SelectedItem, HistoryItem);
-        DriversView.Visibility = history ? Visibility.Collapsed : Visibility.Visible;
+        bool settings = args.IsSettingsSelected;
+        bool history = !settings && ReferenceEquals(args.SelectedItem, HistoryItem);
+        DriversView.Visibility = !settings && !history ? Visibility.Visible : Visibility.Collapsed;
         HistoryView.Visibility = history ? Visibility.Visible : Visibility.Collapsed;
+        SettingsView.Visibility = settings ? Visibility.Visible : Visibility.Collapsed;
         if (history)
         {
             HistoryView.Reload();
+        }
+        else if (settings)
+        {
+            SettingsView.Refresh();
+        }
+    }
+
+    /// <summary>
+    /// Closing while drivers are being installed. WHY not just end the process: an install cut off in the middle
+    /// leaves the device half updated and its history entry unwritten. A scan or check holds nothing and may end.
+    /// </summary>
+    private async void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (!Activity.Busy)
+        {
+            return;
+        }
+
+        args.Cancel = true;
+        if (Activity.CloseWhenDone || _askingToClose)
+        {
+            return;
+        }
+
+        if (Activity.Restoring)
+        {
+            // One install that can't be stopped halfway: wait for it, then close.
+            Activity.CloseWhenDone = true;
+            HistoryView.ShowClosingNote();
+            return;
+        }
+
+        if (Dialogs.AnyOpen)
+        {
+            // A question of the run is open (e.g. System Restore off); it has to be answered first.
+            return;
+        }
+
+        var dialog = Dialogs.Create(
+            Content.XamlRoot,
+            Strings.Get("Close_Title"),
+            Dialogs.Text(Strings.Get("Close_Body")),
+            primary: Strings.Get("Close_Stop"),
+            secondary: null,
+            close: Strings.Get("Close_KeepRunning"));
+        dialog.DefaultButton = ContentDialogButton.Close;
+        _askingToClose = true;
+        ContentDialogResult result;
+        try
+        {
+            result = await Dialogs.ShowAsync(dialog);
+        }
+        catch (COMException)
+        {
+            // Another dialog opened at the same moment; the user can close again after answering it.
+            return;
+        }
+        finally
+        {
+            _askingToClose = false;
+        }
+
+        if (result != ContentDialogResult.Primary)
+        {
+            return;
+        }
+
+        Activity.CloseWhenDone = true;
+        if (Activity.Busy)
+        {
+            DriversView.StopUpdate();
+        }
+        else
+        {
+            // The run ended while the question was open.
+            Close();
         }
     }
 }

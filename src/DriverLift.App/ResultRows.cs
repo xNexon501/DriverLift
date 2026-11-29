@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using DriverLift.Core.DriverPackages;
 using DriverLift.Core.Drivers;
 using DriverLift.Core.Hardware;
+using DriverLift.Core.Settings;
 using DriverLift.Engine;
 using Microsoft.UI.Xaml;
 
@@ -38,6 +39,16 @@ public sealed partial class DeviceRow : INotifyPropertyChanged
 
     internal ResultSection Section { get; init; }
 
+    /// <summary>The settings rule that hides this update; set only in the "Ignored" section.</summary>
+    internal IgnoredUpdate? IgnoreRule { get; init; }
+
+    /// <summary>"Ignore this device" / "Ignore this version" in the details: for every offered update that isn't ignored.</summary>
+    public Visibility IgnoreVisibility => Check is not null && IgnoreRule is null ? Visibility.Visible : Visibility.Collapsed;
+
+    public Visibility StopIgnoringVisibility => IgnoreRule is not null ? Visibility.Visible : Visibility.Collapsed;
+
+    public string IgnoreVersionText => Check?.Best is { } offer ? Strings.Format("Row_IgnoreVersion", offer.Candidate.Version) : "";
+
     /// <summary>The update to install when selected; null for rows without an offer.</summary>
     internal DeviceUpdateCheck? Check { get; init; }
 
@@ -58,17 +69,17 @@ public sealed partial class DeviceRow : INotifyPropertyChanged
     private void OnPropertyChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
     /// <summary>Rows for every listed device of a check, grouped by section in display order. Empty sections are left out.</summary>
-    internal static List<ResultGroup> Build(CheckRun run, IReadOnlyList<Device> present)
+    internal static List<ResultGroup> Build(CheckRun run, IReadOnlyList<Device> present, AppSettings settings, IReadOnlyDictionary<string, bool>? keepSelection = null)
     {
         var groups = new Dictionary<ResultSection, List<DeviceRow>>();
         foreach (var result in run.Results)
         {
-            if (ResultSections.Classify(result) is not { } section)
+            if (ResultSections.Classify(result, settings) is not { } section)
             {
                 continue;
             }
 
-            var row = Create(result, section, present);
+            var row = Create(result, section, present, settings, keepSelection);
             if (!groups.TryGetValue(section, out var rows))
             {
                 groups[section] = rows = [];
@@ -82,14 +93,20 @@ public sealed partial class DeviceRow : INotifyPropertyChanged
             .Select(g => new ResultGroup(g.Key, [.. g.Value.OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)]))];
     }
 
-    private static DeviceRow Create(DeviceResult result, ResultSection section, IReadOnlyList<Device> present)
+    private static DeviceRow Create(DeviceResult result, ResultSection section, IReadOnlyList<Device> present, AppSettings settings, IReadOnlyDictionary<string, bool>? keepSelection)
     {
         var device = result.Device;
         var installed = device.Driver is { } d ? $"{d.Version ?? "?"} ({Date(d.Date)})" : Strings.Get("Row_NoDriver");
         var offer = result.Check?.Best;
         string note = "";
         bool selectable = offer is not null;
-        if (offer is not null && InstallPlan.SharingId(device, offer.MatchedId, present).Count is > 0 and var shared)
+        var ignoreRule = section == ResultSection.Ignored ? settings.IgnoreRuleFor(result.Check!) : null;
+        if (ignoreRule is not null)
+        {
+            note = ignoreRule.Version is null ? Strings.Get("Row_IgnoredDevice") : Strings.Format("Row_IgnoredVersion", ignoreRule.Version);
+            selectable = false;
+        }
+        else if (offer is not null && InstallPlan.SharingId(device, offer.MatchedId, present).Count is > 0 and var shared)
         {
             // WHY not selectable: Windows would put the new driver on the other devices too, without a backup.
             note = Strings.Format("Row_SharedId", shared);
@@ -121,9 +138,12 @@ public sealed partial class DeviceRow : INotifyPropertyChanged
             Details = DetailsOf(device, offer),
             IsSelectable = selectable,
             Section = section,
+            IgnoreRule = ignoreRule,
             Check = offer is null ? null : result.Check,
         };
-        row._isSelected = selectable && ResultSections.SelectedByDefault(section);
+        row._isSelected = selectable && (keepSelection is not null && keepSelection.TryGetValue(device.InstanceId, out bool kept)
+            ? kept
+            : ResultSections.SelectedByDefault(section, settings));
         return row;
     }
 
@@ -168,6 +188,6 @@ public sealed class ResultGroup(ResultSection section, List<DeviceRow> rows)
 
     public string Header => $"{Strings.Get("Section_" + Section)} ({Rows.Count})";
 
-    /// <summary>"Up to date" starts collapsed; it is long and needs no action.</summary>
-    public bool IsExpanded => Section != ResultSection.UpToDate;
+    /// <summary>"Up to date" and "Ignored" start collapsed; they need no action.</summary>
+    public bool IsExpanded => Section is not (ResultSection.UpToDate or ResultSection.Ignored);
 }

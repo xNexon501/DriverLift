@@ -21,6 +21,11 @@ public static class Program
         // security settings themselves are per process, not per thread.
         ComSecurityReady = RestorePoint.InitializeComSecurity();
 
+        // WHY here: the override must be set before any resource loads, and an unpackaged app has to set it on every
+        // launch (Windows keeps it only for packaged apps). It also switches WinUI's own control strings.
+        AppConfig.Load();
+        Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = AppConfig.LanguageTag(AppConfig.Settings.Language);
+
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(callback =>
         {

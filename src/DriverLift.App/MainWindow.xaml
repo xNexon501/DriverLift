@@ -8,7 +8,7 @@
     <Window.SystemBackdrop>
         <MicaBackdrop />
     </Window.SystemBackdrop>
-    <NavigationView x:Name="Navigation" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsSettingsVisible="False"
+    <NavigationView x:Name="Navigation" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsSettingsVisible="True"
                     OpenPaneLength="220" SelectionChanged="OnNavigationSelectionChanged">
         <NavigationView.MenuItems>
             <NavigationViewItem x:Name="DriversItem" x:Uid="Nav_Drivers" IsSelected="True">
@@ -23,10 +23,11 @@
             </NavigationViewItem>
         </NavigationView.MenuItems>
 
-        <!-- Both pages stay alive: switching tabs must not drop a scan result or a running update. -->
+        <!-- All pages stay alive: switching tabs must not drop a scan result or a running update. -->
         <Grid>
             <local:DriversPage x:Name="DriversView" />
             <local:HistoryPage x:Name="HistoryView" Visibility="Collapsed" />
+            <local:SettingsPage x:Name="SettingsView" Visibility="Collapsed" />
         </Grid>
     </NavigationView>
 </Window>

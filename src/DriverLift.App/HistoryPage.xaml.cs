@@ -72,7 +72,7 @@ public sealed partial class HistoryPage : Page
             secondary: null,
             close: Strings.Get("Dialog_Cancel"));
         dialog.DefaultButton = ContentDialogButton.Primary;
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        if (await Dialogs.ShowAsync(dialog) != ContentDialogResult.Primary)
         {
             return;
         }
@@ -107,6 +107,10 @@ public sealed partial class HistoryPage : Page
             }
 
             BusyText.Text = Strings.Format("Restore_Installing", entry.DeviceName);
+            if (Activity.CloseWhenDone)
+            {
+                ShowClosingNote();
+            }
             var outcome = await Task.Run(() => Rollback.Run(plan, history));
             ShowOutcome(outcome);
         }
@@ -173,9 +177,19 @@ public sealed partial class HistoryPage : Page
         EmptyText.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    /// <summary>The window was closed during a restore: say it will close when the restore ends.</summary>
+    internal void ShowClosingNote()
+    {
+        if (_busy && !BusyText.Text.EndsWith(Strings.Get("Restore_ClosingNote"), StringComparison.Ordinal))
+        {
+            BusyText.Text += " " + Strings.Get("Restore_ClosingNote");
+        }
+    }
+
     private void SetBusy(bool busy, string text)
     {
         _busy = busy;
+        Activity.Restoring = busy;
         BusyText.Text = text;
         BusyPanel.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
 

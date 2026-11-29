@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using DriverLift.Core.Hardware;
 using DriverLift.Core.Inf;
+using DriverLift.Core.Settings;
 using DriverLift.Engine;
 using DriverLift.Sources.MicrosoftCatalog;
 using Microsoft.UI.Dispatching;
@@ -29,6 +30,15 @@ public sealed partial class DriversPage : Page
             WarningBar.Message = Strings.Get("Warning_ComSecurity");
             WarningBar.IsOpen = true;
         }
+
+        if (AppConfig.LoadError is { } settingsError)
+        {
+            // WHY a warning: with the defaults, updates the user chose to ignore are listed and selected again.
+            WarningBar.Message = Strings.Format("Warning_Settings", settingsError);
+            WarningBar.IsOpen = true;
+        }
+
+        AppConfig.Changed += (_, _) => RebuildList();
     }
 
     /// <summary>What the last check found; the update plan is made from it.</summary>
@@ -100,21 +110,7 @@ public sealed partial class DriversPage : Page
     private void ShowResults(HardwareDump dump, TargetPlatform platform, CheckRun run)
     {
         _results = new CheckResults(dump, platform, run);
-        _groups = DeviceRow.Build(run, dump.Devices);
-        foreach (var row in _groups.SelectMany(g => g.Rows))
-        {
-            row.SelectionChanged += (_, _) => UpdateSelection();
-        }
-
-        SectionsList.ItemsSource = _groups;
-
-        int updates = run.Results.Count(r => r.Status == DeviceStatus.UpdateAvailable);
-        int upToDate = run.Results.Count(r => r.Status == DeviceStatus.UpToDate);
-        int nothing = run.Results.Count(r => r.Status == DeviceStatus.NotFound);
-        int failed = run.Results.Count(r => r.Status == DeviceStatus.Error);
-        ResultsSummary.Text = updates == 0 ? Strings.Get("Results_NoUpdates") : Strings.Format("Results_Updates", updates);
-        ResultsDetail.Text = Strings.Format("Results_Detail", run.Results.Count, upToDate, nothing)
-            + (failed > 0 ? " " + Strings.Format("Results_Failed", failed) : "");
+        BuildList(keepSelection: null);
 
         if (run.WuaFailed)
         {
@@ -138,6 +134,82 @@ public sealed partial class DriversPage : Page
         Show(ResultsPanel);
     }
 
+    /// <summary>
+    /// Fills the sections and the summary from the last check and the current settings. With
+    /// <paramref name="keepSelection"/> (instance ID to ticked), rows that were listed before keep their tick.
+    /// </summary>
+    private void BuildList(IReadOnlyDictionary<string, bool>? keepSelection)
+    {
+        if (_results is not { } results)
+        {
+            return;
+        }
+
+        var run = results.Run;
+        var settings = AppConfig.Settings;
+        _groups = DeviceRow.Build(run, results.Dump.Devices, settings, keepSelection);
+        foreach (var row in _groups.SelectMany(g => g.Rows))
+        {
+            row.SelectionChanged += (_, _) => UpdateSelection();
+        }
+
+        SectionsList.ItemsSource = _groups;
+
+        int ignored = run.Results.Count(r => ResultSections.Classify(r, settings) == ResultSection.Ignored);
+        int updates = run.Results.Count(r => r.Status == DeviceStatus.UpdateAvailable) - ignored;
+        int upToDate = run.Results.Count(r => r.Status == DeviceStatus.UpToDate);
+        int nothing = run.Results.Count(r => r.Status == DeviceStatus.NotFound);
+        int failed = run.Results.Count(r => r.Status == DeviceStatus.Error);
+        ResultsSummary.Text = updates == 0 ? Strings.Get("Results_NoUpdates") : Strings.Format("Results_Updates", updates);
+        ResultsDetail.Text = Strings.Format("Results_Detail", run.Results.Count, upToDate, nothing)
+            + (ignored > 0 ? " " + Strings.Format("Results_Ignored", ignored) : "")
+            + (failed > 0 ? " " + Strings.Format("Results_Failed", failed) : "");
+        UpdateSelection();
+    }
+
+    /// <summary>
+    /// After a settings change: same check, new sections; ticks stay. Rows without a checkbox (ignored, shared ID)
+    /// are not kept, so an update that stops being ignored starts out like a new one. Not during a run (its list is fixed).
+    /// </summary>
+    private void RebuildList()
+    {
+        if (!Activity.Updating)
+        {
+            BuildList(Rows.Where(r => r.IsSelectable && r.Check is not null).ToDictionary(r => r.Check!.Device.InstanceId, r => r.IsSelected, StringComparer.OrdinalIgnoreCase));
+        }
+    }
+
+    private void OnIgnoreDeviceClick(object sender, RoutedEventArgs e) => Ignore(sender, wholeDevice: true);
+
+    private void OnIgnoreVersionClick(object sender, RoutedEventArgs e) => Ignore(sender, wholeDevice: false);
+
+    private void Ignore(object sender, bool wholeDevice)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not DeviceRow { Check: { Best: { } offer } check })
+        {
+            return;
+        }
+
+        var rule = new IgnoredUpdate(check.Device.InstanceId, check.Device.DisplayName, wholeDevice ? null : offer.Candidate.Version.ToString());
+        SaveSettings(AppConfig.Settings.Ignore(rule));
+    }
+
+    private void OnStopIgnoringClick(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is DeviceRow { IgnoreRule: { } rule })
+        {
+            SaveSettings(AppConfig.Settings.StopIgnoring(rule));
+        }
+    }
+
+    private void SaveSettings(AppSettings next)
+    {
+        if (!AppConfig.TrySave(next, out string? error))
+        {
+            ShowRunError(Strings.Format("Error_SaveSettings", error ?? ""));
+        }
+    }
+
     private void RefreshCheckRestButton()
     {
         bool ready = CatalogQuota.Default().Remaining > 0;
@@ -158,7 +230,7 @@ public sealed partial class DriversPage : Page
         }
 
         var selected = Rows.Count(r => r.IsSelected);
-        var defaults = Rows.Where(r => r.IsSelectable && ResultSections.SelectedByDefault(r.Section)).ToList();
+        var defaults = Rows.Where(r => r.IsSelectable && ResultSections.SelectedByDefault(r.Section, AppConfig.Settings)).ToList();
         SelectionText.Text = Strings.Format("Results_Selected", selected);
         UpdateButton.IsEnabled = selected > 0;
         SelectAllBox.IsEnabled = defaults.Count > 0;
@@ -167,7 +239,7 @@ public sealed partial class DriversPage : Page
 
     /// <summary>
     /// "Select all" covers missing drivers and recommended updates. WHY not optional ones: storage controller
-    /// drivers can stop Windows from booting, so they are only ever ticked one by one.
+    /// drivers can stop Windows from booting, so they are ticked one by one unless the user chose otherwise in Settings.
     /// </summary>
     private void OnSelectAllClick(object sender, RoutedEventArgs e)
     {
@@ -181,7 +253,7 @@ public sealed partial class DriversPage : Page
                 {
                     row.IsSelected = false;
                 }
-                else if (ResultSections.SelectedByDefault(row.Section))
+                else if (ResultSections.SelectedByDefault(row.Section, AppConfig.Settings))
                 {
                     row.IsSelected = true;
                 }
