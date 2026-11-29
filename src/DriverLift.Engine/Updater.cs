@@ -208,7 +208,8 @@ public static class Updater
         string dir = Directory.CreateDirectory(Path.Combine(runDir, (index + 1).ToString(CultureInfo.InvariantCulture))).FullName;
 
         // WHY the dialog here and not in the lookup: its URLs are short-lived, so it is fetched right before the
-        // file. It counts against the catalog budget like the lookup, and only runs once a download slot is free.
+        // file. It counts against the catalog budget like the lookup; the catalog client paces and limits requests
+        // across threads, so dialogs of parallel downloads share that budget safely.
         var download = await catalog.GetDownloadAsync(found.UpdateId, ct).ConfigureAwait(false);
         var bytes = progress is null ? null : new InlineProgress<DownloadProgress>(p => progress.Report(new DownloadProgressed(index, p)));
         string cab = await downloader.DownloadAsync(download, dir, ct, bytes).ConfigureAwait(false);

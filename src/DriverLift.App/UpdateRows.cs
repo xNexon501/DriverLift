@@ -15,6 +15,7 @@ public sealed partial class UpdateItem : INotifyPropertyChanged
     private bool _busy;
     private bool _indeterminate = true;
     private double _percent;
+    private bool _finished;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -25,7 +26,15 @@ public sealed partial class UpdateItem : INotifyPropertyChanged
     public string Status
     {
         get => _status;
-        set => Set(ref _status, value);
+        set
+        {
+            // WHY: progress events arrive through the UI queue, so a late "downloading" from a cancelled download
+            // can come after the item's result; the result stays.
+            if (!_finished)
+            {
+                Set(ref _status, value);
+            }
+        }
     }
 
     /// <summary>Shows the bar while something happens to this item.</summary>
@@ -64,6 +73,11 @@ public sealed partial class UpdateItem : INotifyPropertyChanged
 
     internal void Busy(string status)
     {
+        if (_finished)
+        {
+            return;
+        }
+
         Status = status;
         IsIndeterminate = true;
         IsBusy = true;
@@ -71,6 +85,11 @@ public sealed partial class UpdateItem : INotifyPropertyChanged
 
     internal void Downloading(DownloadProgress p)
     {
+        if (_finished)
+        {
+            return;
+        }
+
         IsBusy = true;
         if (p.TotalBytes is > 0 and var total)
         {
@@ -88,10 +107,15 @@ public sealed partial class UpdateItem : INotifyPropertyChanged
     internal void Done(HistoryEntry entry)
     {
         IsBusy = false;
+        Status = StatusOf(entry);
+        _finished = true;
+    }
+
+    private static string StatusOf(HistoryEntry entry)
+    {
         if (entry.Message is Engine.Updater.CancelledReason or Engine.Updater.NoRestorePointReason)
         {
-            Status = Strings.Get(entry.Message == Engine.Updater.CancelledReason ? "Result_Cancelled" : "Result_NoRestorePoint");
-            return;
+            return Strings.Get(entry.Message == Engine.Updater.CancelledReason ? "Result_Cancelled" : "Result_NoRestorePoint");
         }
 
         string result = entry.Result switch
@@ -103,7 +127,7 @@ public sealed partial class UpdateItem : INotifyPropertyChanged
         };
 
         // WHY the engine's message as is: it says exactly what went wrong (hash, signature, INF, Windows' answer).
-        Status = entry.Message is { Length: > 0 } message && entry.Result != InstallResult.RebootRequired
+        return entry.Message is { Length: > 0 } message && entry.Result != InstallResult.RebootRequired
             ? $"{result}: {message}"
             : result;
     }
