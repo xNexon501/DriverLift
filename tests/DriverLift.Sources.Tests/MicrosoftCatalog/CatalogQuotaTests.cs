@@ -45,6 +45,65 @@ public class CatalogQuotaTests
         Assert.True(quota.TryTake());
     }
 
+    private const string UrlA = "https://www.catalog.update.microsoft.com/Search.aspx?q=A";
+    private const string UrlB = "https://www.catalog.update.microsoft.com/Search.aspx?q=B";
+
+    [Fact]
+    public void Busy_SameUrlTwiceInARow_IsSkippedForADay()
+    {
+        var clock = new Clock();
+        var quota = new CatalogQuota(utcNow: () => clock.Now);
+
+        Assert.False(quota.MarkBusy(UrlA));
+        Assert.False(quota.IsSkipped(UrlA));
+
+        clock.Now += CatalogQuota.Window;
+        Assert.True(quota.MarkBusy(UrlA));
+        Assert.True(quota.IsSkipped(UrlA));
+        Assert.False(quota.IsSkipped(UrlB));
+
+        clock.Now += CatalogQuota.SkipDuration;
+        Assert.False(quota.IsSkipped(UrlA));
+
+        // After the skip ends the URL needs two busy pages in a row again.
+        Assert.False(quota.MarkBusy(UrlA));
+    }
+
+    [Fact]
+    public void Busy_OtherUrlInBetween_IsNotASkip()
+    {
+        var quota = new CatalogQuota();
+
+        quota.MarkBusy(UrlA);
+        quota.MarkBusy(UrlB);
+
+        Assert.False(quota.MarkBusy(UrlA));
+        Assert.False(quota.IsSkipped(UrlA));
+    }
+
+    [Fact]
+    public void Busy_UrlsAreRememberedAcrossRuns()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "DriverLift.Tests", Guid.NewGuid().ToString("N"), "quota.txt");
+        try
+        {
+            var clock = new Clock();
+            new CatalogQuota(path, () => clock.Now).MarkBusy(UrlA);
+
+            clock.Now += CatalogQuota.Window;
+            Assert.True(new CatalogQuota(path, () => clock.Now).MarkBusy(UrlA));
+
+            clock.Now += CatalogQuota.Window;
+            var third = new CatalogQuota(path, () => clock.Now);
+            Assert.True(third.IsSkipped(UrlA));
+            Assert.Equal(CatalogQuota.MaxRequests, third.Remaining);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+        }
+    }
+
     [Fact]
     public void State_IsSharedWithTheNextRun()
     {
@@ -100,9 +159,17 @@ public class CatalogQuotaTests
         try
         {
             Directory.CreateDirectory(dir);
-            File.WriteAllLines(path, ["request x", "blocked-until -5", "nonsense", "request 99999999999999999999"]);
+            long later = (DateTime.UtcNow + TimeSpan.FromHours(1)).Ticks;
+            File.WriteAllLines(path,
+            [
+                "request x", "blocked-until -5", "nonsense", "request 99999999999999999999",
+                $"skip-until {later} https://evil.example/Search.aspx?q=A", $"skip-until {later}", "skip-until x " + UrlA,
+            ]);
 
-            Assert.Equal(CatalogQuota.MaxRequests, new CatalogQuota(path).Remaining);
+            var quota = new CatalogQuota(path);
+            Assert.Equal(CatalogQuota.MaxRequests, quota.Remaining);
+            Assert.False(quota.IsSkipped("https://evil.example/Search.aspx?q=A"));
+            Assert.False(quota.IsSkipped(UrlA));
         }
         finally
         {

@@ -163,13 +163,29 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
     }
 
     private Task<IReadOnlyList<CatalogSearchRow>> SearchAsync(string hardwareId, CancellationToken cancellationToken) =>
-        _searches.GetOrAdd(hardwareId, id =>
+        _searches.GetOrAdd(hardwareId, id => SearchOrSkipAsync(id, cancellationToken));
+
+    private async Task<IReadOnlyList<CatalogSearchRow>> SearchOrSkipAsync(string hardwareId, CancellationToken cancellationToken)
+    {
+        try
+        {
             // Sorted by date, newest first: the search is fuzzy and capped at 1000 rows, so the first
             // page (25 rows) has to hold the newest packages.
-            _client.GetAsync(
-                $"Search.aspx?q={Uri.EscapeDataString(id)}&scol=DateComputed&sdir=desc",
+            return await _client.GetAsync(
+                SearchUrl(hardwareId),
                 CatalogParser.ParseSearch,
-                cancellationToken));
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (CatalogRequestSkippedException)
+        {
+            // WHY no results instead of an error: this query can't be answered right now, so the device
+            // moves on to its next hardware ID like after an empty search.
+            return [];
+        }
+    }
+
+    internal static string SearchUrl(string hardwareId) =>
+        $"Search.aspx?q={Uri.EscapeDataString(hardwareId)}&scol=DateComputed&sdir=desc";
 
     private Task<CatalogUpdateDetails> DetailsAsync(Guid updateId, CancellationToken cancellationToken) =>
         _details.GetOrAdd(updateId, id =>

@@ -15,14 +15,26 @@ public sealed class CatalogQuota
 
     public static readonly TimeSpan Window = TimeSpan.FromMinutes(5);
 
+    /// <summary>
+    /// How long a URL that got the busy page twice in a row is left out. The same as the response cache's
+    /// lifetime: after that the catalog gets one more chance.
+    /// </summary>
+    public static readonly TimeSpan SkipDuration = TimeSpan.FromHours(24);
+
     /// <summary>The state file holds at most a few dozen short lines; anything bigger is not ours.</summary>
     private const long MaxFileBytes = 64 * 1024;
+
+    /// <summary>Keeps the state file far below <see cref="MaxFileBytes"/> (URLs are ~150 characters).</summary>
+    private const int MaxSkippedUrls = 100;
 
     private readonly string? _path;
     private readonly Func<DateTime> _utcNow;
     private readonly Lock _lock = new();
     private readonly List<DateTime> _starts = [];
+    private readonly Dictionary<string, DateTime> _skippedUntil = new(StringComparer.Ordinal);
     private DateTime _blockedUntil = DateTime.MinValue;
+    private string? _lastBusyUrl;
+    private DateTime _lastBusyAt = DateTime.MinValue;
 
     /// <param name="path">State file, or null to keep the state in memory only.</param>
     /// <param name="utcNow">Clock, for tests.</param>
@@ -69,19 +81,78 @@ public sealed class CatalogQuota
         }
     }
 
-    /// <summary>The catalog answered "busy": send nothing for a full window.</summary>
-    public void MarkBusy()
+    /// <summary>
+    /// The catalog answered "busy": send nothing for a full window. With <paramref name="url"/>, also
+    /// remembers which request got it.
+    /// WHY: some queries get the busy page every time, whatever the load (IDs with braces do). A busy page is
+    /// never cached and the devices are always checked in the same order, so such a query would stop every
+    /// run at the same device and the devices after it would never be checked. When the same URL gets the
+    /// busy page on two tries in a row, it is skipped for <see cref="SkipDuration"/>.
+    /// </summary>
+    /// <returns>True when <paramref name="url"/> is skipped from now on.</returns>
+    public bool MarkBusy(string? url = null)
     {
         lock (_lock)
         {
-            _blockedUntil = _utcNow() + Window;
+            var now = _utcNow();
+            _blockedUntil = now + Window;
+            bool skip = false;
+            if (url is not null)
+            {
+                skip = url == _lastBusyUrl && now - _lastBusyAt < SkipDuration;
+                if (skip)
+                {
+                    _skippedUntil[url] = now + SkipDuration;
+                    _lastBusyUrl = null;
+                }
+                else
+                {
+                    _lastBusyUrl = url;
+                    _lastBusyAt = now;
+                }
+            }
+
+            Prune(now);
             Save();
+            return skip;
         }
     }
 
-    private void Prune(DateTime now) =>
+    /// <summary>Whether <paramref name="url"/> got the busy page twice in a row and is left out for now.</summary>
+    public bool IsSkipped(string url)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        lock (_lock)
+        {
+            var now = _utcNow();
+            Prune(now);
+            return _skippedUntil.ContainsKey(url);
+        }
+    }
+
+    private void Prune(DateTime now)
+    {
         // WHY also drop future entries: a clock set back must not lock the catalog out until it catches up.
         _starts.RemoveAll(t => now - t >= Window || t > now + Window);
+
+        foreach (var (url, until) in _skippedUntil.ToList())
+        {
+            if (until <= now || until > now + SkipDuration)
+            {
+                _skippedUntil.Remove(url);
+            }
+        }
+
+        while (_skippedUntil.Count > MaxSkippedUrls)
+        {
+            _skippedUntil.Remove(_skippedUntil.MinBy(e => e.Value).Key);
+        }
+
+        if (_lastBusyUrl is not null && (now - _lastBusyAt >= SkipDuration || _lastBusyAt > now + Window))
+        {
+            _lastBusyUrl = null;
+        }
+    }
 
     private void Load()
     {
@@ -100,19 +171,31 @@ public sealed class CatalogQuota
 
             foreach (string line in File.ReadAllLines(_path))
             {
-                string[] parts = line.Split(' ', 2);
-                if (parts.Length == 2 && long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out long ticks)
-                    && ticks >= DateTime.MinValue.Ticks && ticks <= DateTime.MaxValue.Ticks)
+                // "<kind> <ticks>" or "<kind> <ticks> <url>"; catalog URLs are escaped and contain no spaces.
+                string[] parts = line.Split(' ', 3);
+                if (parts.Length < 2 || !long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out long ticks)
+                    || ticks < DateTime.MinValue.Ticks || ticks > DateTime.MaxValue.Ticks)
                 {
-                    var time = new DateTime(ticks, DateTimeKind.Utc);
-                    if (parts[0] == "request")
-                    {
+                    continue;
+                }
+
+                var time = new DateTime(ticks, DateTimeKind.Utc);
+                string? url = parts.Length == 3 && IsCatalogUrl(parts[2]) ? parts[2] : null;
+                switch (parts[0])
+                {
+                    case "request":
                         _starts.Add(time);
-                    }
-                    else if (parts[0] == "blocked-until")
-                    {
+                        break;
+                    case "blocked-until":
                         _blockedUntil = time;
-                    }
+                        break;
+                    case "busy-url" when url is not null:
+                        _lastBusyUrl = url;
+                        _lastBusyAt = time;
+                        break;
+                    case "skip-until" when url is not null:
+                        _skippedUntil[url] = time;
+                        break;
                 }
             }
 
@@ -132,6 +215,11 @@ public sealed class CatalogQuota
         }
     }
 
+    private static bool IsCatalogUrl(string text) =>
+        Uri.TryCreate(text, UriKind.Absolute, out var uri)
+        && uri.Scheme == Uri.UriSchemeHttps
+        && string.Equals(uri.Host, CatalogClient.Host, StringComparison.OrdinalIgnoreCase);
+
     private void Save()
     {
         if (_path is null)
@@ -143,7 +231,13 @@ public sealed class CatalogQuota
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
             var lines = _starts.Select(t => string.Create(CultureInfo.InvariantCulture, $"request {t.Ticks}"))
-                .Append(string.Create(CultureInfo.InvariantCulture, $"blocked-until {_blockedUntil.Ticks}"));
+                .Append(string.Create(CultureInfo.InvariantCulture, $"blocked-until {_blockedUntil.Ticks}"))
+                .Concat(_skippedUntil.Select(e => string.Create(CultureInfo.InvariantCulture, $"skip-until {e.Value.Ticks} {e.Key}")));
+            if (_lastBusyUrl is not null)
+            {
+                lines = lines.Append(string.Create(CultureInfo.InvariantCulture, $"busy-url {_lastBusyAt.Ticks} {_lastBusyUrl}"));
+            }
+
             string temp = _path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             File.WriteAllLines(temp, lines);
             File.Move(temp, _path, overwrite: true);

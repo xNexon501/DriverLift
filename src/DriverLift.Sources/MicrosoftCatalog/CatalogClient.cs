@@ -93,12 +93,20 @@ internal sealed class CatalogClient : IDisposable
             }
         }
 
+        if (_quota.IsSkipped(key))
+        {
+            _log?.Invoke($"skipped, it got the busy page twice in a row: {uri}");
+            throw new CatalogRequestSkippedException($"Microsoft Update Catalog request skipped for now, it got the busy page twice in a row: {uri}");
+        }
+
         string html = await FetchAsync(uri, cancellationToken).ConfigureAwait(false);
         if (Read(CatalogParser.IsBusyPage, html, uri))
         {
             // WHY no retry: busy answers count against the quota, so retrying keeps the block alive.
-            _quota.MarkBusy();
-            _log?.Invoke($"busy page, no more catalog requests for {CatalogQuota.Window.TotalMinutes:0} min: {uri}");
+            bool skipped = _quota.MarkBusy(key);
+            _log?.Invoke(skipped
+                ? $"busy page again for the same request, skipping it for {CatalogQuota.SkipDuration.TotalHours:0} h: {uri}"
+                : $"busy page, no more catalog requests for {CatalogQuota.Window.TotalMinutes:0} min: {uri}");
             throw new SourceQuotaException("Microsoft Update Catalog asked to slow down (busy page).");
         }
 
@@ -253,5 +261,26 @@ internal sealed class CatalogClient : IDisposable
     {
         _http.Dispose();
         _gate.Dispose();
+    }
+}
+
+/// <summary>
+/// The request got the catalog's busy page on two tries in a row (see <see cref="CatalogQuota.MarkBusy"/>)
+/// and is left out for now. Nothing was sent.
+/// </summary>
+internal sealed class CatalogRequestSkippedException : SourceException
+{
+    public CatalogRequestSkippedException()
+    {
+    }
+
+    public CatalogRequestSkippedException(string message)
+        : base(message)
+    {
+    }
+
+    public CatalogRequestSkippedException(string message, Exception innerException)
+        : base(message, innerException)
+    {
     }
 }

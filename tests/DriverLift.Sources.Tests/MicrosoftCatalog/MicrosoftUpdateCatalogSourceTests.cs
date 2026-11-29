@@ -212,6 +212,45 @@ public class MicrosoftUpdateCatalogSourceTests
     }
 
     [Fact]
+    public async Task Client_SameRequestBusyTwiceInARow_IsSkippedWithoutSending()
+    {
+        var now = new DateTime(2026, 11, 29, 6, 0, 0, DateTimeKind.Utc);
+        var quota = new CatalogQuota(utcNow: () => now);
+        var handler = new FakeHandler(_ => FakeHandler.Html(Fixtures.SearchBusy));
+        using var client = FastClient(handler, quota: quota);
+        var ct = TestContext.Current.CancellationToken;
+
+        await Assert.ThrowsAsync<SourceQuotaException>(() => client.GetAsync("Search.aspx?q=x", CatalogParser.ParseSearch, ct));
+        now += CatalogQuota.Window;
+        await Assert.ThrowsAsync<SourceQuotaException>(() => client.GetAsync("Search.aspx?q=x", CatalogParser.ParseSearch, ct));
+        now += CatalogQuota.Window;
+
+        await Assert.ThrowsAsync<CatalogRequestSkippedException>(() => client.GetAsync("Search.aspx?q=x", CatalogParser.ParseSearch, ct));
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Equal(CatalogQuota.MaxRequests, quota.Remaining);
+    }
+
+    [Fact]
+    public async Task FindCandidates_SkippedSearch_MovesOnToTheNextId()
+    {
+        var now = new DateTime(2026, 11, 29, 6, 0, 0, DateTimeKind.Utc);
+        var quota = new CatalogQuota(utcNow: () => now);
+        var device = Fixtures.DevPcAx210();
+        string revUrl = new Uri(CatalogClient.BaseUri, MicrosoftUpdateCatalogSource.SearchUrl(device.HardwareIds[0])).AbsoluteUri;
+        quota.MarkBusy(revUrl);
+        quota.MarkBusy(revUrl);
+        now += CatalogQuota.Window;
+
+        var handler = RecordedCatalog();
+        using var source = new MicrosoftUpdateCatalogSource(FastClient(handler, quota: quota));
+        var candidates = await source.FindCandidatesAsync(device, _win11, TestContext.Current.CancellationToken);
+
+        Assert.Single(candidates);
+        Assert.DoesNotContain(handler.Requests, u => u.AbsoluteUri == revUrl);
+        Assert.Equal(2, handler.Requests.Count);
+    }
+
+    [Fact]
     public void BudgetOrder_ProblemsFirstThenPriorityOemClassesNeverInbox()
     {
         var devPc = Fixtures.DevPcDevices();
