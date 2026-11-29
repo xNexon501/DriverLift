@@ -141,7 +141,17 @@ public static class Rollback
 
         // The backup is in an admin-only folder, but it is checked like any package: its catalog must be validly
         // signed and cover the INF (the signer is whoever signed the old driver, often the vendor).
-        if (Unsigned(inf, platform) is { } unsigned)
+        string? unsigned;
+        try
+        {
+            unsigned = Unsigned(inf, platform);
+        }
+        catch (Exception ex) when (ex is IOException or InfFormatException or UnauthorizedAccessException)
+        {
+            unsigned = ex.Message;
+        }
+
+        if (unsigned is not null)
         {
             problem = new RollbackProblem($"the old driver failed its signature check: {unsigned}", false);
             return null;
@@ -164,7 +174,8 @@ public static class Rollback
             InstallOutcome.Installed when attempt.RebootRequired => (InstallResult.RolledBack, "restart Windows to finish"),
             InstallOutcome.Installed => (InstallResult.Failed, $"Windows reported success, but the device runs {after?.Driver?.Version ?? "no driver"}"),
             InstallOutcome.NoDevice => (InstallResult.Failed, "the device is not present"),
-            _ => (InstallResult.Failed, attempt.Error),
+            InstallOutcome.NotBetter => (InstallResult.Failed, "Windows ranked the old driver as not better and kept the current one"),
+            _ => (InstallResult.Failed, attempt.Error ?? "Windows could not install the old driver"),
         };
 
         var rollback = entry with
