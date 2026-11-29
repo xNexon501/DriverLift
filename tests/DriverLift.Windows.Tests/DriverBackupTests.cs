@@ -26,4 +26,15 @@ public class DriverBackupTests
     [Fact]
     public void DriverStoreInf_UnknownInf_Throws() =>
         Assert.Throws<System.ComponentModel.Win32Exception>(() => DriverBackup.DriverStoreInf("oem99999.inf"));
+
+    [Theory]
+    [InlineData("..")]
+    [InlineData(".")]
+    [InlineData("..\\..\\Users\\Public\\x")]
+    [InlineData("a\\b")]
+    [InlineData("a/b")]
+    [InlineData("C:\\Temp")]
+    [InlineData(" entry")]
+    public void OpenEntry_NotAPlainFolderName_IsRefused(string name) =>
+        Assert.Throws<UnauthorizedAccessException>(() => DriverBackup.OpenEntry(name));
 }

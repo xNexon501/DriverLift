@@ -61,11 +61,23 @@ public static unsafe class DriverBackup
         return new string(buffer[..buffer.IndexOf('\0')]);
     }
 
-    /// <summary>Finds the INF to roll back to in a backup folder: the one with the old driver's INF file name.</summary>
-    public static string? BackupInf(string entryFolder, string storeInfName)
+    /// <summary>
+    /// The backup folder of one history entry, checked like every DriverLift folder (admin-only, not a link), or
+    /// null when it doesn't exist. WHY the name check: the name is read from the history file, and a path in it
+    /// would point an elevated rollback at a folder anyone could fill.
+    /// </summary>
+    /// <exception cref="UnauthorizedAccessException">Not a plain folder name, or the folder is not admin-only.</exception>
+    public static DirectoryInfo? OpenEntry(string entryFolder)
     {
-        string path = Path.Combine(Root, entryFolder, storeInfName);
-        return File.Exists(path) ? path : null;
+        ArgumentException.ThrowIfNullOrEmpty(entryFolder);
+        if (entryFolder is "." or ".." || entryFolder.Trim() != entryFolder || entryFolder.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            throw new UnauthorizedAccessException($"Not a backup folder name: '{entryFolder}'");
+        }
+
+        return Directory.Exists(Path.Combine(Root, entryFolder))
+            ? SecureDirectory.Ensure(Path.Combine(BackupFolder, entryFolder))
+            : null;
     }
 
     private static void CopyTree(string source, string target)
