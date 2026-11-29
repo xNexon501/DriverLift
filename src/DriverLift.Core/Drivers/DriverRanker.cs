@@ -109,7 +109,7 @@ public static class DriverRanker
     /// Hardware IDs, most specific first. Compatible IDs only when the device has no working driver:
     /// a compatible-ID driver is a generic fallback, never an upgrade over a real one.
     /// </summary>
-    internal static List<string> UsableIds(Device device)
+    public static IReadOnlyList<string> UsableIds(Device device)
     {
         var ids = new List<string>(device.HardwareIds);
         if (device.Driver is null || device.ProblemCode == ProblemCodes.FailedInstall)
@@ -121,7 +121,7 @@ public static class DriverRanker
     }
 
     /// <summary>Position of the installed driver's matching ID among all device IDs, or null when unknown.</summary>
-    internal static int? InstalledMatchIndex(Device device)
+    public static int? InstalledMatchIndex(Device device)
     {
         if (device.Driver?.MatchingDeviceId is not { } matched)
         {
@@ -138,7 +138,7 @@ public static class DriverRanker
         return i >= 0 ? device.HardwareIds.Count + i : null;
     }
 
-    private static int BestMatchIndex(List<string> deviceIds, IReadOnlyList<string> candidateIds)
+    private static int BestMatchIndex(IReadOnlyList<string> deviceIds, IReadOnlyList<string> candidateIds)
     {
         var set = new HashSet<string>(candidateIds, StringComparer.OrdinalIgnoreCase);
         for (int i = 0; i < deviceIds.Count; i++)
