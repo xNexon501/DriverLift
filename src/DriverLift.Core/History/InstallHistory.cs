@@ -1,0 +1,117 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace DriverLift.Core.History;
+
+public enum InstallResult
+{
+    /// <summary>The new driver is active on the device.</summary>
+    Installed,
+
+    /// <summary>Installed, but Windows needs a restart before it is active.</summary>
+    RebootRequired,
+
+    /// <summary>Windows kept the current driver (it ranked the new one as not better).</summary>
+    KeptCurrent,
+
+    Failed,
+
+    /// <summary>A rollback put the backed-up driver back.</summary>
+    RolledBack,
+}
+
+/// <summary>A driver as recorded in the history: enough to show it and to find it again.</summary>
+/// <param name="InfName">Published INF name (<c>oem23.inf</c>) or, for a new package, the INF file name in the package.</param>
+public sealed record HistoryDriver(string? Version, DateOnly? Date, string? Provider, string? InfName);
+
+/// <summary>One install (or rollback) on one device.</summary>
+/// <param name="Id">Short unique ID, also the backup folder name.</param>
+/// <param name="BackupFolder">Folder under the backup root with a copy of the old package; null for inbox drivers (they stay in Windows).</param>
+/// <param name="Source">Source and update ID of the new package, e.g. "Microsoft Update Catalog d3843c72-...".</param>
+public sealed record HistoryEntry(
+    string Id,
+    DateTimeOffset Time,
+    string DeviceInstanceId,
+    string DeviceName,
+    string MatchedId,
+    HistoryDriver Old,
+    HistoryDriver New,
+    string? BackupFolder,
+    string Source,
+    InstallResult Result,
+    string? Message,
+    long? RestorePoint);
+
+/// <summary>The install history file: every entry ever written, oldest first.</summary>
+public sealed record InstallHistory(int SchemaVersion, IReadOnlyList<HistoryEntry> Entries)
+{
+    public const int CurrentSchemaVersion = 1;
+
+    /// <summary>WHY a limit: the file is read by an elevated process; a huge file is not ours.</summary>
+    public const long MaxFileBytes = 16 * 1024 * 1024;
+
+    private static readonly HistoryJsonContext _context = new(new JsonSerializerOptions(HistoryJsonContext.Default.Options)
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    });
+
+    public static InstallHistory Empty { get; } = new(CurrentSchemaVersion, []);
+
+    public InstallHistory Add(HistoryEntry entry) => this with { Entries = [.. Entries, entry] };
+
+    /// <summary>A new entry ID: time plus a counter, unique within this history.</summary>
+    public string NewId(DateTimeOffset now)
+    {
+        string stem = now.UtcDateTime.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture);
+        for (int i = 1; ; i++)
+        {
+            string id = $"{stem}-{i}";
+            if (!Entries.Any(e => e.Id == id))
+            {
+                return id;
+            }
+        }
+    }
+
+    public string Serialize() => JsonSerializer.Serialize(this, _context.InstallHistory);
+
+    public static InstallHistory Deserialize(string json)
+    {
+        var history = JsonSerializer.Deserialize(json, _context.InstallHistory) ?? throw new InvalidDataException("The history file is empty.");
+        return history.SchemaVersion == CurrentSchemaVersion
+            ? history
+            : throw new InvalidDataException($"Unsupported history schema version {history.SchemaVersion}.");
+    }
+
+    /// <summary>The history in <paramref name="path"/>, or an empty one when the file doesn't exist yet.</summary>
+    public static InstallHistory Load(string path)
+    {
+        var info = new FileInfo(path);
+        if (!info.Exists)
+        {
+            return Empty;
+        }
+
+        return info.Length > MaxFileBytes
+            ? throw new InvalidDataException($"'{path}' is larger than {MaxFileBytes} bytes, not a history file.")
+            : Deserialize(File.ReadAllText(path));
+    }
+
+    /// <summary>Writes to a temporary file next to <paramref name="path"/> and replaces it, so a crash never leaves half a file.</summary>
+    public void Save(string path)
+    {
+        string temp = path + ".tmp";
+        File.WriteAllText(temp, Serialize());
+        File.Move(temp, path, overwrite: true);
+    }
+}
+
+[JsonSourceGenerationOptions(
+    WriteIndented = true,
+    NewLine = "\n",
+    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    UseStringEnumConverter = true)]
+[JsonSerializable(typeof(InstallHistory))]
+internal sealed partial class HistoryJsonContext : JsonSerializerContext;
