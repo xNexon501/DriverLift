@@ -43,6 +43,11 @@ internal static class AppConfig
         ArgumentNullException.ThrowIfNull(next);
         try
         {
+            if (LoadError is not null)
+            {
+                SettingsFile.SetAsideUnreadable();
+            }
+
             SettingsFile.Save(next);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
