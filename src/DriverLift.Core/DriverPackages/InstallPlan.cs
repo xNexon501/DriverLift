@@ -61,6 +61,12 @@ public static class InstallPlan
         _ => 2,
     };
 
+    /// <summary>
+    /// Whether a driver of this class may only be installed once every download of the run has finished. WHY:
+    /// replacing a network adapter's driver drops the connection, and with it any download still running.
+    /// </summary>
+    public static bool WaitsForAllDownloads(string? className) => Stage(className) == 4;
+
     private static List<DeviceUpdateCheck> Order(IEnumerable<DeviceUpdateCheck> checks) =>
         [.. checks
             .OrderBy(c => Stage(c.Device.ClassName))

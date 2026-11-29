@@ -5,6 +5,9 @@ using DriverLift.Core.Drivers;
 
 namespace DriverLift.Sources.Download;
 
+/// <param name="TotalBytes">From the response's Content-Length, when the server sent one.</param>
+public readonly record struct DownloadProgress(long Bytes, long? TotalBytes);
+
 /// <summary>
 /// Downloads driver packages: HTTPS only, allowlisted hosts only (also for redirects), a size limit, an idle and a
 /// total timeout, and the file must hash to what the source said (SHA-256 always, SHA-1 when given). A file that
@@ -18,6 +21,9 @@ public sealed class PackageDownloader : IDisposable
     public const long DefaultMaxBytes = 1L << 30;
 
     private const int MaxRedirects = 3;
+
+    /// <summary>WHY 1 MiB: often enough for a smooth bar, rare enough not to flood the UI thread.</summary>
+    private const long ProgressStep = 1L << 20;
 
     private static readonly TimeSpan _defaultIdleTimeout = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan _defaultTotalTimeout = TimeSpan.FromMinutes(30);
@@ -51,8 +57,9 @@ public sealed class PackageDownloader : IDisposable
     /// Downloads into <paramref name="directory"/> (which must already be a folder only admins can change) as
     /// <see cref="PackageDownload.FileName"/> and returns the full path. One retry on a network error.
     /// </summary>
+    /// <param name="progress">Bytes written so far, about every MiB and once at the end; starts again at 0 on a retry.</param>
     /// <exception cref="PackageDownloadException">Refused URL, HTTP error, too large, timeout or wrong hash.</exception>
-    public async Task<string> DownloadAsync(PackageDownload download, string directory, CancellationToken cancellationToken)
+    public async Task<string> DownloadAsync(PackageDownload download, string directory, CancellationToken cancellationToken, IProgress<DownloadProgress>? progress = null)
     {
         ArgumentNullException.ThrowIfNull(download);
         ArgumentException.ThrowIfNullOrEmpty(directory);
@@ -74,7 +81,7 @@ public sealed class PackageDownloader : IDisposable
         {
             try
             {
-                await DownloadOnceAsync(download, path, cancellationToken).ConfigureAwait(false);
+                await DownloadOnceAsync(download, path, progress, cancellationToken).ConfigureAwait(false);
                 return path;
             }
             catch (Exception ex) when (ex is not PackageDownloadException && IsTransient(ex, cancellationToken))
@@ -93,7 +100,7 @@ public sealed class PackageDownloader : IDisposable
         }
     }
 
-    private async Task DownloadOnceAsync(PackageDownload download, string path, CancellationToken cancellationToken)
+    private async Task DownloadOnceAsync(PackageDownload download, string path, IProgress<DownloadProgress>? progress, CancellationToken cancellationToken)
     {
         using var total = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         total.CancelAfter(_totalTimeout);
@@ -108,7 +115,8 @@ public sealed class PackageDownloader : IDisposable
 
         using var sha256 = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var sha1 = IncrementalHash.CreateHash(HashAlgorithmName.SHA1);
-        long written = 0;
+        long written = 0, reported = 0;
+        long? length = response.Content.Headers.ContentLength;
 
         // CreateNew: never write into a file that is already there (the folder is fresh for every run).
         await using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))
@@ -121,6 +129,7 @@ public sealed class PackageDownloader : IDisposable
                 int read = await body.ReadAsync(buffer, idle.Token).ConfigureAwait(false);
                 if (read == 0)
                 {
+                    progress?.Report(new DownloadProgress(written, length));
                     break;
                 }
 
@@ -133,6 +142,11 @@ public sealed class PackageDownloader : IDisposable
                 sha256.AppendData(buffer, 0, read);
                 sha1.AppendData(buffer, 0, read);
                 await file.WriteAsync(buffer.AsMemory(0, read), idle.Token).ConfigureAwait(false);
+                if (written - reported >= ProgressStep)
+                {
+                    reported = written;
+                    progress?.Report(new DownloadProgress(written, length));
+                }
             }
         }
 

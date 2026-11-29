@@ -127,11 +127,11 @@ internal static class UpdateCommand
         }
 
         var outcome = await Updater.RunAsync(
-            plan.Items, platform, history, options.SkipRestorePoint, new SyncProgress<UpdateEvent>(PrintProgress), options.Log, ct).ConfigureAwait(false);
+            plan.Items, platform, history, new UpdateOptions(options.SkipRestorePoint), new SyncProgress<UpdateEvent>(PrintProgress), options.Log, ct).ConfigureAwait(false);
         switch (outcome.Stop)
         {
             case UpdateStop.NoRestorePoint:
-                Console.Error.WriteLine(outcome.RestorePointResult == RestorePointResult.Disabled
+                Console.Error.WriteLine(outcome.RestorePointResult is RestorePointResult.Disabled or RestorePointResult.DisabledByPolicy
                     ? $"Error: {outcome.RestorePointError}, so no restore point can be created. Nothing was installed. Turn System Restore on, or run again with --skip-restore-point."
                     : $"Error: could not create a restore point ({outcome.RestorePointError}). Nothing was installed. Run again with --skip-restore-point to install without one.");
                 return Finish(outcome.Entries, options.Json, 3);
@@ -160,6 +160,9 @@ internal static class UpdateCommand
                 break;
             case RestorePointNotClosed:
                 Console.Error.WriteLine("Warning: could not close the restore point.");
+                break;
+            case WaitingForDownloads w:
+                Console.Error.WriteLine($"[{w.Index + 1}] Waiting for the other downloads before the network driver (its install drops the connection)...");
                 break;
             case InstallStarted s:
                 Console.Error.WriteLine($"[{s.Index + 1}/{s.Count}] Installing {s.Device.DisplayName} {s.Version}...");

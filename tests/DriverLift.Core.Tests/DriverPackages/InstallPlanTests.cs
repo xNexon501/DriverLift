@@ -65,6 +65,16 @@ public class InstallPlanTests
         Assert.Empty(InstallPlan.SharingId(target, "USB\\VID_1&PID_2", [target, sameDeviceRescanned]));
     }
 
+    [Theory]
+    [InlineData("Net", true)]
+    [InlineData("NET", true)]
+    [InlineData("Display", false)]
+    [InlineData("System", false)]
+    [InlineData("MEDIA", false)]
+    [InlineData(null, false)]
+    public void WaitsForAllDownloads_OnlyNetworkAdapters(string? className, bool expected) =>
+        Assert.Equal(expected, InstallPlan.WaitsForAllDownloads(className));
+
     [Fact]
     public void Select_NamedDeviceWithoutUpdate_IsReported()
     {

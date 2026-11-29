@@ -22,8 +22,14 @@ public enum RestorePointResult
     /// </summary>
     Reused,
 
-    /// <summary>System Restore is turned off (STATEMGRSTATUS ERROR_SERVICE_DISABLED, or ERROR_ACCESS_DISABLED_BY_POLICY).</summary>
+    /// <summary>System Restore is turned off (STATEMGRSTATUS ERROR_SERVICE_DISABLED); <see cref="RestorePoint.EnableOnSystemDrive"/> can turn it on.</summary>
     Disabled,
+
+    /// <summary>
+    /// Turned off by the "Turn off System Restore" policy (ERROR_ACCESS_DISABLED_BY_POLICY). An administrator or the
+    /// organization chose this, so DriverLift never turns it back on.
+    /// </summary>
+    DisabledByPolicy,
 
     Failed,
 }
@@ -157,7 +163,7 @@ public static unsafe class RestorePoint
         return status.nStatus switch
         {
             WIN32_ERROR.ERROR_SERVICE_DISABLED => (RestorePointResult.Disabled, null, "System Restore is turned off"),
-            WIN32_ERROR.ERROR_ACCESS_DISABLED_BY_POLICY => (RestorePointResult.Disabled, null, "System Restore is turned off by a policy"),
+            WIN32_ERROR.ERROR_ACCESS_DISABLED_BY_POLICY => (RestorePointResult.DisabledByPolicy, null, "System Restore is turned off by a policy"),
             _ => (RestorePointResult.Failed, null, $"System Restore error {(uint)status.nStatus}"),
         };
     }
@@ -199,6 +205,35 @@ public static unsafe class RestorePoint
         };
         STATEMGRSTATUS status;
         return SRSetRestorePointW(&info, &status) && status.nStatus == WIN32_ERROR.ERROR_SUCCESS;
+    }
+
+    /// <summary>
+    /// Turns System Restore on for the system drive through WMI (<c>SystemRestore.Enable</c> in <c>root\default</c>,
+    /// the documented way). Returns null on success, or why it failed. Documented: it returns once the service and
+    /// filter driver are started, before protection is fully on, so the first restore point may still fail for a
+    /// short while; it fails in safe mode. Only ever called after the user agreed.
+    /// </summary>
+    public static string? EnableOnSystemDrive()
+    {
+        // The drive must look like "C:\"; for the system drive the docs say all drives are then monitored.
+        string drive = Path.GetPathRoot(Environment.SystemDirectory)
+            ?? throw new InvalidOperationException("No system drive.");
+        try
+        {
+            using var restore = new ManagementClass(
+                new ManagementScope(@"\\.\root\default"),
+                new ManagementPath("SystemRestore"),
+                new ObjectGetOptions { Timeout = _listTimeout });
+            using var input = restore.GetMethodParameters("Enable");
+            input["Drive"] = drive;
+            using var output = restore.InvokeMethod("Enable", input, new InvokeMethodOptions { Timeout = _listTimeout });
+            uint code = Convert.ToUInt32(output["ReturnValue"], CultureInfo.InvariantCulture);
+            return code == 0 ? null : $"turning System Restore on failed (error 0x{code:X8})";
+        }
+        catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException)
+        {
+            return $"turning System Restore on failed: {ex.Message}";
+        }
     }
 
     /// <summary>
