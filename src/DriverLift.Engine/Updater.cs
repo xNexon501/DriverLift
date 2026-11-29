@@ -240,7 +240,11 @@ public static class Updater
             for (int i = from; i < plan.Count; i++)
             {
                 var item = plan[i];
-                Record(i, Entry(history, item.Device, item.Best!, item.Best!.Candidate.Source, null, InstallResult.Failed, reason, point));
+
+                // WHY the download's own error first: a package that already failed (bad hash, not in the catalog)
+                // must say so, not "cancelled".
+                string message = downloads.Items[i] is { IsFaulted: true } failed ? FailureMessage(failed.Exception!.InnerException!) : reason;
+                Record(i, Entry(history, item.Device, item.Best!, item.Best!.Candidate.Source, null, InstallResult.Failed, message, point));
             }
 
             return new UpdateOutcome(thisRun, stop, step?.Result, step?.Error);
@@ -282,11 +286,11 @@ public static class Updater
             {
                 return StopHere(i, UpdateStop.Cancelled, CancelledReason, point);
             }
-            catch (Exception ex) when (ex is SourceException or PackageDownloadException or IOException or UnauthorizedAccessException or OperationCanceledException)
+            catch (Exception ex)
             {
-                // An OperationCanceledException here is a timeout inside the lookup or download, not the user.
-                string message = ex is OperationCanceledException ? "the download timed out" : ex.Message;
-                Record(i, Entry(history, item.Device, item.Best!, item.Best!.Candidate.Source, null, InstallResult.Failed, message, point));
+                // WHY every exception: drivers may already be installed by now, so one item's failure must not end
+                // the run halfway; it gets its own history entry and the rest go on.
+                Record(i, Entry(history, item.Device, item.Best!, item.Best!.Candidate.Source, null, InstallResult.Failed, FailureMessage(ex), point));
                 continue;
             }
 
@@ -327,27 +331,37 @@ public static class Updater
                 return StopHere(i, UpdateStop.Cancelled, CancelledReason, point);
             }
 
+            // WHY again: verifying a big package takes seconds, and Stop promises that only an install already
+            // running finishes.
+            if (ct.IsCancellationRequested)
+            {
+                return StopHere(i, UpdateStop.Cancelled, CancelledReason, point);
+            }
+
             InstallOne(i, ready.Check, ready.Package, ready.Source);
         }
 
         return new UpdateOutcome(thisRun, UpdateStop.Completed);
+
+        // An OperationCanceledException here is a timeout inside the lookup or download, not the user.
+        static string FailureMessage(Exception ex) => ex is OperationCanceledException ? "the download timed out" : ex.Message;
 
         // A verified package for the device as it is now, or null after recording why not.
         (DeviceUpdateCheck Check, VerifiedPackage Package, string Source)? Verify(int index, DeviceUpdateCheck item, Fetched fetched)
         {
             void Fail(string message) => Record(index, Entry(history, item.Device, fetched.Offer, fetched.Source, null, InstallResult.Failed, message, point));
 
-            // WHY a fresh scan: the package must still fit the device as it is now, not as it was at check time
-            // (an earlier install in this run may have changed it, too).
-            var now = DeviceScanner.Scan().ToDictionary(d => d.InstanceId, StringComparer.OrdinalIgnoreCase);
-            if (!now.TryGetValue(item.Device.InstanceId, out var device))
-            {
-                Fail("the device is no longer present");
-                return null;
-            }
-
             try
             {
+                // WHY a fresh scan: the package must still fit the device as it is now, not as it was at check time
+                // (an earlier install in this run may have changed it, too).
+                var now = DeviceScanner.Scan().ToDictionary(d => d.InstanceId, StringComparer.OrdinalIgnoreCase);
+                if (!now.TryGetValue(item.Device.InstanceId, out var device))
+                {
+                    Fail("the device is no longer present");
+                    return null;
+                }
+
                 string packageDir = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(fetched.Cab)!, "package")).FullName;
                 var package = PackageVerifier.Verify(fetched.Cab, packageDir, device, fetched.Offer, platform, ExpectedSigner.MicrosoftWhql);
                 if (UpdatePlanner.SharedIdError(device, package.Offer.MatchedId, now.Values) is { } shared)
@@ -358,8 +372,9 @@ public static class Updater
 
                 return (item with { Device = device }, package, fetched.Source);
             }
-            catch (Exception ex) when (ex is PackageVerificationException or InfFormatException or IOException)
+            catch (Exception ex)
             {
+                // WHY every exception: same as for the downloads, one bad package must not end the run halfway.
                 Fail(ex.Message);
                 return null;
             }
@@ -383,7 +398,18 @@ public static class Updater
             }
 
             var attempt = DriverInstaller.Update(package.Offer.MatchedId, package.InfPath);
-            var after = DeviceScanner.Scan().FirstOrDefault(d => string.Equals(d.InstanceId, device.InstanceId, StringComparison.OrdinalIgnoreCase));
+            Device? after;
+            try
+            {
+                after = DeviceScanner.Scan().FirstOrDefault(d => string.Equals(d.InstanceId, device.InstanceId, StringComparison.OrdinalIgnoreCase));
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                // WHY keep the backup in the entry: Windows may have installed the driver, and the way back must stay.
+                Record(index, Entry(history, device, package.Offer, source, backup, InstallResult.Failed, $"the device could not be checked after the install: {ex.Message}", point, entryId));
+                return;
+            }
+
             bool active = DriverVersion.ParseOrNull(after?.Driver?.Version) == package.Offer.Candidate.Version;
             var (result, message) = attempt.Outcome switch
             {
@@ -425,6 +451,12 @@ public static class Updater
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
                 return new RestorePointStep(null, UpdateStop.Cancelled);
+            }
+            catch (Exception ex)
+            {
+                // WHY no throw: the question is the caller's UI code; if it fails, nothing gets installed without a
+                // restore point and the run ends normally instead of crashing its caller.
+                return new RestorePointStep(null, UpdateStop.NoRestorePoint, result, $"the question could not be shown: {ex.Message}");
             }
 
             switch (choice)
