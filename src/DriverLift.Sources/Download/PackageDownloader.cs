@@ -13,8 +13,7 @@ namespace DriverLift.Sources.Download;
 public sealed class PackageDownloader : IDisposable
 {
     /// <summary>
-    /// WHY 1 GiB: catalog driver CABs seen so far are well under 100 MB; vendor GPU packages (Stage 5) are under
-    /// 1 GB. Anything larger is not a driver package.
+    /// WHY 1 GiB: catalog driver CABs seen so far are well under 100 MB; vendor GPU driver packages are under 1 GB. Anything larger is not a driver package.
     /// </summary>
     public const long DefaultMaxBytes = 1L << 30;
 

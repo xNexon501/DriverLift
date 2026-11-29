@@ -5,7 +5,7 @@ namespace DriverLift.Core.Inf;
 /// <summary>
 /// Low-level INF reader: sections and entries, following the Microsoft Learn "General Syntax Rules for INF Files".
 /// Values are kept raw (quotes removed, <c>%strkey%</c> tokens untouched); <see cref="Expand"/> substitutes them.
-/// Input may come from the internet (Stage 3), so the parser never evaluates anything and enforces a size limit.
+/// Input may come from the internet (downloaded packages), so the parser never evaluates anything and enforces a size limit.
 /// </summary>
 public sealed class InfFile
 {

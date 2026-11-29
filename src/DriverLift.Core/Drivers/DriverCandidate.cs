@@ -1,8 +1,8 @@
 namespace DriverLift.Core.Drivers;
 
 /// <summary>
-/// A driver package some source offers, described by the source's own metadata (Stage 2 does not
-/// download it). Stage 3 re-validates the real INF before installing.
+/// A driver package some source offers, described by the source's own metadata (checking does not
+/// download it). The real INF is validated again before installing.
 /// </summary>
 public sealed record DriverCandidate
 {

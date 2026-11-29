@@ -13,7 +13,7 @@ using DriverLift.Windows;
 
 namespace DriverLift.Cli;
 
-/// <summary><c>driverlift check</c>: read-only update check (Stage 2). Never downloads or installs a driver.</summary>
+/// <summary><c>driverlift check</c>: read-only update check. Never downloads or installs a driver.</summary>
 internal static class CheckCommand
 {
     private const int NameWidth = 44;
