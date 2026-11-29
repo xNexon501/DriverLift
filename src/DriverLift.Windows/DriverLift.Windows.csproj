@@ -1,12 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- WinAPI glue: SetupAPI/CfgMgr32 scan, WinVerifyTrust, PnP install, restore point. CsWin32 arrives in Stage 1. -->
+  <!-- WinAPI glue: SetupAPI/CfgMgr32 scan, WinVerifyTrust, PnP install, restore point. -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- CsWin32 generates unsafe interop code. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- WHY: SetupAPI structs (SP_DEVINFO_DATA) are packed differently on x86. x64 and ARM64 share one layout,
+         so the bindings are generated for x64 and DeviceScanner refuses to run in a 32-bit process. -->
+    <CsWin32PlatformTarget>x64</CsWin32PlatformTarget>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DriverLift.Core\DriverLift.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DriverLift.Windows.Tests" />
   </ItemGroup>
 
 </Project>

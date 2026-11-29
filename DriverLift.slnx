@@ -8,5 +8,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/DriverLift.Core.Tests/DriverLift.Core.Tests.csproj" />
     <Project Path="tests/DriverLift.Sources.Tests/DriverLift.Sources.Tests.csproj" />
+    <Project Path="tests/DriverLift.Windows.Tests/DriverLift.Windows.Tests.csproj" />
   </Folder>
 </Solution>
