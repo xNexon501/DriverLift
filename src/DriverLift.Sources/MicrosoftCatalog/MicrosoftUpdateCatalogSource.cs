@@ -31,6 +31,13 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
         "Net", "Display", "MEDIA", "Bluetooth",
     };
 
+    /// <summary>
+    /// Hosts the catalog's download dialog may send packages from. Only the one seen live (2026-11-29); another
+    /// host is added only after seeing it in a real answer.
+    /// </summary>
+    public static readonly IReadOnlySet<string> DownloadHosts =
+        new HashSet<string>(["catalog.s.download.windowsupdate.com"], StringComparer.OrdinalIgnoreCase);
+
     private readonly CatalogClient _client;
 
     // Within one run, each unique query and update is fetched once even when many devices share it.
@@ -83,6 +90,64 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
         }
 
         return candidates;
+    }
+
+    /// <summary>
+    /// The package file of a catalog update (<see cref="DriverCandidate.Id"/>), with its hashes. One request from the
+    /// catalog budget. WHY exactly one file: driver updates in the catalog are a single CAB, and an update with
+    /// more files is not something the installer knows how to handle.
+    /// </summary>
+    /// <exception cref="SourceException">The dialog can't be read, or doesn't describe exactly one allowed file.</exception>
+    public async Task<PackageDownload> GetDownloadAsync(Guid updateId, CancellationToken cancellationToken)
+    {
+        string id = updateId.ToString("D", CultureInfo.InvariantCulture);
+        string json = $$"""[{"size":0,"languages":"","uidInfo":"{{id}}","updateID":"{{id}}"}]""";
+        var files = await _client.PostFormAsync(
+            "DownloadDialog.aspx",
+            [new KeyValuePair<string, string>("updateIDs", json)],
+            html => CatalogParser.ParseDownloadDialog(html, updateId),
+            cancellationToken).ConfigureAwait(false);
+        return files.Count == 1
+            ? files[0]
+            : throw new SourceException($"Microsoft Update Catalog update {id} has {files.Count} files; only single-file driver packages are supported.");
+    }
+
+    /// <summary>
+    /// The catalog update that carries exactly this driver: found by searching <paramref name="hardwareId"/>, a
+    /// row with <paramref name="version"/>, and a details page that lists that ID for this platform. WHY: Windows
+    /// Update offers drivers without a download URL, so its offers are installed through the same package from
+    /// the catalog. Null when the catalog has no such package (the offer then stays view-only). Up to two
+    /// requests from the catalog budget.
+    /// </summary>
+    public async Task<DriverCandidate?> FindExactAsync(
+        string hardwareId,
+        DriverVersion version,
+        TargetPlatform platform,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(hardwareId);
+        ArgumentNullException.ThrowIfNull(platform);
+        if (hardwareId.IndexOfAny(['{', '}']) >= 0)
+        {
+            return null;
+        }
+
+        var row = (await SearchAsync(hardwareId, cancellationToken).ConfigureAwait(false))
+            .Select(r => (Row: r, MinBuild: CatalogProducts.MinBuild(r.Products)))
+            .Where(r => r.MinBuild is { } b && b <= platform.Build && VersionOf(r.Row.Version, r.Row.Title) == version)
+            .OrderByDescending(r => r.Row.LastUpdated)
+            .FirstOrDefault();
+        if (row.Row is null || await DetailsAsync(row.Row.UpdateId, cancellationToken).ConfigureAwait(false) is not { } details)
+        {
+            return null;
+        }
+
+        return ToCandidate(details, row.Row, row.MinBuild) is { } candidate
+            && candidate.Version == version
+            && candidate.HardwareIds.Contains(hardwareId, StringComparer.OrdinalIgnoreCase)
+            && (candidate.Architectures.Count == 0 || candidate.Architectures.Contains(platform.Architecture, StringComparer.OrdinalIgnoreCase))
+            ? candidate
+            : null;
     }
 
     /// <summary>

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
+using DriverLift.Core.Drivers;
 
 namespace DriverLift.Sources.MicrosoftCatalog;
 
@@ -169,6 +170,93 @@ internal static partial class CatalogParser
             hardwareIds);
     }
 
+    /// <summary>
+    /// Reads the files of one update from the download dialog. The page carries them in a script block
+    /// (<c>downloadInformation[0].files[i].url = '...'</c>, <c>.digest</c> = SHA-1, <c>.sha256</c> = SHA-256, both
+    /// base64, <c>.fileName</c>; recorded 2026-11-29). WHY so strict (one update, HTTPS, allowlisted host, SHA-256
+    /// required, file name equal to the URL's last segment): this decides what gets downloaded and later installed
+    /// with admin rights, so anything unexpected fails instead of being guessed.
+    /// </summary>
+    public static IReadOnlyList<PackageDownload> ParseDownloadDialog(string html, Guid updateId)
+    {
+        ArgumentNullException.ThrowIfNull(html);
+        var updates = DownloadUpdateId().Matches(html);
+        if (updates.Count != 1
+            || updates[0].Groups["u"].Value != "0"
+            || !Guid.TryParse(updates[0].Groups["v"].ValueSpan, out var pageId)
+            || pageId != updateId)
+        {
+            throw new SourceException($"Microsoft Update Catalog download dialog for {updateId} does not describe exactly that one update.");
+        }
+
+        var files = new SortedDictionary<int, Dictionary<string, string>>();
+        foreach (Match m in DownloadFileField().Matches(html))
+        {
+            if (m.Groups["u"].Value != "0")
+            {
+                throw new SourceException($"Microsoft Update Catalog download dialog for {updateId} lists files of another update.");
+            }
+
+            int index = int.Parse(m.Groups["f"].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture);
+            if (!files.TryGetValue(index, out var fields))
+            {
+                fields = new Dictionary<string, string>(StringComparer.Ordinal);
+                files[index] = fields;
+            }
+
+            if (!fields.TryAdd(m.Groups["k"].Value, m.Groups["v"].Value))
+            {
+                throw new SourceException($"Microsoft Update Catalog download dialog for {updateId} repeats '{m.Groups["k"].Value}' for file {index}.");
+            }
+        }
+
+        if (files.Count == 0)
+        {
+            throw new SourceException($"Microsoft Update Catalog download dialog for {updateId} lists no files.");
+        }
+
+        return files.Values.Select(f => ToDownload(f, updateId)).ToList();
+    }
+
+    private static PackageDownload ToDownload(Dictionary<string, string> fields, Guid updateId)
+    {
+        string Field(string key) =>
+            fields.TryGetValue(key, out var v) && v.Length > 0
+                ? v
+                : throw new SourceException($"Microsoft Update Catalog download for {updateId} has no '{key}'.");
+
+        if (!Uri.TryCreate(Field("url"), UriKind.Absolute, out var url)
+            || url.Scheme != Uri.UriSchemeHttps
+            || !url.IsDefaultPort
+            || url.UserInfo.Length > 0
+            || !MicrosoftUpdateCatalogSource.DownloadHosts.Contains(url.Host))
+        {
+            throw new SourceException($"Microsoft Update Catalog download for {updateId} points to a URL that is not allowed: {Field("url")}");
+        }
+
+        string fileName = Field("fileName");
+        string lastSegment = Uri.UnescapeDataString(url.Segments[^1]);
+        if (fileName.Length > 255
+            || fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+            || fileName.Trim('.').Length == 0
+            || !string.Equals(fileName, lastSegment, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new SourceException($"Microsoft Update Catalog download for {updateId} has an unexpected file name: {fileName}");
+        }
+
+        byte[] sha256 = Digest(Field("sha256"), 32, updateId);
+        byte[]? sha1 = fields.TryGetValue("digest", out var d) && d.Length > 0 ? Digest(d, 20, updateId) : null;
+        return new PackageDownload(url, fileName, sha256, sha1);
+    }
+
+    private static byte[] Digest(string base64, int length, Guid updateId)
+    {
+        var bytes = new byte[length];
+        return Convert.TryFromBase64String(base64, bytes, out int written) && written == length
+            ? bytes
+            : throw new SourceException($"Microsoft Update Catalog download for {updateId} has an unreadable {length * 8}-bit digest.");
+    }
+
     /// <summary>Catalog dates are US format, e.g. <c>4/13/2026</c>.</summary>
     internal static DateOnly? ParseDate(string text) =>
         DateOnly.TryParseExact(text, "M/d/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
@@ -206,6 +294,18 @@ internal static partial class CatalogParser
 
     [GeneratedRegex("""<div style="padding-bottom: 0.3em;">(?<v>[^<]*)</div>""", RegexOptions.CultureInvariant, RegexTimeoutMs)]
     private static partial Regex HardwareIdItem();
+
+    [GeneratedRegex(
+        """downloadInformation\[(?<u>\d{1,3})\]\.updateID\s*=\s*'(?<v>[^'\\\r\n]*)';""",
+        RegexOptions.CultureInvariant,
+        RegexTimeoutMs)]
+    private static partial Regex DownloadUpdateId();
+
+    [GeneratedRegex(
+        """downloadInformation\[(?<u>\d{1,3})\]\.files\[(?<f>\d{1,3})\]\.(?<k>url|digest|sha256|fileName)\s*=\s*'(?<v>[^'\\\r\n]*)';""",
+        RegexOptions.CultureInvariant,
+        RegexTimeoutMs)]
+    private static partial Regex DownloadFileField();
 
     [GeneratedRegex("<[^>]*>", RegexOptions.CultureInvariant, RegexTimeoutMs)]
     private static partial Regex Tag();

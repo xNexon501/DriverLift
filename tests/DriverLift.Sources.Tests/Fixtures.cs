@@ -19,6 +19,11 @@ internal static class Fixtures
 
     public static string DetailsAx210 => Catalog($"details-{Ax210UpdateId}.html");
 
+    public const string DalUpdateId = "d3843c72-2bc0-451b-8bc7-05a114b78447";
+
+    /// <summary>Download dialog of the Intel DAL 1.46.2024.221 package, recorded 2026-11-29.</summary>
+    public static string DownloadDialogDal => Catalog($"downloaddialog-{DalUpdateId}.html");
+
     /// <summary>What the catalog answers while it rate-limits a client.</summary>
     public static string SearchBusy => Catalog("search-busy.html");
 
@@ -47,15 +52,20 @@ internal sealed class FakeHandler(Func<Uri, HttpResponseMessage> respond) : Http
 {
     public List<Uri> Requests { get; } = [];
 
+    /// <summary>Method and form body (null without one) of every request, in order.</summary>
+    public List<(HttpMethod Method, string? Body)> Sent { get; } = [];
+
     public static HttpResponseMessage Html(string html) => new(HttpStatusCode.OK) { Content = new StringContent(html) };
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        string? body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         lock (Requests)
         {
             Requests.Add(request.RequestUri!);
+            Sent.Add((request.Method, body));
         }
 
-        return Task.FromResult(respond(request.RequestUri!));
+        return respond(request.RequestUri!);
     }
 }

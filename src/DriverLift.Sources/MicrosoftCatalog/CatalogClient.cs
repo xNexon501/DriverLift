@@ -72,7 +72,27 @@ internal sealed class CatalogClient : IDisposable
     /// cached only after <paramref name="parse"/> succeeded, so a broken or "busy" page is never served again.
     /// </summary>
     /// <exception cref="SourceQuotaException">The request budget is used up, or the catalog answered "busy".</exception>
-    public async Task<T> GetAsync<T>(string relativeUrl, Func<string, T> parse, CancellationToken cancellationToken)
+    public Task<T> GetAsync<T>(string relativeUrl, Func<string, T> parse, CancellationToken cancellationToken) =>
+        SendAsync(relativeUrl, form: null, parse, cancellationToken);
+
+    /// <summary>
+    /// Posts a form to <paramref name="relativeUrl"/> and parses the answer. Never cached: the download dialog
+    /// decides what gets installed, and the response cache lives in a folder a standard user can write to.
+    /// Counts against the same request budget as pages.
+    /// </summary>
+    /// <exception cref="SourceQuotaException">The request budget is used up, or the catalog answered "busy".</exception>
+    public Task<T> PostFormAsync<T>(
+        string relativeUrl,
+        IReadOnlyList<KeyValuePair<string, string>> form,
+        Func<string, T> parse,
+        CancellationToken cancellationToken) =>
+        SendAsync(relativeUrl, form, parse, cancellationToken);
+
+    private async Task<T> SendAsync<T>(
+        string relativeUrl,
+        IReadOnlyList<KeyValuePair<string, string>>? form,
+        Func<string, T> parse,
+        CancellationToken cancellationToken)
     {
         var uri = new Uri(BaseUri, relativeUrl);
         if (uri.Scheme != Uri.UriSchemeHttps || !string.Equals(uri.Host, Host, StringComparison.OrdinalIgnoreCase))
@@ -80,8 +100,11 @@ internal sealed class CatalogClient : IDisposable
             throw new SourceException($"Refusing a non-allowlisted URL: {uri}");
         }
 
-        string key = uri.AbsoluteUri;
-        if (_cache is not null && _cache.TryGet(key, out string cached))
+        var cache = form is null ? _cache : null;
+        string key = form is null
+            ? uri.AbsoluteUri
+            : $"{uri.AbsoluteUri} POST {string.Join('&', form.Select(p => $"{Uri.EscapeDataString(p.Key)}={Uri.EscapeDataString(p.Value)}"))}";
+        if (cache is not null && cache.TryGet(key, out string cached))
         {
             try
             {
@@ -99,7 +122,7 @@ internal sealed class CatalogClient : IDisposable
             throw new CatalogRequestSkippedException($"Microsoft Update Catalog request skipped for now (busy page twice in a row, or no longer served): {uri}");
         }
 
-        string html = await FetchAsync(uri, cancellationToken).ConfigureAwait(false);
+        string html = await FetchAsync(uri, form, cancellationToken).ConfigureAwait(false);
         if (Read(CatalogParser.IsBusyPage, html, uri))
         {
             // WHY no retry: busy answers count against the quota, so retrying keeps the block alive.
@@ -112,11 +135,11 @@ internal sealed class CatalogClient : IDisposable
 
         T result = Read(parse, html, uri);
         _quota.MarkAnswered(key);
-        _cache?.Set(key, html);
+        cache?.Set(key, html);
         return result;
     }
 
-    private async Task<string> FetchAsync(Uri uri, CancellationToken cancellationToken)
+    private async Task<string> FetchAsync(Uri uri, IReadOnlyList<KeyValuePair<string, string>>? form, CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -130,13 +153,19 @@ internal sealed class CatalogClient : IDisposable
                     throw new SourceQuotaException("Microsoft Update Catalog request budget used up for now.");
                 }
 
-                _log?.Invoke($"GET {uri}");
+                _log?.Invoke($"{(form is null ? "GET" : "POST")} {uri}");
                 try
                 {
                     // WHY our own deadline: with ResponseHeadersRead, HttpClient.Timeout only covers the headers.
                     using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                     deadline.CancelAfter(_timeout);
-                    using var response = await _http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, deadline.Token).ConfigureAwait(false);
+                    using var request = new HttpRequestMessage(form is null ? HttpMethod.Get : HttpMethod.Post, uri);
+                    if (form is not null)
+                    {
+                        request.Content = new FormUrlEncodedContent(form);
+                    }
+
+                    using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token).ConfigureAwait(false);
                     if (response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable)
                     {
                         // WHY like a busy page: both mean "back off", and as per-device errors they would
