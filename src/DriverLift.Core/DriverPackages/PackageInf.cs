@@ -115,10 +115,14 @@ public sealed record PackageInf(
     /// <summary>A path inside the package, relative to its root. Anything that would leave the package throws.</summary>
     private static string PackagePath(string baseDir, string relative)
     {
-        string combined = Normalize(Path.Combine(baseDir, Trim(relative)));
-        var parts = combined.Split('\\');
-        if (combined.Length == 0 || Path.IsPathRooted(combined) || combined.Contains(':', StringComparison.Ordinal)
-            || parts.Any(p => p is "" or "." or ".."))
+        string raw = Normalize(Path.Combine(baseDir, Trim(relative)));
+
+        // WHY drop "." and empty parts: disk paths like ".\" or "x64\.\" are common in real INFs and stay inside
+        // the package. ".." is never resolved, it is refused.
+        var parts = raw.Split('\\').Where(p => p is not ("" or ".")).ToArray();
+        string combined = string.Join('\\', parts);
+        if (combined.Length == 0 || Path.IsPathRooted(raw) || raw.Contains(':', StringComparison.Ordinal)
+            || parts.Contains(".."))
         {
             throw new InfFormatException($"INF refers to a file outside the package: '{relative}'");
         }

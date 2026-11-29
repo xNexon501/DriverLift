@@ -99,8 +99,17 @@ public class PackageCheckTests
     [InlineData("..\\..\\Windows\\System32\\evil.sys = 1")]
     [InlineData("evil.sys = 1,..\\..")]
     [InlineData("evil.sys = 1,C:\\Windows")]
+    [InlineData("evil.sys = 1,.\\..\\..")]
+    [InlineData("evil.sys = 1,x64\\.\\..\\..\\..")]
     public void Read_FileOutsideThePackage_Throws(string files) =>
         Assert.Throws<InfFormatException>(() => Read(Inf(files: files)));
+
+    [Theory]
+    [InlineData("Netwtw.sys = 1,.", "drivers\\Netwtw.sys")]
+    [InlineData("Netwtw.sys = 1,.\\x64", "drivers\\x64\\Netwtw.sys")]
+    [InlineData("Netwtw.sys = 1,x64\\.\\", "drivers\\x64\\Netwtw.sys")]
+    public void Read_DotSegments_StayInsideThePackage(string files, string expected) =>
+        Assert.Equal([expected], Read(Inf(files: files)).SourceFiles);
 
     [Fact]
     public void Choose_MatchingPackage_ReRanksOnTheSameId()
