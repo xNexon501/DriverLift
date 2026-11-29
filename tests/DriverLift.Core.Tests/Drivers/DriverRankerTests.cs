@@ -108,6 +108,49 @@ public class DriverRankerTests
         Assert.Equal(RejectReason.NoIdMatch, Assert.Single(result.Rejected).Reason);
     }
 
+    // Intel ME Interface on the dev PC: driver 2603.9.4.0 (2026-01-13) matched on the compatible ID
+    // PCI\VEN_8086&DEV_43E0, the form Intel's INF uses.
+    private const string MeiDev = "PCI\\VEN_8086&DEV_43E0";
+
+    private static Device Mei() => FixtureDumps.DeviceWithHardwareId(_devPc.Value, "PCI\\VEN_8086&DEV_43E0&SUBSYS_1C3A1458");
+
+    [Fact]
+    public void Fixture_Mei_MatchedOnACompatibleId()
+    {
+        var device = Mei();
+
+        Assert.Equal(MeiDev, device.Driver!.MatchingDeviceId);
+        Assert.Equal(device.HardwareIds.Count + 1, DriverRanker.InstalledMatchIndex(device));
+        Assert.Equal(MeiDev, DriverRanker.UsableIds(device)[^1]);
+    }
+
+    [Fact]
+    public void InstalledCompatibleMatch_NewerDriverForThatIdIsOffered()
+    {
+        var result = DriverRanker.Check(Mei(), _win11, [Candidate("2626.1.0.0", "2026-06-30", ids: [MeiDev])]);
+
+        Assert.Equal(UpdateStatus.UpdateAvailable, result.Status);
+        Assert.Equal(MeiDev, result.Best!.MatchedId);
+    }
+
+    [Fact]
+    public void InstalledCompatibleMatch_SameVersionIsUpToDate()
+    {
+        var result = DriverRanker.Check(Mei(), _win11, [Candidate("2603.9.4.0", "2026-01-13", ids: [MeiDev])]);
+
+        Assert.Equal(UpdateStatus.UpToDate, result.Status);
+    }
+
+    [Fact]
+    public void InstalledCompatibleMatch_LessSpecificCompatibleIdsStayUnusable()
+    {
+        // PCI\VEN_8086&CC_078000 comes after the installed match: a class-wide driver, never an upgrade.
+        var result = DriverRanker.Check(Mei(), _win11, [Candidate("9999.0.0.0", "2026-10-01", ids: ["PCI\\VEN_8086&CC_078000", "PCI\\VEN_8086"])]);
+
+        Assert.Equal(UpdateStatus.NotFound, result.Status);
+        Assert.Equal(RejectReason.NoIdMatch, Assert.Single(result.Rejected).Reason);
+    }
+
     [Fact]
     public void CompatibleIdMatch_UsedForDeviceWithoutDriver()
     {

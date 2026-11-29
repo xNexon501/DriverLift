@@ -107,15 +107,23 @@ public static class DriverRanker
     }
 
     /// <summary>
-    /// Hardware IDs, most specific first. Compatible IDs only when the device has no working driver:
-    /// a compatible-ID driver is a generic fallback, never an upgrade over a real one.
+    /// Hardware IDs, then compatible IDs, most specific first. All compatible IDs only when the device has
+    /// no working driver: a compatible-ID driver is a generic fallback, never an upgrade over a real one.
+    /// WHY compatible IDs down to the installed match: many vendor INFs (Intel chipset and ME, AMD) list
+    /// the plain <c>PCI\VEN_x&amp;DEV_y</c>, which Windows reports as a compatible ID. Without it, a newer
+    /// version of the very driver that is installed could never match.
     /// </summary>
     public static IReadOnlyList<string> UsableIds(Device device)
     {
+        ArgumentNullException.ThrowIfNull(device);
         var ids = new List<string>(device.HardwareIds);
         if (device.Driver is null || device.ProblemCode == ProblemCodes.FailedInstall)
         {
             ids.AddRange(device.CompatibleIds);
+        }
+        else if (InstalledMatchIndex(device) is { } installed && installed >= device.HardwareIds.Count)
+        {
+            ids.AddRange(device.CompatibleIds.Take(installed - device.HardwareIds.Count + 1));
         }
 
         return ids;
