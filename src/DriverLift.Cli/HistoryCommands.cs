@@ -11,7 +11,26 @@ namespace DriverLift.Cli;
 /// <summary><c>driverlift history</c> and <c>driverlift rollback &lt;id&gt;</c>.</summary>
 internal static class HistoryCommands
 {
-    private static string HistoryPath => Path.Combine(SecureDirectory.Root, "history", "history.json");
+    /// <summary>
+    /// Opens the history file through <see cref="SecureDirectory.Ensure"/> (admin-only, not a link) and loads it.
+    /// WHY checked: rollback installs whatever an entry points at, so the file must be one only admins could write.
+    /// Prints the problem and returns null when the folder or the file can't be trusted or read.
+    /// </summary>
+    internal static InstallHistory? LoadHistory(out string path)
+    {
+        path = "";
+        try
+        {
+            path = Path.Combine(SecureDirectory.Ensure("history").FullName, "history.json");
+            return InstallHistory.Load(path);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or System.Text.Json.JsonException or IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"Error: the install history can't be read: {ex.Message}");
+            Console.Error.WriteLine("Nothing was changed. Move the file away (or delete it) to start a new history.");
+            return null;
+        }
+    }
 
     public static int History(string[] options)
     {
@@ -34,7 +53,11 @@ internal static class HistoryCommands
             return 4;
         }
 
-        var history = InstallHistory.Load(HistoryPath);
+        if (LoadHistory(out _) is not { } history)
+        {
+            return 2;
+        }
+
         if (json)
         {
             Console.WriteLine(history.Serialize());
@@ -93,7 +116,18 @@ internal static class HistoryCommands
             return 4;
         }
 
-        var history = InstallHistory.Load(HistoryPath);
+        using var runLock = RunLock.TryTake();
+        if (runLock is null)
+        {
+            Console.Error.WriteLine(RunLock.HeldMessage);
+            return 2;
+        }
+
+        if (LoadHistory(out string historyPath) is not { } history)
+        {
+            return 2;
+        }
+
         var entry = history.Entries.FirstOrDefault(e => e.Id == id);
         if (entry is not { Result: InstallResult.Installed or InstallResult.RebootRequired })
         {
@@ -113,7 +147,7 @@ internal static class HistoryCommands
         {
             inf = entry.BackupFolder is { } folder ? FindBackupInf(folder, oldVersion) : DriverBackup.DriverStoreInf(entry.Old.InfName);
         }
-        catch (Exception ex) when (ex is IOException or InfFormatException or System.ComponentModel.Win32Exception)
+        catch (Exception ex) when (ex is IOException or InfFormatException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
         {
             Console.Error.WriteLine($"Error: the old driver can't be found: {ex.Message}");
             return 2;
@@ -164,7 +198,7 @@ internal static class HistoryCommands
             Message = message,
             RestorePoint = null,
         };
-        history.Add(rollback).Save(HistoryPath);
+        history.Add(rollback).Save(historyPath);
 
         Console.WriteLine(result == InstallResult.RolledBack
             ? $"Rolled back to {entry.Old.Version}." + (attempt.RebootRequired ? " Restart Windows to finish." : "")
@@ -175,7 +209,12 @@ internal static class HistoryCommands
     /// <summary>The INF in the backup folder whose DriverVer is the old version (exactly one).</summary>
     private static string? FindBackupInf(string folder, DriverVersion version)
     {
-        var matches = Directory.EnumerateFiles(Path.Combine(DriverBackup.Root, folder), "*.inf")
+        if (DriverBackup.OpenEntry(folder) is not { } dir)
+        {
+            return null;
+        }
+
+        var matches = Directory.EnumerateFiles(dir.FullName, "*.inf")
             .Where(f => DriverInf.Load(f).DriverVersion == version)
             .ToList();
         return matches.Count == 1 ? matches[0] : null;

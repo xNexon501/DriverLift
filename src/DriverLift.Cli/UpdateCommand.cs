@@ -21,9 +21,6 @@ namespace DriverLift.Cli;
 /// </summary>
 internal static class UpdateCommand
 {
-    private const string HistoryFolder = "history";
-    private const string HistoryFile = "history.json";
-
     public static async Task<int> RunAsync(string[] options)
     {
         var deviceIds = new List<string>();
@@ -66,13 +63,16 @@ internal static class UpdateCommand
             Console.Error.WriteLine("Warning: COM security was already set; creating a restore point may fail.");
         }
 
-        // WHY a machine-wide lock: two runs would install at the same time and double the catalog request rate.
-        // A lock file and not a Mutex: a Mutex must be released by the thread that took it, and the run continues
-        // on other threads after each await.
-        using var runLock = TryLock();
+        using var runLock = RunLock.TryTake();
         if (runLock is null)
         {
-            Console.Error.WriteLine("Error: another 'driverlift update' is running.");
+            Console.Error.WriteLine(RunLock.HeldMessage);
+            return 2;
+        }
+
+        // WHY before the check: a history file that can't be read must stop the run before anything is downloaded.
+        if (HistoryCommands.LoadHistory(out string historyPath) is not { } history)
+        {
             return 2;
         }
 
@@ -85,7 +85,8 @@ internal static class UpdateCommand
 
         try
         {
-            return await UpdateAsync(deviceIds.Count > 0 ? deviceIds : null, yes, skipRestorePoint, json, CheckCommand.Log(verbose), cancel.Token).ConfigureAwait(false);
+            var run = new RunOptions(deviceIds.Count > 0 ? deviceIds : null, yes, skipRestorePoint, json, CheckCommand.Log(verbose));
+            return await UpdateAsync(run, history, historyPath, cancel.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -95,22 +96,9 @@ internal static class UpdateCommand
         }
     }
 
-    /// <summary>An exclusively opened lock file in the admin-only work folder, or null when another run holds it.</summary>
-    private static FileStream? TryLock()
-    {
-        string path = Path.Combine(SecureDirectory.Ensure("work").FullName, "update.lock");
-        try
-        {
-            return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-    }
+    private sealed record RunOptions(IReadOnlyCollection<string>? DeviceIds, bool Yes, bool SkipRestorePoint, bool Json, Action<string>? Log);
 
-    private static async Task<int> UpdateAsync(
-        IReadOnlyCollection<string>? deviceIds, bool yes, bool skipRestorePoint, bool json, Action<string>? log, CancellationToken ct)
+    private static async Task<int> UpdateAsync(RunOptions options, InstallHistory history, string historyPath, CancellationToken ct)
     {
         var dump = CheckCommand.TakeDump();
         if (TargetPlatform.FromSystemInfo(dump.System) is not { } platform)
@@ -119,8 +107,9 @@ internal static class UpdateCommand
             return 2;
         }
 
-        var check = await CheckCommand.CheckAsync(dump, platform, fromDump: false, log, ct).ConfigureAwait(false);
-        var plan = InstallPlan.Select(check.Results.Select(r => r.Check).OfType<DeviceUpdateCheck>(), deviceIds, out var unknown);
+        var check = await CheckCommand.CheckAsync(dump, platform, fromDump: false, options.Log, ct).ConfigureAwait(false);
+        bool incomplete = PrintCheckGaps(check);
+        var plan = InstallPlan.Select(check.Results.Select(r => r.Check).OfType<DeviceUpdateCheck>(), options.DeviceIds, out var unknown);
         foreach (string id in unknown)
         {
             Console.Error.WriteLine($"Warning: no update for device '{id}'.");
@@ -128,12 +117,12 @@ internal static class UpdateCommand
 
         if (plan.Count == 0)
         {
-            Console.WriteLine("Nothing to install.");
+            Console.WriteLine(incomplete ? "Nothing to install among the devices that could be checked." : "Nothing to install.");
             return unknown.Count > 0 ? 1 : 0;
         }
 
-        PrintPlan(plan, check.Results.Count(r => r.Check is { Status: UpdateStatus.UpdateAvailable, ManualOnly: true }), deviceIds is null);
-        if (!yes && !Confirm($"Install {plan.Count} driver update(s)?"))
+        PrintPlan(plan, check.Results.Count(r => r.Check is { Status: UpdateStatus.UpdateAvailable, ManualOnly: true }), options.DeviceIds is null);
+        if (!options.Yes && !Confirm($"Install {plan.Count} driver update(s)?"))
         {
             Console.WriteLine("Nothing installed.");
             return 0;
@@ -142,8 +131,8 @@ internal static class UpdateCommand
         var run = SecureDirectory.CreateUnique("work");
         try
         {
-            var prepared = await PrepareAsync(plan, platform, run.FullName, log, ct).ConfigureAwait(false);
-            return Install(prepared, platform, skipRestorePoint, json);
+            var prepared = await PrepareAsync(plan, platform, run.FullName, options.Log, ct).ConfigureAwait(false);
+            return Install(prepared, history, historyPath, options, ct);
         }
         finally
         {
@@ -239,11 +228,35 @@ internal static class UpdateCommand
         return (recheck, Guid.Parse(exact.Id));
     }
 
-    private static int Install(List<Prepared> prepared, TargetPlatform platform, bool skipRestorePoint, bool json)
+    /// <summary>
+    /// Tells what the check could not cover, so an empty or short plan doesn't read as "everything is up to date".
+    /// True when something was left out.
+    /// </summary>
+    private static bool PrintCheckGaps(CheckCommand.CheckRun check)
     {
-        var historyDir = SecureDirectory.Ensure(HistoryFolder);
-        string historyPath = Path.Combine(historyDir.FullName, HistoryFile);
-        var history = InstallHistory.Load(historyPath);
+        foreach (string note in check.Notes)
+        {
+            Console.Error.WriteLine($"Note: {note}");
+        }
+
+        int failed = check.Results.Count(r => r.Error is not null);
+        int notChecked = check.Results.Count(r => r.NotChecked);
+        if (failed > 0)
+        {
+            Console.Error.WriteLine($"Note: the check failed for {failed} device(s); 'driverlift check' lists them.");
+        }
+
+        if (notChecked > 0)
+        {
+            Console.Error.WriteLine($"Note: {notChecked} device(s) were not checked this time (catalog request limit); run again later.");
+        }
+
+        return check.WuaFailed || failed > 0 || notChecked > 0;
+    }
+
+    private static int Install(List<Prepared> prepared, InstallHistory history, string historyPath, RunOptions options, CancellationToken ct)
+    {
+        bool json = options.Json;
         var thisRun = new List<HistoryEntry>();
 
         void Record(HistoryEntry entry)
@@ -259,8 +272,22 @@ internal static class UpdateCommand
             Record(Entry(history, p.Check.Device, p.Check.Best!, p.Source, null, InstallResult.Failed, p.Error, null));
         }
 
+        void RecordNotInstalled(IEnumerable<Prepared> items, string reason, RestorePointHandle? point)
+        {
+            foreach (var p in items)
+            {
+                Record(Entry(history, p.Check.Device, p.Package!.Offer, p.Source, null, InstallResult.Failed, reason, point));
+            }
+        }
+
+        if (ct.IsCancellationRequested)
+        {
+            RecordNotInstalled(ready, "cancelled, not installed", null);
+            return Cancelled(thisRun, json);
+        }
+
         RestorePointHandle? restorePoint = null;
-        if (ready.Count > 0 && !skipRestorePoint)
+        if (ready.Count > 0 && !options.SkipRestorePoint)
         {
             Console.Error.WriteLine("Creating a restore point...");
             var (result, handle, error) = RestorePoint.Begin($"{ProductInfo.Name}: driver updates");
@@ -275,23 +302,49 @@ internal static class UpdateCommand
                 Console.Error.WriteLine(result == RestorePointResult.Disabled
                     ? $"Error: {error}, so no restore point can be created. Nothing was installed. Turn System Restore on, or run again with --skip-restore-point."
                     : $"Error: could not create a restore point ({error}). Nothing was installed. Run again with --skip-restore-point to install without one.");
-                foreach (var p in ready)
-                {
-                    Record(Entry(history, p.Check.Device, p.Package!.Offer, p.Source, null, InstallResult.Failed, "no restore point", null));
-                }
-
+                RecordNotInstalled(ready, "no restore point", null);
                 return Finish(thisRun, json, 3);
             }
 
             restorePoint = handle;
         }
 
-        for (int i = 0; i < ready.Count; i++)
+        bool cancelled = false;
+        try
         {
-            var p = ready[i];
+            for (int i = 0; i < ready.Count; i++)
+            {
+                // WHY here and not inside an install: a PnP install can't be stopped halfway, so Ctrl+C takes
+                // effect between packages.
+                if (ct.IsCancellationRequested)
+                {
+                    RecordNotInstalled(ready.Skip(i), "cancelled, not installed", restorePoint);
+                    cancelled = true;
+                    break;
+                }
+
+                InstallOne(ready[i], i, ready.Count);
+            }
+        }
+        finally
+        {
+            // WHY finally: a point this run began must be closed even when something above throws, or System
+            // Restore keeps it open and may drop it.
+            if (restorePoint is { CreatedHere: true } && !RestorePoint.End(restorePoint))
+            {
+                Console.Error.WriteLine("Warning: could not close the restore point.");
+            }
+        }
+
+        return cancelled
+            ? Cancelled(thisRun, json)
+            : Finish(thisRun, json, thisRun.All(e => e.Result is InstallResult.Installed or InstallResult.RebootRequired or InstallResult.KeptCurrent) ? 0 : 3);
+
+        void InstallOne(Prepared p, int index, int count)
+        {
             var device = p.Check.Device;
             var package = p.Package!;
-            Console.Error.WriteLine($"[{i + 1}/{ready.Count}] Installing {device.DisplayName} {package.Offer.Candidate.Version}...");
+            Console.Error.WriteLine($"[{index + 1}/{count}] Installing {device.DisplayName} {package.Offer.Candidate.Version}...");
             string entryId = history.NewId(DateTimeOffset.Now);
             string? backup;
             try
@@ -302,7 +355,7 @@ internal static class UpdateCommand
             {
                 // WHY skip: without a backup there would be no way back for this device.
                 Record(Entry(history, device, package.Offer, p.Source, null, InstallResult.Failed, $"backup failed, not installed: {ex.Message}", restorePoint));
-                continue;
+                return;
             }
 
             var attempt = DriverInstaller.Update(package.Offer.MatchedId, package.InfPath);
@@ -319,13 +372,13 @@ internal static class UpdateCommand
             };
             Record(Entry(history, device, package.Offer, p.Source, backup, result, message, restorePoint, entryId));
         }
+    }
 
-        if (restorePoint is { CreatedHere: true } && !RestorePoint.End(restorePoint))
-        {
-            Console.Error.WriteLine("Warning: could not close the restore point.");
-        }
-
-        return Finish(thisRun, json, thisRun.All(e => e.Result is InstallResult.Installed or InstallResult.RebootRequired or InstallResult.KeptCurrent) ? 0 : 3);
+    private static int Cancelled(List<HistoryEntry> entries, bool json)
+    {
+        Finish(entries, json, 130);
+        Console.Error.WriteLine("Cancelled. Nothing more will be installed.");
+        return 130;
     }
 
     private static HistoryEntry Entry(
