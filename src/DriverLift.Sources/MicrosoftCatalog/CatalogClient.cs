@@ -67,7 +67,7 @@ internal sealed class CatalogClient : IDisposable
             MaxResponseContentBufferSize = MaxResponseBytes,
         };
 
-        // A plain product token: no machine, user or contact details (no telemetry, PLAN.md section 2).
+        // A plain product token: no machine, user or contact details (no telemetry).
         _http.DefaultRequestHeaders.UserAgent.ParseAdd($"{ProductInfo.Name}/{ProductInfo.Version}");
         _cache = cache;
         _minInterval = minInterval ?? DefaultMinInterval;

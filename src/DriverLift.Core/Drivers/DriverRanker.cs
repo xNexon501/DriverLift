@@ -4,8 +4,9 @@ using DriverLift.Core.Inf;
 namespace DriverLift.Core.Drivers;
 
 /// <summary>
-/// Decides whether any candidate is a safe update for a device. Rules: PLAN.md section 5,
-/// "Stage 2 decisions". Pure logic: no I/O, no network.
+/// Decides whether any candidate is a safe update for a device. A candidate must match one of the device's
+/// IDs at least as specifically as the installed driver, fit the architecture and OS build, and be newer
+/// (never a downgrade); each rejection keeps its <see cref="RejectReason"/>. Pure logic: no I/O, no network.
 /// </summary>
 public static class DriverRanker
 {

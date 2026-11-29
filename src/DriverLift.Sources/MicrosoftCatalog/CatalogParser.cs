@@ -27,7 +27,7 @@ internal sealed record CatalogUpdateDetails(
     IReadOnlyList<string> HardwareIds);
 
 /// <summary>
-/// Extracts data from catalog HTML by the page's stable element ids (PLAN.md section 5, Stage 2 decisions).
+/// Extracts data from catalog HTML by the page's stable element ids.
 /// WHY no HTML library: the pages are machine-generated with fixed ids, and a few bounded regexes
 /// (with match timeouts) are a smaller attack surface than a full HTML parser on untrusted input.
 /// Anything unexpected throws <see cref="SourceException"/>: a silent partial parse could hide updates.

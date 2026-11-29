@@ -15,7 +15,7 @@ public static class SystemInfoReader
         using var current = hklm.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
 
         // WHY the BIOS key instead of parsing SMBIOS tables: Windows fills it from SMBIOS at boot.
-        // The serial number is intentionally not read (PLAN.md section 4).
+        // The serial number is intentionally not read: it identifies the unit, and dumps may become public.
         using var bios = hklm.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS");
 
         // Environment.OSVersion reports the real version on .NET 5+ (no manifest compatibility shims).

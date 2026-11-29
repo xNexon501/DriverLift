@@ -6,7 +6,7 @@ namespace DriverLift.Core.Hardware;
 
 /// <summary>
 /// Removes data that identifies a specific unit or person from a dump, so dumps from other people can live
-/// in the public repo (PLAN.md section 4). Hardware and compatible IDs stay: they identify the hardware
+/// in the public repo. Hardware and compatible IDs stay: they identify the hardware
 /// model, which is exactly what driver matching tests need.
 /// </summary>
 public static partial class DumpAnonymizer

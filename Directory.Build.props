@@ -13,7 +13,7 @@
     <Copyright>Copyright (C) 2026 DriverLift contributors. Licensed under GPLv3.</Copyright>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
 
-    <!-- Reproducible builds (PLAN.md section 13): normalized paths in PDBs when built in CI. -->
+    <!-- Reproducible builds: normalized paths in PDBs when built in CI. -->
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>

@@ -5,7 +5,7 @@ using DriverLift.Core.Inf;
 namespace DriverLift.Sources;
 
 /// <summary>
-/// An official driver source (PLAN.md section 5). Returns what it offers for a device; deciding whether
+/// An official driver source (Microsoft or the hardware vendor, never a third-party driver pack). Returns what it offers for a device; deciding whether
 /// an offer is a safe update is <see cref="DriverRanker"/>'s job, not the source's.
 /// </summary>
 public interface IDriverSource

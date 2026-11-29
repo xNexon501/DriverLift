@@ -5,7 +5,7 @@ namespace DriverLift.Sources.MicrosoftCatalog;
 /// <summary>
 /// Maps Microsoft Update Catalog product names ("Windows 11 Client, version 24H2 and later, Servicing Drivers")
 /// to the lowest Windows build they cover. A product that isn't recognized maps to nothing, and a candidate
-/// with no recognized product is never offered (PLAN.md section 5, Stage 2 decisions).
+/// with no recognized product is never offered: an unknown product could mean an unsupported OS.
 /// </summary>
 internal static partial class CatalogProducts
 {

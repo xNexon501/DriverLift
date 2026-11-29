@@ -7,7 +7,7 @@ using DriverLift.Core.Inf;
 namespace DriverLift.Sources.MicrosoftCatalog;
 
 /// <summary>
-/// Microsoft Update Catalog (PLAN.md section 5, source #1). Searches by hardware ID, sorted newest first,
+/// Microsoft Update Catalog, the primary driver source. Searches by hardware ID, sorted newest first,
 /// then reads the details page of the most promising updates for their supported hardware IDs and
 /// architecture. Read-only: nothing is downloaded besides HTML pages.
 /// </summary>
