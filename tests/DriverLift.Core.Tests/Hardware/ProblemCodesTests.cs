@@ -20,6 +20,19 @@ public class ProblemCodesTests
         Assert.Equal("Code 999", ProblemCodes.Describe(999));
     }
 
+    [Theory]
+    [InlineData(28u, true)]
+    [InlineData(10u, true)]
+    [InlineData(52u, true)]
+    [InlineData(22u, false)]
+    [InlineData(43u, false)]
+    [InlineData(45u, false)]
+    [InlineData(null, false)]
+    public void IsDriverProblem_OnlyCodesFixedByADriver(uint? code, bool expected)
+    {
+        Assert.Equal(expected, ProblemCodes.IsDriverProblem(code));
+    }
+
     [Fact]
     public void Descriptions_UseOnlyAscii()
     {

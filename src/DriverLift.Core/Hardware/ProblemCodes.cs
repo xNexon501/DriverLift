@@ -54,6 +54,17 @@ public static class ProblemCodes
         [57] = "guest assignment failed",
     };
 
+    /// <summary>
+    /// Codes whose fix, per Microsoft Learn's per-code pages ("CM_PROB_..."), is to install, update or reinstall the
+    /// driver: 1, 10, 18, 28, 31, 37, 39, 40, 48, 52 (checked 2026-11-29). Not 22 (enable the device), 41 or 43
+    /// (reinstall the device), 45 (not connected) and the rest (resources, restart, hardware).
+    /// WHY a list and not "any problem code": a disabled or unplugged device must not show up as "missing a driver".
+    /// </summary>
+    private static readonly HashSet<uint> _driverProblems = [1, 10, 18, 28, 31, 37, 39, 40, 48, 52];
+
+    /// <summary>The device's problem is fixed by a (new) driver.</summary>
+    public static bool IsDriverProblem(uint? code) => code is { } c && _driverProblems.Contains(c);
+
     /// <summary>e.g. "Code 28: drivers are not installed".</summary>
     public static string Describe(uint code) =>
         _descriptions.TryGetValue(code, out var text) ? $"Code {code}: {text}" : $"Code {code}";
