@@ -82,12 +82,16 @@ public sealed class AmdInstallerFolder : IDisposable
     /// "delete access allows both delete and rename operations" (CreateFileW docs), so while this handle is open
     /// nobody can rename or delete the folder; and the open fails with a sharing violation when another program
     /// already holds it open with write or delete access, which a handle taken before our ACL change would keep.
+    /// WHY FILE_LIST_DIRECTORY: a handle that asks only for attributes or the security descriptor takes no part in
+    /// share checks ("access requests to attributes ... are not affected by this flag", CreateFileW docs), so its
+    /// share mode restricts nobody. Seen in a VM: with READ_ATTRIBUTES | READ_CONTROL alone the folder could still be
+    /// renamed while "pinned". Listing access is a data access and makes the share mode count.
     /// </summary>
     private static unsafe SafeFileHandle Pin(string root)
     {
         var handle = PInvoke.CreateFile(
             root,
-            (uint)(FILE_ACCESS_RIGHTS.FILE_READ_ATTRIBUTES | FILE_ACCESS_RIGHTS.READ_CONTROL),
+            (uint)(FILE_ACCESS_RIGHTS.FILE_LIST_DIRECTORY | FILE_ACCESS_RIGHTS.FILE_READ_ATTRIBUTES | FILE_ACCESS_RIGHTS.READ_CONTROL),
             FILE_SHARE_MODE.FILE_SHARE_READ,
             null,
             FILE_CREATION_DISPOSITION.OPEN_EXISTING,
