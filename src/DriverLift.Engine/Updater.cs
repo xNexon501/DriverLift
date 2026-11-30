@@ -111,18 +111,10 @@ public static class Updater
     /// <summary>History message of an item not installed because no restore point could be created.</summary>
     public const string NoRestorePointReason = "no restore point";
 
-    /// <summary>WHY retries: turning System Restore on returns before protection is fully on.</summary>
-    private const int RetriesAfterTurningOn = 5;
-
-    private static readonly TimeSpan _retryDelay = TimeSpan.FromSeconds(3);
-
     /// <summary>A downloaded package whose hash matched, not verified yet.</summary>
     private sealed record Fetched(DriverOffer Offer, string Cab, string Source);
 
     private sealed record Lookup(DriverOffer Offer, Guid UpdateId, string Source);
-
-    /// <param name="Stop">Set when the run must not install anything.</param>
-    private sealed record RestorePointStep(RestorePointHandle? Handle, UpdateStop? Stop = null, RestorePointResult? Result = null, string? Error = null);
 
     public static async Task<UpdateOutcome> RunAsync(
         IReadOnlyList<DeviceUpdateCheck> plan,
@@ -150,7 +142,7 @@ public static class Updater
             // WHY begun first: it can take a while, and it must exist before the first install; the downloads run
             // meanwhile.
             var firstVerified = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            restore = plan.Count == 0 ? Task.FromResult(new RestorePointStep(null)) : RestorePointAsync(options, firstVerified.Task, progress, stop.Token);
+            restore = plan.Count == 0 ? Task.FromResult(new RestorePointStep(null)) : RunRestorePoint.BeginAsync(options, "driver updates", firstVerified.Task, progress, stop.Token);
             downloads = ParallelDownloads.Start(
                 plan,
                 options.MaxParallelDownloads,
@@ -170,13 +162,9 @@ public static class Updater
                 await downloads.Completion.ConfigureAwait(false);
             }
 
-            if (restore is not null)
+            if (restore is not null && !await RunRestorePoint.EndAsync(restore).ConfigureAwait(false))
             {
-                await ((Task)restore).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-                if (restore.IsCompletedSuccessfully && restore.Result.Handle is { CreatedHere: true } point && !RestorePoint.End(point))
-                {
-                    progress?.Report(new RestorePointNotClosed());
-                }
+                progress?.Report(new RestorePointNotClosed());
             }
 
             // The installed packages are in the DriverStore now; the downloads are no longer needed.
@@ -432,99 +420,6 @@ public static class Updater
     }
 
     /// <summary>
-    /// Begins the run's restore point. When System Restore is off, asks the caller; with the user's consent turns it
-    /// on and tries again. Never throws for System Restore errors: they end up in the returned step.
-    /// </summary>
-    private static async Task<RestorePointStep> RestorePointAsync(UpdateOptions options, Task firstVerified, IProgress<UpdateEvent>? progress, CancellationToken ct)
-    {
-        if (options.SkipRestorePoint)
-        {
-            return new RestorePointStep(null);
-        }
-
-        progress?.Report(new RestorePointStarted());
-
-        // WHY no cancellation token for Begin: once it has started, the run must learn whether it created a point,
-        // so that the point gets closed.
-        var (result, handle, error) = await Task.Run(BeginRun, CancellationToken.None).ConfigureAwait(false);
-        if (result is (RestorePointResult.Disabled or RestorePointResult.DisabledByPolicy) && options.AskWhenRestoreOff is { } ask)
-        {
-            bool byPolicy = result == RestorePointResult.DisabledByPolicy;
-            progress?.Report(new RestorePointOff(byPolicy));
-            RestorePointChoice choice;
-            try
-            {
-                // WHY wait for a verified package: a run that ends up installing nothing (every lookup failed) must
-                // not ask, and must not turn System Restore on. If none ever verifies, the run's end cancels this.
-                await firstVerified.WaitAsync(ct).ConfigureAwait(false);
-                choice = await ask(byPolicy, ct).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
-            {
-                return new RestorePointStep(null, UpdateStop.Cancelled);
-            }
-            catch (Exception ex)
-            {
-                // WHY no throw: the question is the caller's UI code; if it fails, nothing gets installed without a
-                // restore point and the run ends normally instead of crashing its caller.
-                return new RestorePointStep(null, UpdateStop.NoRestorePoint, result, $"the question could not be shown: {ex.Message}");
-            }
-
-            switch (choice)
-            {
-                case RestorePointChoice.ContinueWithout:
-                    progress?.Report(new RestorePointSkipped());
-                    return new RestorePointStep(null);
-                case RestorePointChoice.TurnOn when !byPolicy:
-                    progress?.Report(new RestorePointTurningOn());
-                    if (await TurnOnAsync() is { } turnOnError)
-                    {
-                        return new RestorePointStep(null, UpdateStop.NoRestorePoint, RestorePointResult.Failed, turnOnError);
-                    }
-
-                    for (int attempt = 0; ; attempt++)
-                    {
-                        (result, handle, error) = await Task.Run(BeginRun, CancellationToken.None).ConfigureAwait(false);
-                        if (result != RestorePointResult.Disabled || attempt >= RetriesAfterTurningOn)
-                        {
-                            break;
-                        }
-
-                        try
-                        {
-                            await Task.Delay(_retryDelay, ct).ConfigureAwait(false);
-                        }
-                        catch (OperationCanceledException)
-                        {
-                            return new RestorePointStep(null, UpdateStop.Cancelled);
-                        }
-                    }
-
-                    break;
-                default:
-                    return new RestorePointStep(null, UpdateStop.Cancelled);
-            }
-        }
-
-        switch (result)
-        {
-            case RestorePointResult.Created:
-                progress?.Report(new RestorePointReady(handle!));
-                return new RestorePointStep(handle);
-            case RestorePointResult.Reused:
-                // WHY go on: the reused point is from before this run, so it still undoes these installs.
-                progress?.Report(new RestorePointReused(handle!));
-                return new RestorePointStep(handle);
-            default:
-                return new RestorePointStep(null, UpdateStop.NoRestorePoint, result, error);
-        }
-
-        static (RestorePointResult, RestorePointHandle?, string?) BeginRun() => RestorePoint.Begin($"{ProductInfo.Name}: driver updates");
-
-        static Task<string?> TurnOnAsync() => Task.Run(RestorePoint.EnableOnSystemDrive, CancellationToken.None);
-    }
-
-    /// <summary>
     /// The catalog update to download for an offer. A Windows Update offer has no download URL (WUA leaves it out
     /// for drivers), so the same driver is looked up in the catalog by its hardware ID and exact version, and the
     /// catalog's package is ranked again against the device.
@@ -577,7 +472,7 @@ public static class Updater
     /// Passes reports straight on. WHY not <see cref="Progress{T}"/>: that one posts to the thread pool, so byte
     /// counts could arrive after the "download finished" event; the caller's own progress object does the posting.
     /// </summary>
-    private sealed class InlineProgress<T>(Action<T> report) : IProgress<T>
+    internal sealed class InlineProgress<T>(Action<T> report) : IProgress<T>
     {
         public void Report(T value) => report(value);
     }
