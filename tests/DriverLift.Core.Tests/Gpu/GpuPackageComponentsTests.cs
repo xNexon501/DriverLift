@@ -112,6 +112,33 @@ public class GpuPackageComponentsTests
         Assert.Single(GpuPackageComponents.Find([_radeon, component]));
     }
 
+    [Fact]
+    public void Audio_of_a_card_is_the_hdaudio_device_under_its_audio_function()
+    {
+        var hdmi = Child(@"HDAUDIO\FUNC_01&VEN_1002&DEV_AA01&SUBSYS_00AA0100&REV_1008\7&28FCBBD1&0&0001", @"HDAUDIO\FUNC_01&VEN_1002&DEV_AA01&SUBSYS_00AA0100&REV_1008", _radeonAudioBus, "HDAUDIO", "MEDIA", "Advanced Micro Devices");
+        var ocl = Child(@"SWD\DRIVERENUM\AMDOCL&7&7CA0005&0", @"SWC\AMDOCL-25.10", _radeon, "SWD", "SoftwareComponent", "AMD");
+        var usbHub = Child(@"USB\ROOT_HUB30\7&2&0", @"USB\ROOT_HUB30&VID1002&PID73A6", _radeonUsb, "USB", "USB", "Microsoft");
+        Device[] devices = [_radeon, _radeonAudioBus, _radeonUsb, _uhd750, hdmi, ocl, usbHub];
+
+        Assert.Equal([hdmi.InstanceId], GpuPackageComponents.AudioOf(GpuDevices.From(_radeon)!, devices).Select(d => d.InstanceId));
+        Assert.Empty(GpuPackageComponents.AudioOf(GpuDevices.From(_uhd750)!, devices));
+    }
+
+    [Fact]
+    public void Audio_of_another_card_is_not_included()
+    {
+        // A second Radeon in another slot (other switch port), with its own HDMI audio.
+        const string otherPort = @"PCI\VEN_1002&DEV_1479&SUBSYS_14791002&REV_00\5&266BBD08&1&000010";
+        var second = Pci(@"PCI\VEN_1002&DEV_744C&SUBSYS_0E3B1002&REV_C8", "6&1111&0&00000010", otherPort, 0, 0, "Display");
+        var secondBus = Pci(@"PCI\VEN_1002&DEV_AB30&SUBSYS_AB301002&REV_00", "6&1111&0&01000010", otherPort, 0, 1, "System");
+        var secondHdmi = Child(@"HDAUDIO\FUNC_01&VEN_1002&DEV_AA01&SUBSYS_00AA0100&REV_1008\7&2&0&0001", @"HDAUDIO\FUNC_01&VEN_1002&DEV_AA01&SUBSYS_00AA0100&REV_1008", secondBus, "HDAUDIO", "MEDIA", "AMD");
+        var hdmi = Child(@"HDAUDIO\FUNC_01&VEN_1002&DEV_AA01&SUBSYS_00AA0100&REV_1008\7&1&0&0001", @"HDAUDIO\FUNC_01&VEN_1002&DEV_AA01&SUBSYS_00AA0100&REV_1008", _radeonAudioBus, "HDAUDIO", "MEDIA", "AMD");
+
+        var audio = GpuPackageComponents.AudioOf(GpuDevices.From(second)!, [_radeon, _radeonAudioBus, hdmi, second, secondBus, secondHdmi]);
+
+        Assert.Equal([secondHdmi.InstanceId], audio.Select(d => d.InstanceId));
+    }
+
     [Theory]
     [InlineData("AMD", GpuVendor.Amd, true)]
     [InlineData("Advanced Micro Devices, Inc.", GpuVendor.Amd, true)]

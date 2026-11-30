@@ -160,8 +160,9 @@ internal static class GpuCommand
         var offer = chosen.Offer!;
         Console.WriteLine($"Will install {offer.Title} ({offer.Date:yyyy-MM-dd}) on {chosen.Gpu.Device.DisplayName}.");
         Console.WriteLine($"     current driver {chosen.Gpu.Device.Driver?.Version ?? "none"}, download {Size(offer.SizeBytes)} from {offer.DownloadUrl.Host}");
-        Console.WriteLine("The screen may go dark for a moment during the install. A rollback later puts back the display");
-        Console.WriteLine("driver only, not the vendor's control panel software.");
+        Console.WriteLine("Installs the display driver and the card's HDMI audio driver, with the helper components the driver");
+        Console.WriteLine($"package itself brings, but no {offer.Vendor} apps. The screen may go dark for a moment during the install.");
+        Console.WriteLine("A rollback later puts back the previous drivers, not those helper components.");
         Console.WriteLine();
         if (!yes && !UpdateCommand.Confirm("Install the graphics driver?"))
         {
@@ -235,6 +236,12 @@ internal static class GpuCommand
                 break;
             case VerifyStarted:
                 Console.Error.WriteLine("Checking the signature...");
+                break;
+            case GpuPackageExtracting:
+                Console.Error.WriteLine("Unpacking and checking the drivers...");
+                break;
+            case GpuPartSkipped p:
+                Console.Error.WriteLine($"{p.Device.DisplayName} is left as it is: {p.Reason}");
                 break;
             case RestorePointStarted:
                 Console.Error.WriteLine("Creating a restore point...");

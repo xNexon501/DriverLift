@@ -195,4 +195,101 @@ public class PackageCheckTests
         Assert.Null(Choose(Read(text), out string? reason));
         Assert.Contains("no INF", reason, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void CopiedInfs_ResolvesNextToTheInfFromAnySection()
+    {
+        // As in AMD's display INF: subfolder paths with ".\", repeated in several install sections, and a bare name.
+        string text = Inf() + """
+
+            [Install.NT]
+            CopyINF = .\amdxe\amdxe.inf
+            CopyINF = .\amdfendr\amdfendr.inf, other.inf
+
+            [Install2.NT]
+            copyinf=.\amdxe\amdxe.inf
+            """;
+
+        Assert.Equal(
+            ["pkg\\amdxe\\amdxe.inf", "pkg\\amdfendr\\amdfendr.inf", "pkg\\other.inf"],
+            Read(text, "pkg\\netwtw.inf").CopiedInfs());
+    }
+
+    [Fact]
+    public void CopiedInfs_OutsideThePackage_Throws()
+    {
+        var inf = Read(Inf() + "\r\n[Install.NT]\r\nCopyINF = ..\\..\\evil.inf\r\n");
+
+        Assert.Throws<InfFormatException>(() => inf.CopiedInfs());
+    }
+
+    [Fact]
+    public void CopiedInfs_NoneNamed_IsEmpty()
+    {
+        Assert.Empty(Read(Inf()).CopiedInfs());
+    }
+
+    /// <summary>What a vendor package says before its INF is read: version and date are filled in from the INF.</summary>
+    private static readonly DriverCandidate _vendorTemplate = new()
+    {
+        Source = "Vendor package",
+        Id = "26.11.2",
+        Title = "Vendor driver 26.11.2",
+        Version = new DriverVersion(0, 0, 0, 0),
+        Date = DateOnly.MinValue,
+    };
+
+    private static PackageChoice? ChooseUpdate(PackageInf[] infs, out string? reason, string[]? files = null) =>
+        PackageCheck.ChooseUpdate(infs, files ?? _files, Ax210(), _vendorTemplate, _win11, out reason);
+
+    [Fact]
+    public void ChooseUpdate_TakesVersionAndDateFromTheInf()
+    {
+        var choice = ChooseUpdate([Read(Inf())], out string? reason);
+
+        Assert.Null(reason);
+        Assert.NotNull(choice);
+        Assert.Equal(new DriverVersion(24, 80, 0, 1), choice.Offer.Candidate.Version);
+        Assert.Equal(new DateOnly(2026, 6, 1), choice.Offer.Candidate.Date);
+        Assert.Equal("Vendor package", choice.Offer.Candidate.Source);
+        Assert.Equal(Ax210Subsys, choice.Offer.MatchedId, StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ChooseUpdate_PicksTheInfForTheDeviceAmongOthers()
+    {
+        var other = Read(Inf(ids: "PCI\\VEN_8086&DEV_9999"), "other\\other.inf");
+        var mine = Read(Inf(), "netwtw.inf");
+
+        Assert.Equal("netwtw.inf", ChooseUpdate([other, mine], out _)?.Inf.RelativePath);
+    }
+
+    [Fact]
+    public void ChooseUpdate_SameVersionAsInstalled_IsNotAnUpdate()
+    {
+        // The dev PC's AX210 runs 24.40.0.4.
+        Assert.Null(ChooseUpdate([Read(Inf(version: "24.40.0.4", date: "04/13/2026"))], out string? reason));
+        Assert.Equal("the package's driver 24.40.0.4 is not an update for this device (NotNewerVersion)", reason);
+    }
+
+    [Fact]
+    public void ChooseUpdate_NoInfForTheDevice_IsRefused()
+    {
+        Assert.Null(ChooseUpdate([Read(Inf(ids: "PCI\\VEN_8086&DEV_9999"))], out string? reason));
+        Assert.Equal("no INF in the package lists this device for this system", reason);
+    }
+
+    [Fact]
+    public void ChooseUpdate_TwoInfsAreAnUpdate_IsRefused()
+    {
+        Assert.Null(ChooseUpdate([Read(Inf(), "a\\netwtw.inf"), Read(Inf(), "b\\netwtw.inf")], out string? reason));
+        Assert.Equal("2 INFs in the package are an update for this device", reason);
+    }
+
+    [Fact]
+    public void ChooseUpdate_KeepsThePackageRules()
+    {
+        Assert.Null(ChooseUpdate([Read(Inf())], out string? reason, ["netwtw.inf", "netwtw.cat", "drivers\\Netwtw.sys"]));
+        Assert.Contains("Netwtw.dat", reason, StringComparison.Ordinal);
+    }
 }

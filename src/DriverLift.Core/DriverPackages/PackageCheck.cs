@@ -55,6 +55,67 @@ public static class PackageCheck
         return reason is null ? new PackageChoice(inf, recheck!) : null;
     }
 
+    /// <summary>
+    /// For a vendor package that comes without a per-device offer (a GPU vendor's installer holds one display INF for
+    /// hundreds of cards): the one INF that the ranker accepts as an update for the device, described by the INF
+    /// itself, with the same package rules as <see cref="Choose"/>. Null with a reason otherwise.
+    /// </summary>
+    /// <param name="template">Source, ID and title for the offer; version, date, provider and IDs come from the INF.</param>
+    public static PackageChoice? ChooseUpdate(
+        IReadOnlyList<PackageInf> infs,
+        IReadOnlyCollection<string> packageFiles,
+        Device device,
+        DriverCandidate template,
+        TargetPlatform platform,
+        out string? reason)
+    {
+        ArgumentNullException.ThrowIfNull(infs);
+        ArgumentNullException.ThrowIfNull(packageFiles);
+        ArgumentNullException.ThrowIfNull(device);
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(platform);
+
+        var updates = new List<(PackageInf Inf, DriverOffer Offer)>();
+        RejectedCandidate? rejected = null;
+        foreach (var inf in infs.Where(i => i.Inf.HasValidSignature))
+        {
+            if (inf.AsCandidate(template, platform) is not { } candidate)
+            {
+                continue;
+            }
+
+            var check = DriverRanker.Check(device, platform, [candidate]);
+            if (check.Best is { } best)
+            {
+                updates.Add((inf, best));
+            }
+            else if (check.Rejected.FirstOrDefault(r => r.Reason != RejectReason.NoIdMatch) is { } why)
+            {
+                rejected ??= why;
+            }
+        }
+
+        if (updates.Count == 0)
+        {
+            reason = rejected is null
+                ? "no INF in the package lists this device for this system"
+                : $"the package's driver {rejected.Candidate.Version} is not an update for this device ({rejected.Reason})";
+            return null;
+        }
+
+        if (updates.Count > 1)
+        {
+            // WHY refuse: same as in Choose, Windows would pick between them by its own ranking.
+            reason = $"{updates.Count} INFs in the package are an update for this device";
+            return null;
+        }
+
+        var (chosen, offer) = updates[0];
+        var files = new HashSet<string>(packageFiles.Select(f => f.Replace('/', '\\')), StringComparer.OrdinalIgnoreCase);
+        reason = Problem(chosen, files, device, offer, platform, out var recheck);
+        return reason is null ? new PackageChoice(chosen, recheck!) : null;
+    }
+
     private static string? Problem(PackageInf inf, HashSet<string> files, Device device, DriverOffer offer, TargetPlatform platform, out DriverOffer? recheck)
     {
         recheck = null;

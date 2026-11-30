@@ -61,6 +61,24 @@ public sealed record PackageInf(
     }
 
     /// <summary>
+    /// Package-relative paths of the INFs this INF names in <c>CopyINF</c> directives, from any section. WHY all
+    /// sections: Windows imports these other driver packages along with this one, so a superset errs on the side of
+    /// checking more. Paths are relative to this INF's folder (the AMD display INF writes <c>.\amdxe\amdxe.inf</c>).
+    /// </summary>
+    /// <exception cref="InfFormatException">A path leaves the package folder.</exception>
+    public IReadOnlyList<string> CopiedInfs()
+    {
+        string infDir = Path.GetDirectoryName(RelativePath) ?? "";
+        return [.. Inf.File.AllLines
+            .Where(l => string.Equals(l.Key?.Trim(), "CopyINF", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(l => l.Values)
+            .Select(v => Inf.File.Expand(v).Trim())
+            .Where(v => v.Length > 0)
+            .Select(v => PackagePath(infDir, v))
+            .Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>
     /// <c>CatalogFile.NT&lt;arch&gt;</c>, then <c>CatalogFile.NT</c>, then <c>CatalogFile</c> from [Version], the order
     /// Windows uses (most specific decoration first).
     /// </summary>

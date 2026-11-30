@@ -14,16 +14,18 @@ namespace DriverLift.Engine;
 public sealed record GpuInstallStarted(Device Device, string Version) : UpdateEvent;
 
 /// <summary>
-/// Updates one GPU with its vendor's full installer: downloads it into an admin-only work folder, checks its signature
-/// and version, begins a restore point, backs up the current display driver, runs the installer silently and records
-/// the result. Needs an elevated process, <see cref="RestorePoint.InitializeComSecurity"/> called before any COM use,
-/// and the <see cref="RunLock"/> held by the caller.
+/// Updates one GPU from its vendor's package: downloads the installer into an admin-only work folder, checks its
+/// signature and version, begins a restore point, backs up the current drivers and installs the display driver and
+/// the card's HDMI audio driver only. NVIDIA: the installer runs silently with just those two components. AMD: the
+/// installer is not run; its driver INFs are unpacked and installed the PnP way (<see cref="AmdDriverInstall"/>).
+/// Needs an elevated process, <see cref="RestorePoint.InitializeComSecurity"/> called before any COM use, and the
+/// <see cref="RunLock"/> held by the caller.
 /// </summary>
 public static class GpuUpdater
 {
     /// <summary>
-    /// WHY 60 minutes: a vendor package installs a driver, audio drivers and its control panel software; on a slow
-    /// disk that takes a while. Past this the run stops waiting, but the installer is left running (see
+    /// WHY 60 minutes: the vendor installer sets up the display and audio drivers and their services; on a slow disk
+    /// that takes a while. Past this the run stops waiting, but the installer is left running (see
     /// <see cref="InstallerProcess"/>).
     /// </summary>
     public static readonly TimeSpan InstallTimeout = TimeSpan.FromMinutes(60);
@@ -47,12 +49,16 @@ public static class GpuUpdater
         var entries = new List<HistoryEntry>();
         bool keepFolder = false;
 
-        UpdateOutcome Finish(Device on, InstallResult result, string? message, RestorePointHandle? point, UpdateStop stop = UpdateStop.Completed, string? backup = null, string? id = null, Device? after = null, RestorePointStep? step = null)
+        void Record(HistoryEntry entry)
         {
-            var entry = Entry(history, on, offer, result, message, point, backup, id, after);
             history.Add(entry);
             entries.Add(entry);
-            progress?.Report(new EntryRecorded(0, entry));
+            progress?.Report(new EntryRecorded(entries.Count - 1, entry));
+        }
+
+        UpdateOutcome Finish(Device on, InstallResult result, string? message, RestorePointHandle? point, UpdateStop stop = UpdateStop.Completed, string? backup = null, string? id = null, Device? after = null, RestorePointStep? step = null)
+        {
+            Record(Entry(history, on, offer, result, message, point, backup, id, after));
             return new UpdateOutcome(entries, stop, step?.Result, step?.Error);
         }
 
@@ -99,6 +105,26 @@ public static class GpuUpdater
                 return Finish(device, InstallResult.Failed, ex.Message, null);
             }
 
+            AmdPlan? amd = null;
+            if (offer.Vendor == GpuVendor.Amd)
+            {
+                progress?.Report(new GpuPackageExtracting(device));
+                try
+                {
+                    string packageDir = Directory.CreateDirectory(Path.Combine(run.FullName, "package")).FullName;
+                    amd = AmdDriverInstall.Prepare(pin, packageDir, check.Gpu with { Device = device }, offer, progress, ct);
+                    device = amd.Display.Device;
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    return Finish(device, InstallResult.Failed, Updater.CancelledReason, null, UpdateStop.Cancelled);
+                }
+                catch (Exception ex)
+                {
+                    return Finish(device, InstallResult.Failed, ex is PackageVerificationException ? $"the package was refused: {ex.Message}" : ex.Message, null);
+                }
+            }
+
             firstVerified.TrySetResult();
 
             RestorePointStep step;
@@ -124,21 +150,11 @@ public static class GpuUpdater
                 return Finish(device, InstallResult.Failed, Updater.CancelledReason, point, UpdateStop.Cancelled);
             }
 
-            // WHY held until the installer has finished: it keeps the folder AMD unpacks into from being swapped.
-            AmdInstallerFolder? amdFolder = null;
-            if (offer.Vendor == GpuVendor.Amd)
+            if (amd is not null)
             {
-                try
-                {
-                    amdFolder = AmdInstallerFolder.Secure();
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    return Finish(device, InstallResult.Failed, $"not installed: {ex.Message}", point);
-                }
+                AmdDriverInstall.Install(amd, offer, history, point, progress, Record);
+                return new UpdateOutcome(entries, UpdateStop.Completed);
             }
-
-            using var holdAmdFolder = amdFolder;
 
             string entryId = history.Current.NewId(DateTimeOffset.Now);
             string? backup;
@@ -222,6 +238,10 @@ public static class GpuUpdater
 
     private sealed record VerifyProblem(string Message, Device Device);
 
+    /// <summary>The history source, e.g. "AMD Software: Adrenalin Edition 26.11.2".</summary>
+    internal static string Source(GpuDriverOffer offer) =>
+        offer.Title.Contains(offer.Version, StringComparison.Ordinal) ? offer.Title : $"{offer.Title} {offer.Version}";
+
     /// <summary>Null when the installer may run on the GPU as it is now; otherwise why not.</summary>
     private static VerifyProblem? Verify(string installer, GpuDriverOffer offer, GpuDevice gpu, GpuChannel channel)
     {
@@ -292,7 +312,7 @@ public static class GpuUpdater
             new HistoryDriver(old?.Version, old?.Date, old?.Provider, old?.InfPath),
             newDriver,
             backup,
-            offer.Title.Contains(offer.Version, StringComparison.Ordinal) ? offer.Title : $"{offer.Title} {offer.Version}",
+            Source(offer),
             result,
             message,
             point?.SequenceNumber);

@@ -36,6 +36,20 @@ public static class GpuPackageComponents
     }
 
     /// <summary>
+    /// The HDMI/DP audio devices of one card: HDAUDIO devices under the card's other PCI functions, in scan order. The
+    /// vendor's package carries their driver next to the display driver.
+    /// </summary>
+    public static IReadOnlyList<Device> AudioOf(GpuDevice gpu, IReadOnlyCollection<Device> devices)
+    {
+        ArgumentNullException.ThrowIfNull(gpu);
+        ArgumentNullException.ThrowIfNull(devices);
+        var functionIds = new HashSet<string>(
+            devices.Where(d => !string.Equals(d.InstanceId, gpu.Device.InstanceId, StringComparison.OrdinalIgnoreCase) && IsOtherFunctionOf(d, gpu)).Select(d => d.InstanceId),
+            StringComparer.OrdinalIgnoreCase);
+        return [.. devices.Where(d => IsChildOf(d, "HDAUDIO", functionIds))];
+    }
+
+    /// <summary>
     /// Another function of the same PCI card: same parent (so the same bus), same PCI device number, same vendor.
     /// WHY the device number and not just the parent: an integrated GPU sits on the root bus next to every chipset
     /// device of the same vendor (Intel iGPU and Intel SMBus, LPC, ME ...); only the functions of one PCI device

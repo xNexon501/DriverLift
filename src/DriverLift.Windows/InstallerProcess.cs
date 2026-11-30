@@ -20,8 +20,7 @@ public static class InstallerProcess
     /// installers write temporary files there and may run them with our (elevated) rights; the user's own temp folder
     /// is writable by every process of that user, so a non-elevated process could swap a file in between.
     /// <paramref name="tempDirectory"/> must be admin-only. (Seen in a VM: NVIDIA writes its logs and temp files there
-    /// but unpacks itself into a random folder under <c>C:\Windows\Temp</c>, which standard users can't list; AMD
-    /// ignores TEMP, see <see cref="AmdInstallerFolder"/>.)
+    /// but unpacks itself into a random folder under <c>C:\Windows\Temp</c>, which standard users can't list.)
     /// </para>
     /// <para>
     /// WHY no kill at the timeout and no cancellation: an installer stopped halfway can leave the GPU without a

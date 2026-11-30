@@ -17,31 +17,24 @@ public enum GpuInstallStatus
 /// <param name="Message">Why it failed, or a warning; null when all went well.</param>
 public sealed record GpuInstallerReport(GpuInstallStatus Status, string? Message);
 
-/// <summary>How a GPU vendor's installer is run silently and how its result is read.</summary>
+/// <summary>
+/// How a GPU vendor's installer is run silently and how its result is read. Only NVIDIA's installer is run: from
+/// AMD's package DriverLift installs the driver INFs itself (see <see cref="AmdDriverPackage"/>).
+/// </summary>
 public static class GpuInstaller
 {
-    /// <summary>
-    /// AMD error numbers its installer returns as the exit code, from the <c>error_codes.json</c> the 26.11.2 installer
-    /// ships (seen 2026-11-30). AMD explains each on a help page named after the number. Unknown numbers get no link.
-    /// </summary>
-    private static readonly HashSet<int> _amdDocumentedErrors =
-        [98, 99, 173, 174, 175, 176, 182, 183, 184, 186, 192, 193, 194, 195, 196, 202, 205, 206, 207, 211, 212, 213, 220, 1603, 1604];
-
     /// <summary>
     /// Command line arguments, one per element (for <c>ProcessStartInfo.ArgumentList</c>, never joined into a string).
     /// NVIDIA: <c>-s</c> silent, <c>-n</c> no restart, then the components to install (NVIDIA Driver Installation
     /// Guide: <c>setup.exe -s -n Display.Driver</c> "installs only the display driver"). WHY name them: without names
     /// the package also installs the NVIDIA App and its telemetry; the display driver and the card's HDMI audio driver
     /// are all a driver update needs. The outer self-extractor hands the arguments to its <c>setup.exe</c> unchanged
-    /// (seen in a VM with the 621.40 package). AMD: <c>-INSTALL</c>, the
-    /// silent install of driver and software (AMD Command Line Installation User Guide; it restarts only with
-    /// <c>-boot</c>, which is never passed). Clean install / factory reset switches are never passed either: they
-    /// remove settings and other software the user didn't ask to lose.
+    /// (seen in a VM with the 621.40 package). Clean install switches are never passed: they remove settings the user
+    /// didn't ask to lose.
     /// </summary>
     public static IReadOnlyList<string> Arguments(GpuVendor vendor) => vendor switch
     {
         GpuVendor.Nvidia => ["-s", "-n", "Display.Driver", "HDAudio.Driver"],
-        GpuVendor.Amd => ["-INSTALL"],
         _ => throw new ArgumentException($"No silent install for {vendor}.", nameof(vendor)),
     };
 
@@ -67,11 +60,10 @@ public static class GpuInstaller
     }
 
     /// <summary>
-    /// What the installer's exit code says. Both vendors' self-extractors wait for their setup and pass its exit code
-    /// through (seen in a VM, 2026-11-30). NVIDIA: 0 = installed, 1 = installed, restart needed (NVIDIA's enterprise
-    /// documentation); anything else failed. AMD: 0 = installed; otherwise one of AMD's error numbers, of which 205
-    /// and 207 mean "installed, but" (Windows Update may have reverted the driver / Windows sees a problem with the
-    /// device). Whether the driver really changed is decided afterwards by <see cref="Decide"/>.
+    /// What the installer's exit code says. NVIDIA's self-extractor waits for its setup and passes its exit code
+    /// through (seen in a VM, 2026-11-30): 0 = installed, 1 = installed, restart needed (NVIDIA's enterprise
+    /// documentation); anything else failed. Whether the driver really changed is decided afterwards by
+    /// <see cref="Decide"/>.
     /// </summary>
     public static GpuInstallerReport Interpret(GpuVendor vendor, int exitCode) => vendor switch
     {
@@ -81,19 +73,14 @@ public static class GpuInstaller
             1 => new(GpuInstallStatus.RebootRequired, null),
             _ => new(GpuInstallStatus.Failed, $"the NVIDIA installer ended with code {Code(exitCode)}"),
         },
-        GpuVendor.Amd => exitCode switch
-        {
-            0 => new(GpuInstallStatus.Installed, null),
-            205 or 207 => new(GpuInstallStatus.Installed, $"the AMD installer finished with warning {AmdError(exitCode)}"),
-            _ => new(GpuInstallStatus.Failed, $"the AMD installer stopped with error {AmdError(exitCode)}"),
-        },
         _ => throw new ArgumentException($"No silent install for {vendor}.", nameof(vendor)),
     };
 
     /// <summary>
     /// The history result for the GPU, from the installer's report and the device afterwards. WHY the device decides:
-    /// the vendor package holds many parts (audio, apps), and one of them failing must not hide that the display
-    /// driver did change; a "success" while the device still runs the old driver and no restart is pending is not one.
+    /// the vendor package holds several parts (display, audio), and one of them failing must not hide that the
+    /// display driver did change; a "success" while the device still runs the old driver and no restart is pending
+    /// is not one.
     /// </summary>
     /// <param name="before">The device's driver version before the install.</param>
     /// <param name="after">The device's driver version after the install; null when it has none or can't be read.</param>
@@ -130,8 +117,4 @@ public static class GpuInstaller
         exitCode is >= 0 and < 0x10000
             ? exitCode.ToString(CultureInfo.InvariantCulture)
             : "0x" + exitCode.ToString("X8", CultureInfo.InvariantCulture);
-
-    private static string AmdError(int exitCode) => _amdDocumentedErrors.Contains(exitCode)
-        ? string.Create(CultureInfo.InvariantCulture, $"{exitCode} (https://www.amd.com/en/resources/support-articles/faqs/gpu-kb{exitCode}.html)")
-        : Code(exitCode);
 }

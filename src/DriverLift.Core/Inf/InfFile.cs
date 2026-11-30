@@ -105,6 +105,9 @@ public sealed class InfFile
 
     public bool HasSection(string name) => _sections.ContainsKey(name);
 
+    /// <summary>Every entry of every section.</summary>
+    public IEnumerable<InfLine> AllLines => _sections.Values.SelectMany(s => s);
+
     /// <summary>Entries of a section (duplicate sections merged). Empty when the section doesn't exist.</summary>
     public IReadOnlyList<InfLine> GetSection(string name) =>
         _sections.TryGetValue(name, out var lines) ? lines : [];

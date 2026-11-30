@@ -420,18 +420,24 @@ public static class Updater
                 return;
             }
 
-            bool active = DriverVersion.ParseOrNull(after?.Driver?.Version) == package.Offer.Candidate.Version;
-            var (result, message) = attempt.Outcome switch
-            {
-                InstallOutcome.Installed when active && !attempt.RebootRequired => (InstallResult.Installed, (string?)null),
-                InstallOutcome.Installed when attempt.RebootRequired => (InstallResult.RebootRequired, "restart Windows to finish"),
-                InstallOutcome.Installed => (InstallResult.Failed, $"Windows reported success, but the device still runs {after?.Driver?.Version ?? "no driver"}"),
-                InstallOutcome.NotBetter => (InstallResult.KeptCurrent, "Windows ranked the new driver as not better and kept the current one"),
-                InstallOutcome.NoDevice => (InstallResult.Failed, "the device is no longer present"),
-                _ => (InstallResult.Failed, attempt.Error),
-            };
+            var (result, message) = InfResult(attempt, package.Offer.Candidate.Version, after);
             Record(index, Entry(history, device, package.Offer, source, backup, result, message, point, entryId));
         }
+    }
+
+    /// <summary>The history result of a PnP install of <paramref name="version"/>, from Windows' answer and the device afterwards.</summary>
+    internal static (InstallResult Result, string? Message) InfResult(InstallAttempt attempt, DriverVersion version, Device? after)
+    {
+        bool active = DriverVersion.ParseOrNull(after?.Driver?.Version) == version;
+        return attempt.Outcome switch
+        {
+            InstallOutcome.Installed when active && !attempt.RebootRequired => (InstallResult.Installed, null),
+            InstallOutcome.Installed when attempt.RebootRequired => (InstallResult.RebootRequired, "restart Windows to finish"),
+            InstallOutcome.Installed => (InstallResult.Failed, $"Windows reported success, but the device still runs {after?.Driver?.Version ?? "no driver"}"),
+            InstallOutcome.NotBetter => (InstallResult.KeptCurrent, "Windows ranked the new driver as not better and kept the current one"),
+            InstallOutcome.NoDevice => (InstallResult.Failed, "the device is no longer present"),
+            _ => (InstallResult.Failed, attempt.Error),
+        };
     }
 
     /// <summary>
@@ -460,7 +466,7 @@ public static class Updater
         return (recheck, Guid.Parse(exact.Id));
     }
 
-    private static HistoryEntry Entry(
+    internal static HistoryEntry Entry(
         HistoryFile history,
         Device device,
         DriverOffer offer,
