@@ -29,14 +29,18 @@ public static class GpuInstaller
 
     /// <summary>
     /// Command line arguments, one per element (for <c>ProcessStartInfo.ArgumentList</c>, never joined into a string).
-    /// NVIDIA: <c>-s</c> silent, <c>-n</c> no restart (NVIDIA Driver Installation Guide). AMD: <c>-INSTALL</c>, the
+    /// NVIDIA: <c>-s</c> silent, <c>-n</c> no restart, then the components to install (NVIDIA Driver Installation
+    /// Guide: <c>setup.exe -s -n Display.Driver</c> "installs only the display driver"). WHY name them: without names
+    /// the package also installs the NVIDIA App and its telemetry; the display driver and the card's HDMI audio driver
+    /// are all a driver update needs. The outer self-extractor hands the arguments to its <c>setup.exe</c> unchanged
+    /// (seen in a VM with the 621.40 package). AMD: <c>-INSTALL</c>, the
     /// silent install of driver and software (AMD Command Line Installation User Guide; it restarts only with
     /// <c>-boot</c>, which is never passed). Clean install / factory reset switches are never passed either: they
     /// remove settings and other software the user didn't ask to lose.
     /// </summary>
     public static IReadOnlyList<string> Arguments(GpuVendor vendor) => vendor switch
     {
-        GpuVendor.Nvidia => ["-s", "-n"],
+        GpuVendor.Nvidia => ["-s", "-n", "Display.Driver", "HDAudio.Driver"],
         GpuVendor.Amd => ["-INSTALL"],
         _ => throw new ArgumentException($"No silent install for {vendor}.", nameof(vendor)),
     };

@@ -11,9 +11,9 @@ public class GpuInstallerTests
     private static readonly GpuInstallerReport _ok = new(GpuInstallStatus.Installed, null);
 
     [Fact]
-    public void Nvidia_arguments_are_silent_without_restart()
+    public void Nvidia_arguments_install_only_the_display_and_hdmi_audio_drivers_silently_without_restart()
     {
-        Assert.Equal(["-s", "-n"], GpuInstaller.Arguments(GpuVendor.Nvidia));
+        Assert.Equal(["-s", "-n", "Display.Driver", "HDAudio.Driver"], GpuInstaller.Arguments(GpuVendor.Nvidia));
     }
 
     [Fact]
