@@ -27,6 +27,39 @@ public sealed record ExpectedSigner(string CommonName, string Organization, stri
         "1.3.6.1.4.1.311.10.3.5",
         new HashSet<string>(["3B1EFD3A66EA28B16697394703A72CA340A05BD5"], StringComparer.OrdinalIgnoreCase));
 
+    /// <summary>Extended key usage "Code Signing" (RFC 5280), on every vendor installer's leaf certificate.</summary>
+    public const string CodeSigningEku = "1.3.6.1.5.5.7.3.3";
+
+    /// <summary>
+    /// NVIDIA's standalone driver installers. Seen on 621.40 desktop (us.download.nvidia.com, 2026-11-30): leaf
+    /// "NVIDIA Corporation" (O "NVIDIA Corporation", valid to 2028-07), issued by "DigiCert Trusted G4 Code Signing RSA4096
+    /// SHA384 2021 CA1", root "DigiCert Trusted Root G4". WHY two roots: on the dev PC WinVerifyTrust built the chain
+    /// through DigiCert's cross-certificate for Trusted Root G4 and ended in the older "DigiCert Assured ID Root CA";
+    /// which of the two Windows picks depends on the certificates the machine has seen, so both are accepted.
+    /// </summary>
+    public static ExpectedSigner Nvidia { get; } = new(
+        "NVIDIA Corporation",
+        "NVIDIA Corporation",
+        CodeSigningEku,
+        new HashSet<string>(
+            [
+                "DDFB16CD4931C973A2037D3FC83A4D7D775D05E4", // DigiCert Trusted Root G4
+                "0563B8630D62D75ABBC8AB1E4BDFB5A899B24D43", // DigiCert Assured ID Root CA
+            ],
+            StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// AMD Software (Adrenalin) installers. Seen on 26.11.2 "-a.exe" (drivers.amd.com, 2026-11-30): leaf "Advanced
+    /// Micro Devices" (O "Advanced Micro Devices", valid to 2027-04), issued by "Sectigo Public Code Signing CA R36",
+    /// root "Sectigo Public Code Signing Root R46". When AMD's next certificate chains to another root, this check
+    /// refuses the package until that root is seen and added here.
+    /// </summary>
+    public static ExpectedSigner Amd { get; } = new(
+        "Advanced Micro Devices",
+        "Advanced Micro Devices",
+        CodeSigningEku,
+        new HashSet<string>(["CCBBF9E1485AF63CE47ABF8E9E648C2504FC319D"], StringComparer.OrdinalIgnoreCase));
+
     /// <summary>Null when <paramref name="chain"/> (leaf first, root last) fits; otherwise why not.</summary>
     public string? Mismatch(IReadOnlyList<X509Certificate2> chain)
     {

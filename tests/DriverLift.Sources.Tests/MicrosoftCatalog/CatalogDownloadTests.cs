@@ -19,7 +19,7 @@ public class CatalogDownloadTests
         Assert.Equal(new Uri(DalUrl), file.Url);
         Assert.Equal("556e5756-f021-4eeb-9ef8-8e923bcf5f95_85675e08cf00850cf3e09641fa3a3d7f5b1c7aa8.cab", file.FileName);
         // The hashes the downloaded CAB actually had (checked with sha1sum/sha256sum on 2026-11-29).
-        Assert.Equal("5d6277f3a8dc2f57700ebbd12b55a44d197004a44b7b6672cdee755193d7891b", Convert.ToHexStringLower(file.Sha256));
+        Assert.Equal("5d6277f3a8dc2f57700ebbd12b55a44d197004a44b7b6672cdee755193d7891b", Convert.ToHexStringLower(file.Sha256!));
         Assert.Equal("85675e08cf00850cf3e09641fa3a3d7f5b1c7aa8", Convert.ToHexStringLower(file.Sha1!));
     }
 
@@ -54,7 +54,7 @@ public class CatalogDownloadTests
 
         var file = Assert.Single(CatalogParser.ParseDownloadDialog(html, _dalId));
         Assert.Null(file.Sha1);
-        Assert.Equal(32, file.Sha256.Length);
+        Assert.Equal(32, file.Sha256!.Length);
     }
 
     [Fact]

@@ -1,0 +1,67 @@
+using System.Security.Cryptography.X509Certificates;
+using DriverLift.Windows.Trust;
+
+namespace DriverLift.Windows.Tests.Trust;
+
+/// <summary>
+/// The vendor signer pins against the real certificate chains of the installers (public certificates only, read from
+/// the installers' Authenticode signatures on 2026-11-30, in <c>tests/fixtures/signers/</c>).
+/// </summary>
+public sealed class VendorSignerTests
+{
+    private static readonly Lazy<string> _dir = new(() =>
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "DriverLift.slnx")))
+        {
+            root = root.Parent;
+        }
+
+        return Path.Combine(root?.FullName ?? throw new DirectoryNotFoundException("Repo root not found."), "tests", "fixtures", "signers");
+    });
+
+    private static readonly string[] _parts = ["leaf", "ca", "root"];
+
+    private static X509Certificate2 Load(string name) => X509CertificateLoader.LoadCertificateFromFile(Path.Combine(_dir.Value, $"{name}.cer"));
+
+    private static X509Certificate2[] Chain(string vendor) => [.. _parts.Select(part => Load($"{vendor}-{part}"))];
+
+    [Theory]
+    [InlineData("nvidia")]
+    [InlineData("amd")]
+    public void RealInstallerChain_FitsItsVendor(string vendor)
+    {
+        var chain = Chain(vendor);
+        var signer = vendor == "nvidia" ? ExpectedSigner.Nvidia : ExpectedSigner.Amd;
+
+        Assert.Null(signer.Mismatch(chain));
+    }
+
+    [Fact]
+    public void Nvidia_ChainThroughTheCrossCertificate_Fits()
+    {
+        // The chain WinVerifyTrust built for the 621.40 installer on the dev PC (2026-11-30).
+        var chain = Chain("nvidia");
+        X509Certificate2[] crossSigned = [chain[0], chain[1], Load("nvidia-crossroot"), Load("nvidia-oldroot")];
+
+        Assert.Null(ExpectedSigner.Nvidia.Mismatch(crossSigned));
+        Assert.NotNull(ExpectedSigner.Amd.Mismatch(crossSigned));
+    }
+
+    [Fact]
+    public void EachVendorRefusesTheOthersInstaller()
+    {
+        Assert.NotNull(ExpectedSigner.Nvidia.Mismatch(Chain("amd")));
+        Assert.NotNull(ExpectedSigner.Amd.Mismatch(Chain("nvidia")));
+        Assert.NotNull(ExpectedSigner.MicrosoftWhql.Mismatch(Chain("nvidia")));
+    }
+
+    [Fact]
+    public void RightLeafUnderAnotherRoot_IsRefused()
+    {
+        var nvidia = Chain("nvidia");
+        var amd = Chain("amd");
+
+        Assert.Contains("expected root", ExpectedSigner.Nvidia.Mismatch([nvidia[0], nvidia[1], amd[2]]), StringComparison.Ordinal);
+    }
+}
