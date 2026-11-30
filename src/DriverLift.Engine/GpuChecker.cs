@@ -1,0 +1,98 @@
+using DriverLift.Core.Gpu;
+using DriverLift.Core.Hardware;
+using DriverLift.Sources;
+using DriverLift.Sources.Gpu;
+using DriverLift.Windows;
+
+namespace DriverLift.Engine;
+
+/// <summary>Which release channel to look up per vendor.</summary>
+public sealed record GpuChannels(GpuChannel Nvidia = GpuChannel.GameReady, GpuChannel Amd = GpuChannel.Recommended)
+{
+    /// <exception cref="ArgumentException">A vendor without a source (Intel for now).</exception>
+    public GpuChannel For(GpuVendor vendor) => vendor switch
+    {
+        GpuVendor.Nvidia => Nvidia,
+        GpuVendor.Amd => Amd,
+        _ => throw new ArgumentException($"No driver source for {vendor} graphics.", nameof(vendor)),
+    };
+}
+
+/// <summary>One GPU and what its vendor offers for it.</summary>
+/// <param name="Offer">The vendor's newest package on the channel; null when there is none or the lookup failed.</param>
+/// <param name="State">Null when there is no offer.</param>
+/// <param name="AmdReleaseVersion">AMD only: the installed release from the driver key, see <see cref="GpuUpdateRule"/>.</param>
+/// <param name="Error">Why there is no answer (lookup failed, vendor not supported).</param>
+public sealed record GpuCheck(GpuDevice Gpu, GpuChannel? Channel, GpuDriverOffer? Offer, GpuUpdateState? State, string? AmdReleaseVersion, string? Error)
+{
+    public bool HasUpdate => State == GpuUpdateState.UpdateAvailable && Offer is not null;
+}
+
+/// <summary>Finds the GPUs among scanned devices and asks each vendor for its newest package.</summary>
+public static class GpuChecker
+{
+    /// <summary>Value in the AMD GPU's driver key that holds the installed release (dev PC: <c>25.10.45.29-261112a-...</c>).</summary>
+    public const string AmdReleaseValue = "ReleaseVersion";
+
+    /// <summary>Shown for an Intel GPU: no Intel graphics source exists yet.</summary>
+    public const string IntelNotSupported = "Intel graphics drivers are not supported yet.";
+
+    public static async Task<IReadOnlyList<GpuCheck>> CheckAsync(IReadOnlyList<Device> devices, GpuChannels channels, Action<string>? log, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(devices);
+        ArgumentNullException.ThrowIfNull(channels);
+        var gpus = GpuDevices.Find(devices);
+        if (gpus.Count == 0)
+        {
+            return [];
+        }
+
+        int build = SystemInfoReader.Read().OsBuild;
+        using var nvidia = new NvidiaSource(build, PowerInfo.IsLaptop(), log);
+        using var amd = new AmdSource(log);
+        var checks = new List<GpuCheck>(gpus.Count);
+        foreach (var gpu in gpus)
+        {
+            IGpuDriverSource? source = gpu.Vendor switch
+            {
+                GpuVendor.Nvidia => nvidia,
+                GpuVendor.Amd => amd,
+                _ => null,
+            };
+            checks.Add(source is null
+                ? new GpuCheck(gpu, null, null, null, null, IntelNotSupported)
+                : await CheckOneAsync(source, gpu, channels.For(gpu.Vendor), ct).ConfigureAwait(false));
+        }
+
+        return checks;
+    }
+
+    /// <summary>
+    /// Compares an offer with the GPU as it is now (a fresh scan entry and a fresh read of the driver key). WHY a
+    /// separate step: the update runs it again right before installing, since the driver may have changed meanwhile.
+    /// </summary>
+    public static GpuCheck Evaluate(GpuDevice gpu, GpuChannel channel, GpuDriverOffer offer)
+    {
+        ArgumentNullException.ThrowIfNull(gpu);
+        ArgumentNullException.ThrowIfNull(offer);
+        string? release = gpu.Vendor == GpuVendor.Amd ? DriverKey.ReadString(gpu.Device.InstanceId, AmdReleaseValue) : null;
+        return new GpuCheck(gpu, channel, offer, GpuUpdateRule.Evaluate(offer, gpu.Device, release), release, null);
+    }
+
+    private static async Task<GpuCheck> CheckOneAsync(IGpuDriverSource source, GpuDevice gpu, GpuChannel channel, CancellationToken ct)
+    {
+        GpuDriverOffer? offer;
+        try
+        {
+            offer = await source.FindOfferAsync(gpu.Id, channel, ct).ConfigureAwait(false);
+        }
+        catch (SourceException ex)
+        {
+            return new GpuCheck(gpu, channel, null, null, null, ex.Message);
+        }
+
+        return offer is null
+            ? new GpuCheck(gpu, channel, null, null, null, null)
+            : Evaluate(gpu, channel, offer);
+    }
+}

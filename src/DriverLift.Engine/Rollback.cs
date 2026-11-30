@@ -84,7 +84,19 @@ public static class Rollback
             return new RollbackProblem("this update is not active yet. Restart Windows first.", true);
         }
 
-        return new RollbackProblem($"the device now runs driver {currentVersion ?? "(none)"}, not {entry.New.Version} from this update. It was changed outside DriverLift.", true);
+        // WHY: a GPU vendor package whose driver only becomes active after a restart is recorded without a new
+        // version, since Windows' 4-part version of the new driver is not known before the restart. After the restart
+        // any driver newer than the one replaced is taken as this update's.
+        if (entry.Result == InstallResult.RebootRequired
+            && entry.New.Version is null
+            && current is not null
+            && DriverVersion.ParseOrNull(entry.Old.Version) is { } replaced
+            && current > replaced)
+        {
+            return null;
+        }
+
+        return new RollbackProblem($"the device now runs driver {currentVersion ?? "(none)"}, not {entry.New.Version ?? "a newer driver"} from this update. It was changed outside DriverLift.", true);
     }
 
     private static bool ReplacedOlderDriver(HistoryEntry entry) =>

@@ -16,6 +16,7 @@ try
         ["export-dump", .. var rest] => Commands.ExportDump(rest),
         ["check", .. var rest] => await CheckCommand.RunAsync(rest),
         ["update", .. var rest] => await UpdateCommand.RunAsync(rest),
+        ["gpu", .. var rest] => await GpuCommand.RunAsync(rest),
         ["history", .. var rest] => HistoryCommands.History(rest),
         ["rollback", .. var rest] => HistoryCommands.Rollback(rest),
         _ => PrintUsage(Console.Error, 1),
@@ -53,6 +54,13 @@ static int PrintUsage(TextWriter writer, int exitCode)
     writer.WriteLine("      Check, show the plan, ask, then download, verify and install the updates. Needs an");
     writer.WriteLine("      administrator terminal. Creates one restore point and backs up every replaced driver.");
     writer.WriteLine("      Storage controllers are only updated when named with --device.");
+    writer.WriteLine("  driverlift gpu [--channel <name>]... [--verbose]");
+    writer.WriteLine("      List the NVIDIA, AMD and Intel graphics cards and the vendor's newest driver for each.");
+    writer.WriteLine("      Channels: game-ready (default) or studio for NVIDIA, recommended (default) or optional");
+    writer.WriteLine("      for AMD. Read-only.");
+    writer.WriteLine("  driverlift gpu update [--device <instance-id>] [--channel <name>]... [--yes] [--skip-restore-point]");
+    writer.WriteLine("      Install the vendor's driver package on one graphics card, silently (administrator");
+    writer.WriteLine("      terminal). Creates a restore point and backs up the current display driver.");
     writer.WriteLine("  driverlift history [--json]");
     writer.WriteLine("      List past installs with their IDs (administrator terminal).");
     writer.WriteLine("  driverlift rollback <id> [--yes]");

@@ -61,7 +61,7 @@ internal static class HistoryCommands
         foreach (var e in history.Entries)
         {
             string when = e.Time.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
-            Console.WriteLine($"{e.Id}  {when}  {e.Result}  {e.DeviceName}: {e.Old.Version ?? "no driver"} -> {e.New.Version}");
+            Console.WriteLine($"{e.Id}  {when}  {e.Result}  {e.DeviceName}: {e.Old.Version ?? "no driver"} -> {e.New.Version ?? "(after restart)"}");
             if (e.Message is not null)
             {
                 Console.WriteLine($"     {e.Message}");
@@ -123,7 +123,7 @@ internal static class HistoryCommands
         }
 
         var entry = plan.Entry;
-        Console.WriteLine($"Roll back {entry.DeviceName}: {entry.New.Version} -> {entry.Old.Version} ({Path.GetFileName(plan.InfPath)})");
+        Console.WriteLine($"Roll back {entry.DeviceName}: {entry.New.Version ?? "(new driver)"} -> {entry.Old.Version} ({Path.GetFileName(plan.InfPath)})");
         if (!yes && !Confirm())
         {
             Console.WriteLine("Nothing changed.");

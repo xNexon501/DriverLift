@@ -117,6 +117,20 @@ public class RollbackTests
         Assert.Contains("changed outside DriverLift", problem.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("32.0.15.6140", true)]
+    [InlineData("32.0.15.5000", false)]
+    [InlineData("32.0.15.4000", false)]
+    public void DeviceStateProblem_GpuPackageActiveAfterTheRestartHasNoVersionYet(string current, bool allowed)
+    {
+        // A vendor package that needed a restart before Windows showed the new driver: the entry has no new version.
+        var entry = Entry("1", InstallResult.RebootRequired, oldVersion: "32.0.15.5000") with { New = new HistoryDriver(null, null, null, null) };
+
+        var problem = Rollback.DeviceStateProblem(entry, present: true, current);
+
+        Assert.Equal(allowed, problem is null);
+    }
+
     [Fact]
     public void DeviceStateProblem_UpdateWaitingForARestart()
     {

@@ -210,7 +210,7 @@ internal static class UpdateCommand
         return check.WuaFailed || failed > 0 || notChecked > 0;
     }
 
-    private static int Finish(IReadOnlyList<HistoryEntry> entries, bool json, int exitCode)
+    internal static int Finish(IReadOnlyList<HistoryEntry> entries, bool json, int exitCode)
     {
         if (json)
         {
@@ -228,7 +228,7 @@ internal static class UpdateCommand
                 InstallResult.KeptCurrent => "not installed, Windows kept the current driver",
                 _ => "FAILED",
             };
-            Console.WriteLine($" {e.DeviceName}: {e.Old.Version ?? "no driver"} -> {e.New.Version}  {what}");
+            Console.WriteLine($" {e.DeviceName}: {e.Old.Version ?? "no driver"} -> {e.New.Version ?? "(after restart)"}  {what}");
             if (e.Message is not null && e.Result != InstallResult.RebootRequired)
             {
                 Console.WriteLine($"     {e.Message}");
@@ -272,7 +272,7 @@ internal static class UpdateCommand
         }
     }
 
-    private static bool Confirm(string question)
+    internal static bool Confirm(string question)
     {
         if (Console.IsInputRedirected)
         {
