@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using DriverLift.Core;
 using DriverLift.Core.Drivers;
+using DriverLift.Core.Gpu;
 using DriverLift.Core.Hardware;
 using DriverLift.Core.Inf;
 using DriverLift.Core.Settings;
@@ -95,11 +96,11 @@ internal static class CheckCommand
 
         if (json)
         {
-            Console.WriteLine(JsonSerializer.Serialize(ToReport(dump, dumpPath is not null, platform, run.Results, run.Notes, settings), _json.CheckReport));
+            Console.WriteLine(JsonSerializer.Serialize(ToReport(dump, dumpPath is not null, platform, run, settings), _json.CheckReport));
         }
         else
         {
-            PrintReport(run.Results, run.Notes, settings);
+            PrintReport(run.Results, run.Notes, run.Gpus, settings);
         }
 
         return run.WuaFailed || run.Results.Any(r => r.Error is not null) ? 3 : 0;
@@ -145,7 +146,7 @@ internal static class CheckCommand
         _ => "not-found",
     };
 
-    internal static void PrintReport(IReadOnlyList<DeviceResult> results, IReadOnlyList<string> notes, AppSettings settings)
+    internal static void PrintReport(IReadOnlyList<DeviceResult> results, IReadOnlyList<string> notes, IReadOnlyList<GpuDevice> gpus, AppSettings settings)
     {
         var updates = results
             .Where(r => r.Check is { Status: UpdateStatus.UpdateAvailable })
@@ -196,6 +197,11 @@ internal static class CheckCommand
             Console.WriteLine($"Note: {note}");
         }
 
+        if (gpus.Count > 0)
+        {
+            Console.WriteLine($"Graphics cards are updated only with their vendor's package, see 'driverlift gpu': {string.Join(", ", gpus.Select(g => g.Device.DisplayName))}.");
+        }
+
         int upToDate = results.Count(r => StatusOf(r) == "up-to-date");
         int notFound = results.Count(r => StatusOf(r) == "not-found");
         int notChecked = results.Count(r => StatusOf(r) == "not-checked");
@@ -210,14 +216,15 @@ internal static class CheckCommand
         Console.WriteLine("Read-only check: nothing was downloaded or installed. Details: driverlift check --json");
     }
 
-    private static CheckReport ToReport(HardwareDump dump, bool fromDump, TargetPlatform platform, IReadOnlyList<DeviceResult> results, IReadOnlyList<string> notes, AppSettings settings) => new()
+    private static CheckReport ToReport(HardwareDump dump, bool fromDump, TargetPlatform platform, CheckRun run, AppSettings settings) => new()
     {
         CreatedUtc = DateTimeOffset.UtcNow,
         ToolVersion = ProductInfo.Version,
         FromDump = fromDump ? dump.CreatedUtc : null,
         Platform = $"{platform.Architecture} {platform.MajorVersion}.{platform.MinorVersion}.{platform.Build}",
-        Notes = notes.Count > 0 ? notes : null,
-        Devices = results.Select(r => new DeviceReport
+        Notes = run.Notes.Count > 0 ? run.Notes : null,
+        GraphicsCards = run.Gpus.Count > 0 ? [.. run.Gpus.Select(g => new GpuReport(g.Device.InstanceId, g.Device.DisplayName))] : null,
+        Devices = run.Results.Select(r => new DeviceReport
         {
             InstanceId = r.Device.InstanceId,
             Name = r.Device.DisplayName,
@@ -259,8 +266,13 @@ internal sealed record CheckReport
     /// <summary>Source failures and skipped offers that don't belong to a single device.</summary>
     public IReadOnlyList<string>? Notes { get; init; }
 
+    /// <summary>Graphics cards left out of the check: <c>driverlift gpu</c> checks them against their vendor's package.</summary>
+    public IReadOnlyList<GpuReport>? GraphicsCards { get; init; }
+
     public required IReadOnlyList<DeviceReport> Devices { get; init; }
 }
+
+internal sealed record GpuReport(string InstanceId, string Name);
 
 internal sealed record DeviceReport
 {

@@ -78,6 +78,9 @@
   <data name="Results_NotChecked" xml:space="preserve">
     <value>Jeszcze niesprawdzone urządzenia: {0}. Microsoft Update Catalog odpowiada tylko na kilka zapytań co 5 minut. Resztę sprawdzisz, gdy przycisk stanie się aktywny.</value>
   </data>
+  <data name="Results_Gpus" xml:space="preserve">
+    <value>Kart graficznych nie ma na tej liście: aktualizuje się je tylko pakietem producenta, w zakładce Karta graficzna. Znalezione: {0}.</value>
+  </data>
   <data name="Results_Selected" xml:space="preserve">
     <value>Zaznaczone: {0}</value>
   </data>

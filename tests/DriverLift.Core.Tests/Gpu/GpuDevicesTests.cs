@@ -17,6 +17,16 @@ public class GpuDevicesTests
     }
 
     [Fact]
+    public void Is_gpu_is_true_for_the_display_adapters_only()
+    {
+        var dump = FixtureDumps.Load(FixtureDumps.DevPc);
+
+        Assert.True(GpuDevices.IsGpu(FixtureDumps.DeviceWithHardwareId(dump, @"PCI\VEN_1002&DEV_73BF&SUBSYS_52011849&REV_C1")));
+        Assert.False(GpuDevices.IsGpu(FixtureDumps.DeviceWithHardwareId(dump, @"PCI\VEN_1002&DEV_AB28&SUBSYS_AB281002&REV_00")));
+        Assert.Equal(2, dump.Devices.Count(GpuDevices.IsGpu));
+    }
+
+    [Fact]
     public void Hyper_v_vm_has_no_vendor_gpu()
     {
         Assert.Empty(GpuDevices.Find(FixtureDumps.Load(FixtureDumps.HyperVVm).Devices));

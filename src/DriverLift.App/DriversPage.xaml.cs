@@ -132,6 +132,9 @@ public sealed partial class DriversPage : Page
             _quotaTimer.Start();
         }
 
+        GpuBar.Message = Strings.Format("Results_Gpus", string.Join(", ", run.Gpus.Select(g => g.Device.DisplayName)));
+        GpuBar.IsOpen = run.Gpus.Count > 0;
+
         UpdateSelection();
         Show(ResultsPanel);
     }

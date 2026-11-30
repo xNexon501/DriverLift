@@ -114,7 +114,9 @@ internal static class UpdateCommand
         var plan = UpdatePlanner.Plan(check, dump.Devices, options.DeviceIds, settings);
         foreach (string id in plan.UnknownIds)
         {
-            Console.Error.WriteLine($"Warning: no update for device '{id}'.");
+            Console.Error.WriteLine(check.Gpus.Any(g => string.Equals(g.Device.InstanceId, id, StringComparison.OrdinalIgnoreCase))
+                ? $"Warning: '{id}' is a graphics card. Graphics cards are updated only with their vendor's package: run 'driverlift gpu update'."
+                : $"Warning: no update for device '{id}'.");
         }
 
         foreach (var skipped in plan.Skipped)
@@ -193,6 +195,11 @@ internal static class UpdateCommand
         foreach (string note in check.Notes)
         {
             Console.Error.WriteLine($"Note: {note}");
+        }
+
+        if (check.Gpus.Count > 0)
+        {
+            Console.Error.WriteLine("Note: graphics cards are not part of 'update', they get their vendor's package with 'driverlift gpu update'.");
         }
 
         int failed = check.Results.Count(r => r.Error is not null);

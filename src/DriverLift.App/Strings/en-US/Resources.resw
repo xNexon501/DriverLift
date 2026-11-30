@@ -79,6 +79,9 @@
   <data name="Results_NotChecked" xml:space="preserve">
     <value>{0} devices were not checked yet: the Microsoft Update Catalog only answers a few requests every 5 minutes. You can check the rest when the button becomes active.</value>
   </data>
+  <data name="Results_Gpus" xml:space="preserve">
+    <value>Graphics cards are not in this list: they are updated only with their vendor's package, on the Graphics card tab. Found: {0}.</value>
+  </data>
   <data name="Results_Selected" xml:space="preserve">
     <value>{0} selected</value>
   </data>

@@ -93,11 +93,15 @@
                 <Button Grid.Column="1" x:Uid="Results_ScanAgain" Click="OnScanClick" VerticalAlignment="Center" />
             </Grid>
 
-            <InfoBar x:Name="NotCheckedBar" Grid.Row="1" Severity="Informational" IsOpen="False" IsClosable="False">
-                <InfoBar.ActionButton>
-                    <Button x:Name="CheckRestButton" x:Uid="Results_CheckRest" Click="OnScanClick" />
-                </InfoBar.ActionButton>
-            </InfoBar>
+            <StackPanel Grid.Row="1" Spacing="8">
+                <InfoBar x:Name="NotCheckedBar" Severity="Informational" IsOpen="False" IsClosable="False">
+                    <InfoBar.ActionButton>
+                        <Button x:Name="CheckRestButton" x:Uid="Results_CheckRest" Click="OnScanClick" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
+                <!-- GPUs are left out of this list: they get their vendor's package on the graphics card tab. -->
+                <InfoBar x:Name="GpuBar" Severity="Informational" IsOpen="False" IsClosable="False" />
+            </StackPanel>
 
             <ScrollViewer Grid.Row="2">
                 <ItemsControl x:Name="SectionsList">

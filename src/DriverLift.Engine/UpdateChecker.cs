@@ -1,5 +1,6 @@
 using DriverLift.Core;
 using DriverLift.Core.Drivers;
+using DriverLift.Core.Gpu;
 using DriverLift.Core.Hardware;
 using DriverLift.Core.Inf;
 using DriverLift.Sources;
@@ -49,7 +50,8 @@ public sealed record DeviceResult(Device Device, DeviceUpdateCheck? Check, strin
 }
 
 /// <param name="Notes">Source failures and skipped offers that don't belong to a single device.</param>
-public sealed record CheckRun(IReadOnlyList<DeviceResult> Results, IReadOnlyList<string> Notes, bool WuaFailed);
+/// <param name="Gpus">Graphics cards left out of the check: they are updated only with their vendor's package (GPU check).</param>
+public sealed record CheckRun(IReadOnlyList<DeviceResult> Results, IReadOnlyList<string> Notes, bool WuaFailed, IReadOnlyList<GpuDevice> Gpus);
 
 /// <summary>The read-only update check (Windows Update first, then the catalog budget). Never downloads or installs.</summary>
 public static class UpdateChecker
@@ -69,7 +71,10 @@ public static class UpdateChecker
         HardwareDump dump, TargetPlatform platform, bool fromDump, IProgress<CheckEvent>? progress, Action<string>? log, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(dump);
-        var devices = dump.Devices.Where(d => d.HardwareIds.Count > 0).ToList();
+        // WHY GPUs are not looked up at all: they are never offered an INF driver (it would get out of step with the
+        // vendor's control panel software), and asking the catalog about them would only spend its small budget.
+        var gpus = GpuDevices.Find(dump.Devices);
+        var devices = dump.Devices.Where(d => d.HardwareIds.Count > 0 && !GpuDevices.IsGpu(d)).ToList();
         var candidates = devices.ToDictionary(d => d, _ => new List<DriverCandidate>());
         var errors = new Dictionary<Device, string>();
         var notChecked = new HashSet<Device>();
@@ -93,7 +98,7 @@ public static class UpdateChecker
                 errors.GetValueOrDefault(d),
                 notChecked.Contains(d)))
             .ToArray();
-        return new CheckRun(results, notes, wuaFailed);
+        return new CheckRun(results, notes, wuaFailed, gpus);
     }
 
     /// <summary>One Windows Update search covers every device; no per-device requests. False when the search failed.</summary>

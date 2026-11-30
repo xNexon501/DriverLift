@@ -2,6 +2,7 @@ using System.Globalization;
 using DriverLift.Core;
 using DriverLift.Core.DriverPackages;
 using DriverLift.Core.Drivers;
+using DriverLift.Core.Gpu;
 using DriverLift.Core.Hardware;
 using DriverLift.Core.History;
 using DriverLift.Core.Inf;
@@ -354,6 +355,14 @@ public static class Updater
                 if (!now.TryGetValue(item.Device.InstanceId, out var device))
                 {
                     Fail("the device is no longer present");
+                    return null;
+                }
+
+                // WHY a second guard: the check already leaves GPUs out, but a GPU must never get an INF-only driver
+                // whatever list reaches the updater.
+                if (GpuDevices.IsGpu(device))
+                {
+                    Fail("graphics cards are updated only with their vendor's package, not with a Windows driver package");
                     return null;
                 }
 
