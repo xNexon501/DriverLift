@@ -5,45 +5,31 @@ namespace DriverLift.Core.Tests.Gpu;
 
 public class GpuInstallerTests
 {
-    // The layout from the AMD Command Line Installation User Guide.
-    private const string AmdLogAllInstalled = """
-        [ResponseResult]
-        ResultCode = 0
-
-        [Details]
-        Package Name = AMD Display Driver
-        Package PID = 1
-        Version = 32.0.21045.29003
-        ErrorCode = 0
-        Package Name = AMD Software
-        Package PID = 2
-        Version = 26.11.2
-        ErrorCode = 0
-        """;
-
     private static readonly DriverVersion _old = new(32, 0, 21045, 29003);
     private static readonly DriverVersion _new = new(32, 0, 21046, 1000);
+
+    private static readonly GpuInstallerReport _ok = new(GpuInstallStatus.Installed, null);
 
     [Fact]
     public void Nvidia_arguments_are_silent_without_restart()
     {
-        Assert.Equal(["-s", "-n"], GpuInstaller.Arguments(GpuVendor.Nvidia, @"C:\x\log"));
+        Assert.Equal(["-s", "-n"], GpuInstaller.Arguments(GpuVendor.Nvidia));
     }
 
     [Fact]
-    public void Amd_arguments_install_with_a_result_file_and_never_restart()
+    public void Amd_arguments_install_silently_and_never_restart()
     {
-        var args = GpuInstaller.Arguments(GpuVendor.Amd, @"C:\work\run 1\amd-install.log");
+        var args = GpuInstaller.Arguments(GpuVendor.Amd);
 
-        // The path stays one element even with a space: it goes to ArgumentList, not into a joined string.
-        Assert.Equal(["-INSTALL", "-LOG", @"C:\work\run 1\amd-install.log"], args);
+        Assert.Equal(["-INSTALL"], args);
         Assert.DoesNotContain(args, a => a.Contains("boot", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
     public void Intel_has_no_silent_install_yet()
     {
-        Assert.Throws<ArgumentException>(() => GpuInstaller.Arguments(GpuVendor.Intel, "x"));
+        Assert.Throws<ArgumentException>(() => GpuInstaller.Arguments(GpuVendor.Intel));
+        Assert.Throws<ArgumentException>(() => GpuInstaller.Interpret(GpuVendor.Intel, 0));
     }
 
     [Theory]
@@ -63,152 +49,123 @@ public class GpuInstallerTests
     [Fact]
     public void Nvidia_installer_file_version_is_not_checked()
     {
-        Assert.Null(GpuInstaller.InstallerVersionMatches(GpuVendor.Nvidia, "1.0.0.0", "621.40"));
+        // 621.40's self-extractor reports its own version, 1.0.16.
+        Assert.Null(GpuInstaller.InstallerVersionMatches(GpuVendor.Nvidia, "1.0.16", "621.40"));
     }
 
     [Theory]
     [InlineData(0, GpuInstallStatus.Installed)]
     [InlineData(1, GpuInstallStatus.RebootRequired)]
     [InlineData(2, GpuInstallStatus.Failed)]
-    [InlineData(-1, GpuInstallStatus.Failed)]
+    [InlineData(-436207360, GpuInstallStatus.Failed)]
     public void Nvidia_result_comes_from_the_exit_code(int exitCode, GpuInstallStatus expected)
     {
-        Assert.Equal(expected, GpuInstaller.Interpret(GpuVendor.Nvidia, exitCode, amdLog: null).Status);
+        Assert.Equal(expected, GpuInstaller.Interpret(GpuVendor.Nvidia, exitCode).Status);
     }
 
     [Fact]
-    public void Amd_result_code_0_is_installed()
+    public void Nvidia_large_codes_are_shown_in_hex()
     {
-        var report = GpuInstaller.Interpret(GpuVendor.Amd, 0, AmdLogAllInstalled);
-
-        Assert.Equal(new GpuInstallerReport(GpuInstallStatus.Installed, null), report);
+        // The code the 621.40 installer returned in a VM without an NVIDIA GPU.
+        Assert.Equal("the NVIDIA installer ended with code 0xE6000100", GpuInstaller.Interpret(GpuVendor.Nvidia, -436207360).Message);
     }
 
     [Fact]
-    public void Amd_package_error_code_3_means_a_restart_is_needed()
+    public void Amd_exit_code_0_is_installed()
     {
-        string log = AmdLogAllInstalled.Replace("Version = 26.11.2\nErrorCode = 0", "Version = 26.11.2\nErrorCode = 3", StringComparison.Ordinal);
-
-        Assert.Equal(GpuInstallStatus.RebootRequired, GpuInstaller.Interpret(GpuVendor.Amd, 0, log).Status);
+        Assert.Equal(_ok, GpuInstaller.Interpret(GpuVendor.Amd, 0));
     }
 
     [Fact]
-    public void Amd_result_code_1_names_the_failed_packages()
+    public void Amd_error_links_amds_help_page()
     {
-        const string log = """
-            [ResponseResult]
-            ResultCode = 1
-            [Details]
-            Package Name = AMD Display Driver
-            ErrorCode = 0
-            Package Name = AMD Audio Bus
-            ErrorCode = 1
-            """;
-
-        var report = GpuInstaller.Interpret(GpuVendor.Amd, 0, log);
+        // 173 = no AMD graphics hardware, as returned in the VM.
+        var report = GpuInstaller.Interpret(GpuVendor.Amd, 173);
 
         Assert.Equal(GpuInstallStatus.Failed, report.Status);
-        Assert.Contains("AMD Audio Bus", report.Message, StringComparison.Ordinal);
-        Assert.DoesNotContain("Display", report.Message, StringComparison.Ordinal);
+        Assert.Equal("the AMD installer stopped with error 173 (https://www.amd.com/en/resources/support-articles/faqs/gpu-kb173.html)", report.Message);
     }
 
     [Fact]
-    public void Amd_result_code_2_fails_and_mentions_the_restart()
+    public void Amd_unknown_error_has_no_link()
     {
-        var report = GpuInstaller.Interpret(GpuVendor.Amd, 0, "[ResponseResult]\r\nResultCode = 2\r\n");
-
-        Assert.Equal(GpuInstallStatus.Failed, report.Status);
-        Assert.Contains("restart", report.Message, StringComparison.Ordinal);
+        Assert.Equal("the AMD installer stopped with error 4242", GpuInstaller.Interpret(GpuVendor.Amd, 4242).Message);
     }
 
     [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("[Details]\nPackage Name = x\nErrorCode = 0\n")]
-    [InlineData("[ResponseResult]\nResultCode = pass\n")]
-    [InlineData("ResultCode = 0\n")]
-    public void Amd_without_a_readable_result_is_a_failure(string? log)
+    [InlineData(205)]
+    [InlineData(207)]
+    public void Amd_completed_with_a_warning_counts_as_installed_with_the_warning(int code)
     {
-        var report = GpuInstaller.Interpret(GpuVendor.Amd, 0, log);
+        var report = GpuInstaller.Interpret(GpuVendor.Amd, code);
 
-        Assert.Equal(GpuInstallStatus.Failed, report.Status);
-        Assert.Contains("no readable result", report.Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Amd_log_parser_reads_packages_and_ignores_a_bom_and_crlf()
-    {
-        Assert.True(AmdInstallLog.TryParse("\uFEFF" + AmdLogAllInstalled.ReplaceLineEndings("\r\n"), out var log));
-
-        Assert.Equal(0, log.ResultCode);
-        Assert.Equal(
-            [new AmdInstalledPackage("AMD Display Driver", "32.0.21045.29003", 0), new AmdInstalledPackage("AMD Software", "26.11.2", 0)],
-            log.Packages);
-    }
-
-    [Fact]
-    public void Amd_log_parser_refuses_a_huge_file()
-    {
-        string huge = AmdLogAllInstalled + new string(' ', (int)GpuInstaller.MaxAmdLogBytes);
-
-        Assert.False(AmdInstallLog.TryParse(huge, out _));
+        Assert.Equal(GpuInstallStatus.Installed, report.Status);
+        Assert.Contains($"warning {code}", report.Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Decide_keeps_a_clean_install_when_the_driver_changed()
     {
-        var report = new GpuInstallerReport(GpuInstallStatus.Installed, null);
-
-        Assert.Equal(report, GpuInstaller.Decide(report, _old, _new));
+        Assert.Equal(_ok, GpuInstaller.Decide(_ok, _old, _new, restartPending: false));
     }
 
     [Fact]
     public void Decide_counts_the_driver_as_installed_when_only_another_part_failed()
     {
-        var decided = GpuInstaller.Decide(new GpuInstallerReport(GpuInstallStatus.Failed, "the AMD installer reported failed packages: AMD Audio Bus"), _old, _new);
+        var decided = GpuInstaller.Decide(new GpuInstallerReport(GpuInstallStatus.Failed, "the AMD installer stopped with error 1603"), _old, _new, restartPending: false);
 
         Assert.Equal(GpuInstallStatus.Installed, decided.Status);
-        Assert.Contains("AMD Audio Bus", decided.Message, StringComparison.Ordinal);
+        Assert.Equal("the driver is installed, but the AMD installer stopped with error 1603", decided.Message);
+    }
+
+    [Fact]
+    public void Decide_asks_for_a_restart_when_windows_flags_the_device()
+    {
+        Assert.Equal(GpuInstallStatus.RebootRequired, GpuInstaller.Decide(_ok, _old, _new, restartPending: true).Status);
     }
 
     [Fact]
     public void Decide_refuses_a_success_while_the_device_runs_the_old_driver()
     {
-        var decided = GpuInstaller.Decide(new GpuInstallerReport(GpuInstallStatus.Installed, null), _old, _old);
+        var decided = GpuInstaller.Decide(_ok, _old, _old, restartPending: false);
 
         Assert.Equal(GpuInstallStatus.Failed, decided.Status);
         Assert.Contains(_old.ToString(), decided.Message, StringComparison.Ordinal);
     }
 
     [Fact]
+    public void Decide_keeps_the_vendor_warning_when_windows_reverted_the_driver()
+    {
+        var decided = GpuInstaller.Decide(GpuInstaller.Interpret(GpuVendor.Amd, 205), _old, _old, restartPending: false);
+
+        Assert.Equal(GpuInstallStatus.Failed, decided.Status);
+        Assert.Contains("warning 205", decided.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Decide_trusts_a_pending_restart_while_the_old_driver_still_runs()
     {
-        var report = new GpuInstallerReport(GpuInstallStatus.RebootRequired, null);
-
-        Assert.Equal(report, GpuInstaller.Decide(report, _old, _old));
+        Assert.Equal(GpuInstallStatus.RebootRequired, GpuInstaller.Decide(new GpuInstallerReport(GpuInstallStatus.RebootRequired, null), _old, _old, restartPending: false).Status);
+        Assert.Equal(GpuInstallStatus.RebootRequired, GpuInstaller.Decide(_ok, _old, _old, restartPending: true).Status);
     }
 
     [Fact]
     public void Decide_does_not_take_an_older_driver_for_an_install()
     {
-        var decided = GpuInstaller.Decide(new GpuInstallerReport(GpuInstallStatus.Installed, null), _new, _old);
-
-        Assert.Equal(GpuInstallStatus.Failed, decided.Status);
+        Assert.Equal(GpuInstallStatus.Failed, GpuInstaller.Decide(_ok, _new, _old, restartPending: false).Status);
     }
 
     [Fact]
     public void Decide_counts_a_first_driver_on_a_device_without_one()
     {
-        var report = new GpuInstallerReport(GpuInstallStatus.Installed, null);
-
-        Assert.Equal(report, GpuInstaller.Decide(report, before: null, _new));
+        Assert.Equal(_ok, GpuInstaller.Decide(_ok, before: null, _new, restartPending: false));
     }
 
     [Fact]
-    public void Decide_keeps_a_failure_when_nothing_changed()
+    public void Decide_keeps_a_failure_when_nothing_changed_even_with_a_restart_flag()
     {
         var report = new GpuInstallerReport(GpuInstallStatus.Failed, "the NVIDIA installer ended with code 5");
 
-        Assert.Equal(report, GpuInstaller.Decide(report, _old, after: null));
+        Assert.Equal(report, GpuInstaller.Decide(report, _old, after: null, restartPending: true));
     }
 }
