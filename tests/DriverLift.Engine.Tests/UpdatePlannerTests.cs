@@ -21,7 +21,7 @@ public class UpdatePlannerTests
         return new DeviceResult(device, new DeviceUpdateCheck(device, status, offer, manualOnly, []), null, notChecked);
     }
 
-    private static CheckRun Run(params DeviceResult[] results) => new(results, [], false, []);
+    private static CheckRun Run(params DeviceResult[] results) => new(results, [], false, [], []);
 
     [Fact]
     public void Plan_All_LeavesOutManualOnlyAndCountsThem()

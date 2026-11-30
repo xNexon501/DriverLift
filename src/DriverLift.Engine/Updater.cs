@@ -366,6 +366,12 @@ public static class Updater
                     return null;
                 }
 
+                if (GpuPackageComponents.Find(now.Values).Any(d => string.Equals(d.InstanceId, device.InstanceId, StringComparison.OrdinalIgnoreCase)))
+                {
+                    Fail("this device belongs to a graphics card's driver package and is not updated on its own");
+                    return null;
+                }
+
                 string packageDir = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(fetched.Cab)!, "package")).FullName;
                 var package = PackageVerifier.Verify(fetched.Cab, packageDir, device, fetched.Offer, platform, ExpectedSigner.MicrosoftWhql);
                 if (UpdatePlanner.SharedIdError(device, package.Offer.MatchedId, now.Values) is { } shared)

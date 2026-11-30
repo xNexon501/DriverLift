@@ -66,6 +66,8 @@ public static partial class DumpAnonymizer
         return device with
         {
             InstanceId = AnonymizeInstanceId(device.InstanceId, key),
+            // Same key, same hash: the parent link between two anonymized devices survives.
+            ParentInstanceId = device.ParentInstanceId is { } parent ? AnonymizeInstanceId(parent, key) : null,
             FriendlyName = personalName && device.FriendlyName is not null ? genericName : device.FriendlyName,
             Description = personalName && device.Description is not null ? genericName : device.Description,
             HardwareIds = [.. device.HardwareIds.Select(ScrubMacAddresses)],

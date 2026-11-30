@@ -19,6 +19,15 @@ public sealed record Device
     /// <summary>Bus enumerator, e.g. <c>PCI</c>, <c>USB</c>, <c>HDAUDIO</c>.</summary>
     public string? Enumerator { get; init; }
 
+    /// <summary><c>DEVPKEY_Device_Parent</c>: instance ID of the parent devnode. Null in dumps made before it was read.</summary>
+    public string? ParentInstanceId { get; init; }
+
+    /// <summary>
+    /// <c>DEVPKEY_Device_Address</c>, the device's address on its bus. For PCI the device number is in the high word
+    /// and the function number in the low word.
+    /// </summary>
+    public uint? Address { get; init; }
+
     public Guid? ClassGuid { get; init; }
 
     /// <summary>Setup class name, e.g. <c>Display</c>.</summary>

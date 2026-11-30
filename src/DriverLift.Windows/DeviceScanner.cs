@@ -83,6 +83,10 @@ public static class DeviceScanner
             Description = Text(PInvoke.DEVPKEY_Device_DeviceDesc),
             Manufacturer = Text(PInvoke.DEVPKEY_Device_Manufacturer),
             Enumerator = Text(PInvoke.DEVPKEY_Device_EnumeratorName),
+            ParentInstanceId = Text(PInvoke.DEVPKEY_Device_Parent),
+            Address = ReadDeviceProperty(set, data, PInvoke.DEVPKEY_Device_Address, DEVPROPTYPE.DEVPROP_TYPE_UINT32) is { } address
+                ? PropertyDecoder.DecodeUInt32(address)
+                : null,
             ClassGuid = classGuid,
             ClassName = Text(PInvoke.DEVPKEY_Device_Class),
             ClassDescription = classInfo?.Description,

@@ -99,6 +99,17 @@ public class DumpAnonymizerTests
     }
 
     [Fact]
+    public void Anonymize_ParentLinkSurvives()
+    {
+        var parent = new Device { InstanceId = @"USB\VID_0781&PID_5567\4C530001234567891234" };
+        var child = new Device { InstanceId = @"USBSTOR\DISK&VEN_SANDISK\7&1&0", ParentInstanceId = @"usb\vid_0781&pid_5567\4c530001234567891234" };
+        var dump = DumpAnonymizer.Anonymize(TestDumps.Create() with { Devices = [parent, child] }, _key);
+
+        Assert.Equal(dump.Devices[0].InstanceId, dump.Devices[1].ParentInstanceId, StringComparer.OrdinalIgnoreCase);
+        Assert.DoesNotContain("4C530001234567891234", dump.Devices[1].ParentInstanceId!, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void AnonymizeInstanceId_WithoutBackslash_HashesWholeId()
     {
         var id = DumpAnonymizer.AnonymizeInstanceId("HTREE", _key);

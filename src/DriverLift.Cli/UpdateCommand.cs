@@ -114,8 +114,11 @@ internal static class UpdateCommand
         var plan = UpdatePlanner.Plan(check, dump.Devices, options.DeviceIds, settings);
         foreach (string id in plan.UnknownIds)
         {
-            Console.Error.WriteLine(check.Gpus.Any(g => string.Equals(g.Device.InstanceId, id, StringComparison.OrdinalIgnoreCase))
-                ? $"Warning: '{id}' is a graphics card. Graphics cards are updated only with their vendor's package: run 'driverlift gpu update'."
+            Console.Error.WriteLine(
+                check.Gpus.Any(g => string.Equals(g.Device.InstanceId, id, StringComparison.OrdinalIgnoreCase))
+                    ? $"Warning: '{id}' is a graphics card. Graphics cards are updated only with their vendor's package: run 'driverlift gpu update'."
+                : check.GpuComponents.Any(d => string.Equals(d.InstanceId, id, StringComparison.OrdinalIgnoreCase))
+                    ? $"Warning: '{id}' belongs to a graphics card's driver package and is not updated on its own."
                 : $"Warning: no update for device '{id}'.");
         }
 

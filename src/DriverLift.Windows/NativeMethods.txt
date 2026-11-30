@@ -13,6 +13,8 @@ DEVPKEY_Device_FriendlyName
 DEVPKEY_Device_DeviceDesc
 DEVPKEY_Device_Manufacturer
 DEVPKEY_Device_EnumeratorName
+DEVPKEY_Device_Parent
+DEVPKEY_Device_Address
 DEVPKEY_Device_DriverVersion
 DEVPKEY_Device_DriverDate
 DEVPKEY_Device_DriverProvider

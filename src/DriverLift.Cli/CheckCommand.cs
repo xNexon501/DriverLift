@@ -100,7 +100,7 @@ internal static class CheckCommand
         }
         else
         {
-            PrintReport(run.Results, run.Notes, run.Gpus, settings);
+            PrintReport(run, settings);
         }
 
         return run.WuaFailed || run.Results.Any(r => r.Error is not null) ? 3 : 0;
@@ -146,8 +146,11 @@ internal static class CheckCommand
         _ => "not-found",
     };
 
-    internal static void PrintReport(IReadOnlyList<DeviceResult> results, IReadOnlyList<string> notes, IReadOnlyList<GpuDevice> gpus, AppSettings settings)
+    internal static void PrintReport(CheckRun run, AppSettings settings)
     {
+        var results = run.Results;
+        var notes = run.Notes;
+        var gpus = run.Gpus;
         var updates = results
             .Where(r => r.Check is { Status: UpdateStatus.UpdateAvailable })
             .OrderBy(r => r.Device.ClassDescription ?? r.Device.ClassName, StringComparer.CurrentCultureIgnoreCase)
@@ -202,6 +205,11 @@ internal static class CheckCommand
             Console.WriteLine($"Graphics cards are updated only with their vendor's package, see 'driverlift gpu': {string.Join(", ", gpus.Select(g => g.Device.DisplayName))}.");
         }
 
+        if (run.GpuComponents.Count > 0)
+        {
+            Console.WriteLine($"Left out, part of a graphics card's driver package: {string.Join(", ", run.GpuComponents.Select(d => d.DisplayName))}.");
+        }
+
         int upToDate = results.Count(r => StatusOf(r) == "up-to-date");
         int notFound = results.Count(r => StatusOf(r) == "not-found");
         int notChecked = results.Count(r => StatusOf(r) == "not-checked");
@@ -224,6 +232,7 @@ internal static class CheckCommand
         Platform = $"{platform.Architecture} {platform.MajorVersion}.{platform.MinorVersion}.{platform.Build}",
         Notes = run.Notes.Count > 0 ? run.Notes : null,
         GraphicsCards = run.Gpus.Count > 0 ? [.. run.Gpus.Select(g => new GpuReport(g.Device.InstanceId, g.Device.DisplayName))] : null,
+        GraphicsPackageComponents = run.GpuComponents.Count > 0 ? [.. run.GpuComponents.Select(d => new GpuReport(d.InstanceId, d.DisplayName))] : null,
         Devices = run.Results.Select(r => new DeviceReport
         {
             InstanceId = r.Device.InstanceId,
@@ -268,6 +277,9 @@ internal sealed record CheckReport
 
     /// <summary>Graphics cards left out of the check: <c>driverlift gpu</c> checks them against their vendor's package.</summary>
     public IReadOnlyList<GpuReport>? GraphicsCards { get; init; }
+
+    /// <summary>Devices whose driver ships in a graphics card's package (AMD Crash Defender, the card's HDMI audio ...), left out of the check.</summary>
+    public IReadOnlyList<GpuReport>? GraphicsPackageComponents { get; init; }
 
     public required IReadOnlyList<DeviceReport> Devices { get; init; }
 }
