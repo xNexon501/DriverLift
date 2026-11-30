@@ -496,6 +496,9 @@ $RECYCLE.BIN/
 *.p12
 *.crt
 secrets.json
+# Exception: public certificate chains read from vendor installers' signatures, test fixtures for the signer pins.
+# Certificates only, never keys.
+!/tests/fixtures/signers/*.cer
 
 # Local Claude Code settings
 .claude/settings.local.json
