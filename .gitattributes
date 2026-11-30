@@ -12,6 +12,7 @@
 # Binary test fixtures (recorded responses, sample packages) must never be touched.
 *.cab    binary
 *.zip    binary
+*.7z     binary
 *.exe    binary
 *.dll    binary
 *.sys    binary

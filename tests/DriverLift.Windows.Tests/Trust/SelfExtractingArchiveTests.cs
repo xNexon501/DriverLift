@@ -1,0 +1,391 @@
+using System.Buffers.Binary;
+using System.Text;
+using DriverLift.Windows.Trust;
+using SharpCompress.Common;
+using SharpCompress.Writers.SevenZip;
+
+namespace DriverLift.Windows.Tests.Trust;
+
+/// <summary>
+/// Extraction from a PE file with an appended 7z archive. The installers are built here: a minimal PE header with one
+/// section, the archive right after it, then a stand-in certificate table. The archives in <c>tests/fixtures/sevenzip/</c>
+/// were made with 7-Zip from random data in the layout of AMD's package: <c>lzma2-bcj.7z</c> (LZMA2 + BCJ, solid, like
+/// AMD) and <c>lzma-bcj2.7z</c> (LZMA + BCJ2, solid, the filter NVIDIA uses).
+/// </summary>
+public sealed class SelfExtractingArchiveTests : IDisposable
+{
+    private static readonly string[] _driverFolders = ["Packages/Drivers/Display", "Packages\\Drivers\\Audio\\hdmi"];
+
+    private static readonly string[] _expectedDriverFiles =
+    [
+        "Packages\\Drivers\\Audio\\hdmi\\AtihdWT6.inf",
+        "Packages\\Drivers\\Display\\WT6A_INF\\B1\\driver.dll",
+        "Packages\\Drivers\\Display\\WT6A_INF\\u0000001.cat",
+        "Packages\\Drivers\\Display\\WT6A_INF\\u0000001.inf",
+    ];
+
+    private static readonly Lazy<string> _fixtures = new(() =>
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "DriverLift.slnx")))
+        {
+            root = root.Parent;
+        }
+
+        return Path.Combine(root?.FullName ?? throw new DirectoryNotFoundException("Repo root not found."), "tests", "fixtures", "sevenzip");
+    });
+
+    private readonly string _dir = Directory.CreateTempSubdirectory("driverlift-test-").FullName;
+
+    private string Out => Directory.CreateDirectory(Path.Combine(_dir, "out")).FullName;
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    [Theory]
+    [InlineData("lzma2-bcj.7z")]
+    [InlineData("lzma-bcj2.7z")]
+    public void ExtractFolders_TakesOnlyTheDriverFolders(string fixture)
+    {
+        string installer = WriteInstaller(File.ReadAllBytes(Path.Combine(_fixtures.Value, fixture)));
+        string target = Out;
+
+        var files = Extract(installer, _driverFolders, target);
+
+        Assert.Equal(_expectedDriverFiles, files);
+        Assert.Equal(_expectedDriverFiles, Directory.EnumerateFiles(target, "*", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(target, f)).Order(StringComparer.OrdinalIgnoreCase));
+        Assert.Equal(12_000, new FileInfo(Path.Combine(target, _expectedDriverFiles[1])).Length);
+        Assert.StartsWith("[Version]", File.ReadAllText(Path.Combine(target, _expectedDriverFiles[3])), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ExtractFolders_FolderNotInTheArchive_GivesNoFiles()
+    {
+        string installer = WriteInstaller(File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z")));
+
+        Assert.Empty(Extract(installer, ["Packages/Drivers/Missing"], Out));
+    }
+
+    [Fact]
+    public void ExtractFolders_PrefixMatchesWholeFolderNamesOnly()
+    {
+        string installer = WriteInstaller(Archive(("Packages/Drivers/DisplayOther/x.inf", "x"u8.ToArray())));
+
+        Assert.Empty(Extract(installer, ["Packages/Drivers/Display"], Out));
+    }
+
+    [Theory]
+    [InlineData("Packages/Drivers/Display/../../../../evil.txt")]
+    [InlineData("Packages/Drivers/Display/x.inf:stream")]
+    [InlineData("Packages/Drivers/Display/x.inf.")]
+    [InlineData("Packages/Drivers/Display/NUL")]
+    [InlineData("Packages/Drivers/Display/com1.inf")]
+    public void ExtractFolders_UnsafeName_IsRefusedAndNothingLeavesTheFolder(string name)
+    {
+        string installer = WriteInstaller(Archive((name, "evil"u8.ToArray())));
+
+        var ex = Assert.Throws<PackageVerificationException>(() => Extract(installer, _driverFolders, Out));
+        Assert.Contains(name, ex.Message, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(_dir, "evil.txt")));
+        Assert.Empty(Directory.EnumerateFiles(Out, "*", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public void ExtractFolders_ArchiveFromTheTestWriter_Extracts()
+    {
+        // The cases built with this writer must fail for their own reason, not because the writer's output is bad.
+        string installer = WriteInstaller(Archive(
+            ("Packages/Drivers/Display/a.inf", "1"u8.ToArray()),
+            ("Packages/Drivers/Display/b.inf", "22"u8.ToArray())));
+
+        Assert.Equal(["Packages\\Drivers\\Display\\a.inf", "Packages\\Drivers\\Display\\b.inf"], Extract(installer, _driverFolders, Out));
+    }
+
+    [Fact]
+    public void CopyChecked_OutputFailure_StaysAnIOException()
+    {
+        using var input = new MemoryStream("hello"u8.ToArray());
+        using var output = new FailingStream();
+
+        // WHY: a full disk must not be reported as a broken vendor package.
+        var ex = Assert.Throws<IOException>(() =>
+            SelfExtractingArchive.CopyChecked(input, output, 5, 0x3610A686u, "x", new byte[8], CancellationToken.None));
+        Assert.Contains("disk full", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ExtractFolders_SameFileTwice_IsRefused()
+    {
+        string installer = WriteInstaller(Archive(
+            ("Packages/Drivers/Display/a.inf", "1"u8.ToArray()),
+            ("packages/drivers/display/A.INF", "2"u8.ToArray())));
+
+        var ex = Assert.Throws<PackageVerificationException>(() => Extract(installer, _driverFolders, Out));
+        Assert.Contains("twice", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ExtractFolders_BrokenData_IsRefused()
+    {
+        byte[] archive = File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z"));
+        // Flip the packed data of the whole solid block (it sits between the 32-byte signature header and the end
+        // header), so the selected files are damaged too, not only ones that are skipped.
+        long packedEnd = 32 + BinaryPrimitives.ReadInt64LittleEndian(archive.AsSpan(12));
+        for (int i = 64; i < packedEnd - 64; i += 7)
+        {
+            archive[i] ^= 0x5A;
+        }
+
+        string installer = WriteInstaller(archive);
+
+        Assert.Throws<PackageVerificationException>(() => Extract(installer, _driverFolders, Out));
+    }
+
+    [Theory]
+    [InlineData(5, 0x3610A686u, true)] // CRC-32 of "hello"
+    [InlineData(5, 0x3610A687u, false)] // wrong checksum
+    [InlineData(4, 0x3610A686u, false)] // more data than declared
+    [InlineData(6, 0x3610A686u, false)] // less data than declared
+    public void CopyChecked_NeedsTheDeclaredSizeAndChecksum(long size, uint crc, bool accepted)
+    {
+        using var input = new MemoryStream("hello"u8.ToArray());
+        using var output = new MemoryStream();
+
+        void Copy() => SelfExtractingArchive.CopyChecked(input, output, size, crc, "x", new byte[2], CancellationToken.None);
+
+        if (accepted)
+        {
+            Copy();
+            Assert.Equal("hello"u8.ToArray(), output.ToArray());
+        }
+        else
+        {
+            Assert.Throws<PackageVerificationException>(Copy);
+        }
+    }
+
+    [Fact]
+    public void ExtractFolders_IntoANonEmptyFolder_IsRefused()
+    {
+        string installer = WriteInstaller(File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z")));
+        string target = Out;
+        File.WriteAllText(Path.Combine(target, "already-here.txt"), "x");
+
+        Assert.Throws<PackageVerificationException>(() => Extract(installer, _driverFolders, target));
+    }
+
+    [Fact]
+    public void ExtractFolders_Cancelled_Stops()
+    {
+        string installer = WriteInstaller(File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z")));
+        using var stream = new FileStream(installer, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            SelfExtractingArchive.ExtractFolders(stream, _driverFolders, Out, new CancellationToken(canceled: true)));
+    }
+
+    [Fact]
+    public void Locate_FindsTheArchiveRightAfterTheLastSection()
+    {
+        byte[] archive = File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z"));
+        string installer = WriteInstaller(archive);
+        using var stream = new FileStream(installer, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        var (start, length) = SelfExtractingArchive.Locate(stream.SafeFileHandle);
+
+        Assert.Equal(SectionEnd, start);
+        Assert.Equal(archive.Length, length);
+    }
+
+    [Theory]
+    [InlineData("\r\n")]
+    [InlineData("\n")]
+    [InlineData("")]
+    public void Locate_SkipsA7ZipSfxConfigBlock(string lineBreak)
+    {
+        byte[] archive = File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma-bcj2.7z"));
+        byte[] config = Encoding.UTF8.GetBytes($";!@Install@!UTF-8!\r\nTitle=\"Driver\"\r\nRunProgram=\"setup.exe\"\r\n;!@InstallEnd@!{lineBreak}");
+        string installer = WriteInstaller([.. config, .. archive]);
+        using var stream = new FileStream(installer, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        var (start, length) = SelfExtractingArchive.Locate(stream.SafeFileHandle);
+
+        Assert.Equal(SectionEnd + config.Length, start);
+        Assert.Equal(archive.Length, length);
+        Assert.Equal(_expectedDriverFiles, Extract(installer, _driverFolders, Out));
+    }
+
+    [Theory]
+    [InlineData(";!@Install@!UTF-8!\r\nTitle=\"x\"\r\n")] // no end marker
+    [InlineData(";!@Install@!UTF-8!\r\n;!@InstallEnd@!\r\nJUNK")] // something between the block and the archive
+    [InlineData("JUNK;!@Install@!UTF-8!\r\n;!@InstallEnd@!\r\n")] // block not right after the sections
+    public void Locate_AnythingElseBeforeTheArchive_IsRefused(string before)
+    {
+        byte[] archive = File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z"));
+        string installer = WriteInstaller([.. Encoding.UTF8.GetBytes(before), .. archive]);
+
+        AssertRefused(installer);
+    }
+
+    [Fact]
+    public void Locate_ArchiveNotRightAfterTheLastSection_IsRefused()
+    {
+        string installer = WriteInstaller(File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z")), gap: 16);
+
+        AssertRefused(installer);
+    }
+
+    [Fact]
+    public void Locate_Unsigned_IsRefused()
+    {
+        string installer = WriteInstaller(File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z")), signed: false);
+
+        AssertRefused(installer);
+    }
+
+    [Fact]
+    public void Locate_ArchiveRunningIntoTheCertificateTable_IsRefused()
+    {
+        byte[] archive = File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z"));
+
+        // The certificate table starts 100 bytes before the archive's end header would.
+        string installer = WriteInstaller(archive, certificateOffsetFromArchiveEnd: -100);
+
+        AssertRefused(installer);
+    }
+
+    [Fact]
+    public void Locate_NotAnExecutable_IsRefused()
+    {
+        string path = Path.Combine(_dir, "plain.exe");
+        File.WriteAllBytes(path, File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z")));
+
+        AssertRefused(path);
+    }
+
+    [Fact]
+    public void Locate_TruncatedHeaders_IsRefused()
+    {
+        string path = Path.Combine(_dir, "short.exe");
+        File.WriteAllBytes(path, File.ReadAllBytes(WriteInstaller([.. "7z"u8]))[..0x100]);
+
+        AssertRefused(path);
+    }
+
+    [Theory]
+    [InlineData("driver.sys", true)]
+    [InlineData("sub\\driver.sys", true)]
+    [InlineData("sub/driver.sys", true)]
+    [InlineData("..\\driver.sys", false)]
+    [InlineData("sub\\..\\..\\driver.sys", false)]
+    [InlineData("C:\\Windows\\driver.sys", false)]
+    [InlineData("\\driver.sys", false)]
+    [InlineData("driver.sys:stream", false)]
+    [InlineData("sub\\\\driver.sys", false)]
+    [InlineData("driver.sys.", false)]
+    [InlineData("...", false)]
+    [InlineData("", false)]
+    [InlineData("NUL", false)]
+    [InlineData("sub\\con", false)]
+    [InlineData("aux.inf", false)]
+    [InlineData("LPT9.sys", false)]
+    [InlineData("COM¹", false)]
+    [InlineData("CONOUT$", false)]
+    [InlineData("console.inf", true)]
+    [InlineData("com10.inf", true)]
+    [InlineData("nullable.sys", true)]
+    public void ExtractionPath_OnlyNamesInsideTheFolder(string name, bool allowed)
+    {
+        string root = Path.TrimEndingDirectorySeparator(_dir) + "\\";
+
+        string? target = ExtractionPath.Resolve(root, name, out string? reason);
+
+        Assert.Equal(allowed, target is not null);
+        Assert.Equal(allowed, reason is null);
+        if (target is not null)
+        {
+            Assert.StartsWith(root, target, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    private static IReadOnlyList<string> Extract(string installer, IReadOnlyCollection<string> folders, string target)
+    {
+        using var stream = new FileStream(installer, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return SelfExtractingArchive.ExtractFolders(stream, folders, target, CancellationToken.None);
+    }
+
+    private static void AssertRefused(string installer)
+    {
+        using var stream = new FileStream(installer, FileMode.Open, FileAccess.Read, FileShare.Read);
+        Assert.Throws<PackageVerificationException>(() => SelfExtractingArchive.Locate(stream.SafeFileHandle));
+    }
+
+    private sealed class FailingStream : MemoryStream
+    {
+        public override void Write(byte[] buffer, int offset, int count) => throw new IOException("disk full");
+    }
+
+    /// <summary>A 7z archive (LZMA2, not solid) with the given names as they are, including unsafe ones.</summary>
+    private static byte[] Archive(params (string Name, byte[] Data)[] files)
+    {
+        using var output = new MemoryStream();
+        using (var writer = new SevenZipWriter(output, new SevenZipWriterOptions(CompressionType.LZMA2)))
+        {
+            foreach (var (name, data) in files)
+            {
+                using var source = new MemoryStream(data);
+                writer.Write(name, source, null);
+            }
+        }
+
+        return output.ToArray();
+    }
+
+    private const int SectionStart = 0x200;
+    private const int SectionSize = 0x200;
+    private const int SectionEnd = SectionStart + SectionSize;
+
+    /// <summary>
+    /// Writes a minimal PE32+ file: DOS header, PE header with a security directory entry, one section, then
+    /// <paramref name="gap"/> zero bytes, the archive, and a stand-in certificate table (its content isn't read).
+    /// </summary>
+    private string WriteInstaller(byte[] archive, int gap = 0, bool signed = true, int certificateOffsetFromArchiveEnd = 0)
+    {
+        const int pe = 0x40;
+        const int optionalSize = 240;
+        const int optional = pe + 24;
+        byte[] headers = new byte[SectionStart];
+        headers[0] = (byte)'M';
+        headers[1] = (byte)'Z';
+        BinaryPrimitives.WriteInt32LittleEndian(headers.AsSpan(0x3C), pe);
+        Encoding.ASCII.GetBytes("PE\0\0").CopyTo(headers, pe);
+        BinaryPrimitives.WriteUInt16LittleEndian(headers.AsSpan(pe + 4), 0x8664);
+        BinaryPrimitives.WriteUInt16LittleEndian(headers.AsSpan(pe + 6), 1);
+        BinaryPrimitives.WriteUInt16LittleEndian(headers.AsSpan(pe + 20), optionalSize);
+        BinaryPrimitives.WriteUInt16LittleEndian(headers.AsSpan(optional), 0x20b);
+        BinaryPrimitives.WriteInt32LittleEndian(headers.AsSpan(optional + 108), 16);
+
+        int certificates = SectionEnd + gap + archive.Length + certificateOffsetFromArchiveEnd;
+        const int certificatesSize = 16;
+        if (signed)
+        {
+            BinaryPrimitives.WriteInt32LittleEndian(headers.AsSpan(optional + 112 + 32), certificates);
+            BinaryPrimitives.WriteInt32LittleEndian(headers.AsSpan(optional + 112 + 36), certificatesSize);
+        }
+
+        int section = optional + optionalSize;
+        Encoding.ASCII.GetBytes(".text").CopyTo(headers, section);
+        BinaryPrimitives.WriteInt32LittleEndian(headers.AsSpan(section + 16), SectionSize);
+        BinaryPrimitives.WriteInt32LittleEndian(headers.AsSpan(section + 20), SectionStart);
+
+        using var file = new MemoryStream();
+        file.Write(headers);
+        file.Write(new byte[SectionSize + gap]);
+        file.Write(archive);
+        file.SetLength(Math.Max(file.Length, certificates + certificatesSize));
+
+        string path = Path.Combine(_dir, $"installer-{Guid.NewGuid():N}.exe");
+        File.WriteAllBytes(path, file.ToArray());
+        return path;
+    }
+}

@@ -54,49 +54,8 @@ public static unsafe class CabinetExtractor
             throw new PackageVerificationException($"Could not extract {Path.GetFileName(cabinetPath)}.", new Win32Exception(lastError));
         }
 
-        // Every file on disk must be one we approved, and nothing may be a link.
-        var onDisk = Directory.EnumerateFileSystemEntries(root, "*", SearchOption.AllDirectories).ToList();
-        foreach (string entry in onDisk)
-        {
-            if (File.GetAttributes(entry).HasFlag(FileAttributes.ReparsePoint))
-            {
-                throw new PackageVerificationException($"Extracted package contains a link: {entry}");
-            }
-        }
-
-        var files = onDisk.Where(File.Exists).Select(f => f[root.Length..]).ToList();
-        if (files.Count != state.Files.Count || files.Any(f => !state.Files.Contains(f)))
-        {
-            throw new PackageVerificationException($"Extracted files of {Path.GetFileName(cabinetPath)} differ from the cabinet's file list.");
-        }
-
+        ExtractionPath.CheckOnDisk(root, state.Files, Path.GetFileName(cabinetPath));
         return [.. state.Files.Order(StringComparer.OrdinalIgnoreCase)];
-    }
-
-    /// <summary>
-    /// Checks a name from the cabinet and returns the full target path, or null with a reason. Internal for tests.
-    /// </summary>
-    internal static string? TargetPath(string root, string nameInCabinet, out string? reason)
-    {
-        reason = null;
-        string[] parts = nameInCabinet.Split('\\', '/');
-        if (nameInCabinet.Length == 0
-            || Path.IsPathRooted(nameInCabinet)
-            || nameInCabinet.Contains(':', StringComparison.Ordinal)
-            || parts.Any(p => p.Length == 0 || p.Trim('.', ' ').Length == 0 || p.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || p != p.TrimEnd('.', ' ')))
-        {
-            reason = $"unsafe file name in the cabinet: '{nameInCabinet}'";
-            return null;
-        }
-
-        string full = Path.GetFullPath(Path.Combine(root, Path.Combine(parts)));
-        if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase) || full.Length >= 260)
-        {
-            reason = $"file name leaves the package folder or is too long: '{nameInCabinet}'";
-            return null;
-        }
-
-        return full;
     }
 
     private sealed class State(string root)
@@ -157,7 +116,7 @@ public static unsafe class CabinetExtractor
             }
 
             string name = info->NameInCabinet.ToString();
-            string? target = TargetPath(root, name, out string? reason);
+            string? target = ExtractionPath.Resolve(root, name, out string? reason);
             string relative = target is null ? "" : target[root.Length..];
             if (target is null)
             {

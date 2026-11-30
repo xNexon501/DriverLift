@@ -117,30 +117,4 @@ public sealed class TrustSmokeTests : IDisposable
 
         Assert.Throws<PackageVerificationException>(() => CabinetExtractor.Extract(Path.Combine(_dir, "missing.cab"), _dir));
     }
-
-    [Theory]
-    [InlineData("driver.sys", true)]
-    [InlineData("sub\\driver.sys", true)]
-    [InlineData("..\\driver.sys", false)]
-    [InlineData("sub\\..\\..\\driver.sys", false)]
-    [InlineData("C:\\Windows\\driver.sys", false)]
-    [InlineData("\\driver.sys", false)]
-    [InlineData("driver.sys:stream", false)]
-    [InlineData("sub\\\\driver.sys", false)]
-    [InlineData("driver.sys.", false)]
-    [InlineData("...", false)]
-    [InlineData("", false)]
-    public void TargetPath_OnlyNamesInsideTheFolder(string name, bool allowed)
-    {
-        string root = Path.TrimEndingDirectorySeparator(_dir) + "\\";
-
-        string? target = CabinetExtractor.TargetPath(root, name, out string? reason);
-
-        Assert.Equal(allowed, target is not null);
-        Assert.Equal(allowed, reason is null);
-        if (target is not null)
-        {
-            Assert.StartsWith(root, target, StringComparison.OrdinalIgnoreCase);
-        }
-    }
 }
