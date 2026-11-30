@@ -96,7 +96,7 @@ public static class SecureDirectory
         return null;
     }
 
-    private static bool IsTrustedSid(SecurityIdentifier sid) =>
+    internal static bool IsTrustedSid(SecurityIdentifier sid) =>
         sid == _system || sid == _administrators || sid == _trustedInstaller;
 
     private static DirectoryInfo EnsureLevel(DirectoryInfo dir)
