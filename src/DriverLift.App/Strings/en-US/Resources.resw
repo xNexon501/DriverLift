@@ -634,4 +634,7 @@
   <data name="Gpu_CopyFailed" xml:space="preserve">
     <value>The link could not be copied: {0}</value>
   </data>
+  <data name="Gpu_RunFailed" xml:space="preserve">
+    <value>The install stopped because of an error</value>
+  </data>
 </root>

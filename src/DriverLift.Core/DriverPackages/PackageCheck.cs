@@ -62,8 +62,9 @@ public static class PackageCheck
     /// </summary>
     /// <param name="template">Source, ID and title for the offer; version, date, provider and IDs come from the INF.</param>
     /// <param name="notAnUpdate">
-    /// True when the package has nothing for the device as it is now (no INF lists it, or the ranker rejects every INF
-    /// that does); false when null comes from a problem with the package itself.
+    /// True when an INF in the package lists the device but ranks below its installed driver (not newer, older date,
+    /// less specific match); false when null comes from the package itself or from this system (no usable INF,
+    /// Windows build, architecture).
     /// </param>
     public static PackageChoice? ChooseUpdate(
         IReadOnlyList<PackageInf> infs,
@@ -83,6 +84,8 @@ public static class PackageCheck
         notAnUpdate = false;
         var updates = new List<(PackageInf Inf, DriverOffer Offer)>();
         RejectedCandidate? rejected = null;
+        RejectedCandidate? ranked = null;
+        bool systemMismatch = false;
         foreach (var inf in infs.Where(i => i.Inf.HasValidSignature))
         {
             if (inf.AsCandidate(template, platform) is not { } candidate)
@@ -95,18 +98,34 @@ public static class PackageCheck
             {
                 updates.Add((inf, best));
             }
-            else if (check.Rejected.FirstOrDefault(r => r.Reason != RejectReason.NoIdMatch) is { } why)
+            else
             {
-                rejected ??= why;
+                foreach (var why in check.Rejected.Where(r => r.Reason != RejectReason.NoIdMatch))
+                {
+                    rejected ??= why;
+                    if (why.Reason is RejectReason.NotNewerVersion or RejectReason.OlderDate or RejectReason.LessSpecificMatch)
+                    {
+                        ranked ??= why;
+                    }
+                    else
+                    {
+                        systemMismatch = true;
+                    }
+                }
             }
         }
 
         if (updates.Count == 0)
         {
-            reason = rejected is null
+            var shown = ranked ?? rejected;
+            reason = shown is null
                 ? "no INF in the package lists this device for this system"
-                : $"the package's driver {rejected.Candidate.Version} is not an update for this device ({rejected.Reason})";
-            notAnUpdate = true;
+                : $"the package's driver {shown.Candidate.Version} is not an update for this device ({shown.Reason})";
+
+            // WHY only a ranking against the installed driver: that stays true while the card keeps its driver.
+            // No usable INF at all (renamed folder, unreadable DriverVer) is a problem with the package, and a
+            // Windows build or architecture mismatch can change with a Windows update; neither may hide the release.
+            notAnUpdate = ranked is not null && !systemMismatch;
             return null;
         }
 

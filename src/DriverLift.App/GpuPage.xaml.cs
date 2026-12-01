@@ -55,6 +55,12 @@ public sealed partial class GpuPage : Page
     /// <param name="devices">Devices of a scan that just ran; null scans again.</param>
     private async Task CheckAsync(IReadOnlyList<Device>? devices)
     {
+        if (IsRunning)
+        {
+            // The run view stays until the run ends; its "Check again" checks afterwards.
+            return;
+        }
+
         // WHY cancel the previous one: a newer check (another click, a new scan) replaces its result.
         _checkCancel?.Cancel();
         using var cancel = new CancellationTokenSource();
@@ -78,7 +84,7 @@ public sealed partial class GpuPage : Page
                     return (found, found.Count > 0 && PowerInfo.IsLaptop());
                 },
                 cancel.Token);
-            if (_checkCancel == cancel)
+            if (_checkCancel == cancel && !IsRunning)
             {
                 ShowChecks(checks, laptop);
             }
@@ -146,6 +152,9 @@ public sealed partial class GpuPage : Page
         if (!AppConfig.TrySave(next, out string? error))
         {
             ShowError(Strings.Format("Error_SaveSettings", error ?? ""));
+
+            // WHY back: the results and the Install button are still for the saved channel.
+            ((ComboBox)sender).SelectedIndex = row.ChannelIndex;
             return;
         }
 
@@ -163,6 +172,11 @@ public sealed partial class GpuPage : Page
         {
             return;
         }
+
+        // WHY: a check started while the dialog was open (e.g. by "Scan my PC") would replace the run view when it
+        // ends; the run checks the card again itself.
+        _checkCancel?.Cancel();
+        _checkCancel = null;
 
         ErrorBar.IsOpen = false;
         FileStream? runLock;
@@ -206,6 +220,14 @@ public sealed partial class GpuPage : Page
         {
             // WHY every exception: this is an async void handler, so anything escaping it ends the app mid-run.
             ShowError(ex.Message);
+            _runItems[0].IsBusy = false;
+            RunTitle.Text = Strings.Get("Gpu_RunFailed");
+            RunStatus.Text = "";
+            if (!_restorePointSettled)
+            {
+                RestorePointText.Text = Strings.Get("RestorePoint_None");
+            }
+
             ShowSummaryButtons(rebootRequired: false);
             return;
         }

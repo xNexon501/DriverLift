@@ -280,8 +280,16 @@ public class PackageCheckTests
     public void ChooseUpdate_NoInfForTheDevice_IsRefused()
     {
         Assert.Null(ChooseUpdate([Read(Inf(ids: "PCI\\VEN_8086&DEV_9999"))], out string? reason, out bool notAnUpdate));
-        Assert.True(notAnUpdate);
+        Assert.False(notAnUpdate);
         Assert.Equal("no INF in the package lists this device for this system", reason);
+    }
+
+    [Fact]
+    public void ChooseUpdate_NeedsANewerWindows_IsNoRankingRefusal()
+    {
+        // A Windows update can change this, so it must not hide the release for the device.
+        Assert.Null(ChooseUpdate([Read(Inf().Replace("10.0...19041", "10.0...99999", StringComparison.Ordinal))], out _, out bool notAnUpdate));
+        Assert.False(notAnUpdate);
     }
 
     [Fact]

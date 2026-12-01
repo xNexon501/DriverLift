@@ -633,4 +633,7 @@
   <data name="Gpu_CopyFailed" xml:space="preserve">
     <value>Nie udało się skopiować linku: {0}</value>
   </data>
+  <data name="Gpu_RunFailed" xml:space="preserve">
+    <value>Instalacja przerwana z powodu błędu</value>
+  </data>
 </root>

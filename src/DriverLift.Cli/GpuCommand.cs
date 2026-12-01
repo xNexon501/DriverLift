@@ -140,7 +140,7 @@ internal static class GpuCommand
             Console.Error.WriteLine($"Note: {check.Gpu.Device.DisplayName}: {check.Error}");
         }
 
-        foreach (var check in checks.Where(c => c.EarlierAttempt is not null))
+        foreach (var check in checks.Where(c => c.EarlierAttempt is not null && (deviceId is null || string.Equals(c.Gpu.Device.InstanceId, deviceId, StringComparison.OrdinalIgnoreCase))))
         {
             Console.Error.WriteLine($"Note: {check.Gpu.Device.DisplayName}: {NotAnUpdateText(check)}");
         }

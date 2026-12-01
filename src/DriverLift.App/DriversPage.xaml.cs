@@ -194,11 +194,12 @@ public sealed partial class DriversPage : Page
 
     /// <summary>
     /// After a settings change: same check, new sections; ticks stay. Rows without a checkbox (ignored, shared ID)
-    /// are not kept, so an update that stops being ignored starts out like a new one. Not during a run (its list is fixed).
+    /// are not kept, so an update that stops being ignored starts out like a new one. Not during this tab's run (its
+    /// list is fixed); a Graphics card run doesn't touch the list.
     /// </summary>
     private void RebuildList()
     {
-        if (!Activity.Updating)
+        if (!_updating)
         {
             BuildList(Rows.Where(r => r.IsSelectable && r.Check is not null).ToDictionary(r => r.Check!.Device.InstanceId, r => r.IsSelected, StringComparer.OrdinalIgnoreCase));
         }

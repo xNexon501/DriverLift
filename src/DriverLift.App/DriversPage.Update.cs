@@ -15,6 +15,9 @@ public sealed partial class DriversPage
     private bool _restorePointSettled;
     private int _installing = -1;
 
+    /// <summary>An update run of this tab is going (not one of the Graphics card tab).</summary>
+    private bool _updating;
+
     private async void OnUpdateClick(object sender, RoutedEventArgs e)
     {
         if (_results is not { } results)
@@ -71,6 +74,7 @@ public sealed partial class DriversPage
         using var cancel = new CancellationTokenSource();
         _cancel = cancel;
         UpdateOutcome outcome;
+        _updating = true;
         Activity.Updating = true;
         try
         {
@@ -88,6 +92,7 @@ public sealed partial class DriversPage
         finally
         {
             _cancel = null;
+            _updating = false;
             Activity.Updating = false;
         }
 
