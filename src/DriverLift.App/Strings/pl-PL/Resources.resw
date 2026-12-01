@@ -501,4 +501,136 @@
   <data name="Settings_Storage.OffContent" xml:space="preserve">
     <value>Wyłączone</value>
   </data>
+  <data name="Nav_Gpu.Content" xml:space="preserve">
+    <value>Karta graficzna</value>
+  </data>
+  <data name="Results_OpenGpuTab.Content" xml:space="preserve">
+    <value>Otwórz zakładkę Karta graficzna</value>
+  </data>
+  <data name="Gpu_StartTitle.Text" xml:space="preserve">
+    <value>Sterowniki karty graficznej</value>
+  </data>
+  <data name="Gpu_StartBody.Text" xml:space="preserve">
+    <value>DriverLift pyta NVIDIA i AMD o najnowszy sterownik dla Twojej karty graficznej. Instaluje tylko sterownik ekranu i sterownik audio HDMI karty, bez aplikacji producenta. "Skanuj mój komputer" w zakładce Sterowniki też to sprawdza.</value>
+  </data>
+  <data name="Gpu_CheckButton.Content" xml:space="preserve">
+    <value>Sprawdź sterowniki grafiki</value>
+  </data>
+  <data name="Gpu_Checking.Text" xml:space="preserve">
+    <value>Pytam producentów kart graficznych o najnowsze sterowniki...</value>
+  </data>
+  <data name="Gpu_Title.Text" xml:space="preserve">
+    <value>Karta graficzna</value>
+  </data>
+  <data name="Gpu_WhatIsInstalled.Text" xml:space="preserve">
+    <value>Instalowany jest tylko sterownik ekranu i sterownik audio HDMI karty, razem z komponentami pomocniczymi, które wnosi sam pakiet sterownika. Bez aplikacji producenta.</value>
+  </data>
+  <data name="Gpu_CheckAgain.Content" xml:space="preserve">
+    <value>Sprawdź ponownie</value>
+  </data>
+  <data name="Gpu_Laptop.Message" xml:space="preserve">
+    <value>To jest laptop. Jego producent może dostarczać własny sterownik grafiki i pakiet producenta karty nie zawsze jest dla niego aktualizacją. Jeśli wydanie okaże się niepasujące, DriverLift to pokaże i nie zaproponuje go ponownie. Sterownik producenta laptopa jest na jego stronie wsparcia.</value>
+  </data>
+  <data name="Gpu_TroubleHeader.Text" xml:space="preserve">
+    <value>Problemy ze sterownikiem karty graficznej?</value>
+  </data>
+  <data name="Gpu_TroubleBody.Text" xml:space="preserve">
+    <value>Gdy gry się zawieszają, ekran miga albo instalacja ciągle się nie udaje, często pomaga czysta ponowna instalacja sterownika. Display Driver Uninstaller (DDU) od Wagnardsoft całkowicie usuwa sterownik karty graficznej.</value>
+  </data>
+  <data name="Gpu_TroubleSteps.Text" xml:space="preserve">
+    <value>1. Pobierz DDU ze strony Wagnardsoft.&#10;2. Uruchom Windows w trybie awaryjnym (Wagnardsoft zaleca go dla DDU).&#10;3. W DDU wybierz producenta karty, usuń sterownik i uruchom ponownie.&#10;4. Zainstaluj sterownik ze strony NVIDIA albo AMD. Od tej pory DriverLift dba o jego aktualizacje.</value>
+  </data>
+  <data name="Gpu_TroubleNote.Text" xml:space="preserve">
+    <value>DriverLift nie pobiera ani nie uruchamia DDU. Po czystym usunięciu nie proponuje aktualizacji, dopóki sterownik producenta nie wróci, bo aktualizuje tylko sterownik tego samego producenta.</value>
+  </data>
+  <data name="Gpu_Install.Content" xml:space="preserve">
+    <value>Zainstaluj</value>
+  </data>
+  <data name="Gpu_Channel.Header" xml:space="preserve">
+    <value>Kanał sterownika</value>
+  </data>
+  <data name="Gpu_ChannelGameReady" xml:space="preserve">
+    <value>Game Ready</value>
+  </data>
+  <data name="Gpu_ChannelStudio" xml:space="preserve">
+    <value>Studio</value>
+  </data>
+  <data name="Gpu_ChannelRecommended" xml:space="preserve">
+    <value>Zalecany (WHQL)</value>
+  </data>
+  <data name="Gpu_ChannelOptional" xml:space="preserve">
+    <value>Opcjonalny (wersja testowa)</value>
+  </data>
+  <data name="Gpu_Driver" xml:space="preserve">
+    <value>Sterownik {0} ({1}), {2}</value>
+  </data>
+  <data name="Gpu_NoDriver" xml:space="preserve">
+    <value>Brak sterownika</value>
+  </data>
+  <data name="Gpu_SizeMb" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Gpu_SizeUnknown" xml:space="preserve">
+    <value>nieznany rozmiar</value>
+  </data>
+  <data name="Gpu_NotSupported" xml:space="preserve">
+    <value>Sterowniki grafiki Intel nie są jeszcze obsługiwane.</value>
+  </data>
+  <data name="Gpu_CheckFailed" xml:space="preserve">
+    <value>Nie udało się sprawdzić: {0}</value>
+  </data>
+  <data name="Gpu_NoOffer" xml:space="preserve">
+    <value>{0} nie oferuje dla tej karty sterownika z kanału {1}.</value>
+  </data>
+  <data name="Gpu_UpdateAvailable" xml:space="preserve">
+    <value>Dostępna aktualizacja: {0}, do pobrania {1}.</value>
+  </data>
+  <data name="Gpu_UpToDate" xml:space="preserve">
+    <value>Aktualny. Najnowszy sterownik z kanału {0}: {1}.</value>
+  </data>
+  <data name="Gpu_NoVendorDriver" xml:space="preserve">
+    <value>Nie proponowany: karta nie ma teraz sterownika {0} (na przykład ma podstawowy sterownik ekranu Windows). Najnowszy od {0}: {1}.</value>
+  </data>
+  <data name="Gpu_NotForThisCard" xml:space="preserve">
+    <value>Nie proponowany: próba z {0} pokazała, że {1} nie jest aktualizacją obecnego sterownika tej karty. Producenci laptopów często dostarczają własny sterownik, sprawdź ich stronę wsparcia.</value>
+  </data>
+  <data name="Gpu_Unknown" xml:space="preserve">
+    <value>Nie proponowany: zainstalowanej wersji nie da się porównać z {0}.</value>
+  </data>
+  <data name="Gpu_NoneFound" xml:space="preserve">
+    <value>Nie znaleziono karty graficznej NVIDIA, AMD ani Intel.</value>
+  </data>
+  <data name="Gpu_ConfirmTitle" xml:space="preserve">
+    <value>Zainstalować sterownik karty graficznej?</value>
+  </data>
+  <data name="Gpu_ConfirmWhat" xml:space="preserve">
+    <value>{0} ({1}) na {2}.&#10;Obecny sterownik {3}. Pobranie {4} z {5}.</value>
+  </data>
+  <data name="Gpu_ConfirmBody" xml:space="preserve">
+    <value>Instalowany jest tylko sterownik ekranu i sterownik audio HDMI karty, razem z komponentami pomocniczymi, które wnosi sam pakiet sterownika, ale bez aplikacji {0}. Najpierw powstaje punkt przywracania. Podczas instalacji ekran może na chwilę zgasnąć.</value>
+  </data>
+  <data name="Gpu_RunTitle" xml:space="preserve">
+    <value>Instalacja: {0}</value>
+  </data>
+  <data name="Gpu_Extracting" xml:space="preserve">
+    <value>Rozpakowuję i sprawdzam sterowniki...</value>
+  </data>
+  <data name="Gpu_PartSkipped" xml:space="preserve">
+    <value>{0} zostaje bez zmian: {1}</value>
+  </data>
+  <data name="Gpu_Installing" xml:space="preserve">
+    <value>Instaluję sterownik na {0}. To może potrwać kilka minut i nie da się już tego przerwać. Ekran może na chwilę zgasnąć.</value>
+  </data>
+  <data name="Gpu_RollbackNote" xml:space="preserve">
+    <value>Przywrócenie z zakładki Historia przywraca poprzednie sterowniki, ale nie komponenty pomocnicze, które wniósł pakiet.</value>
+  </data>
+  <data name="Gpu_CopyReleaseNotes.Content" xml:space="preserve">
+    <value>Kopiuj link do informacji o wydaniu</value>
+  </data>
+  <data name="Gpu_CopyLink.Content" xml:space="preserve">
+    <value>Kopiuj link</value>
+  </data>
+  <data name="Gpu_CopyFailed" xml:space="preserve">
+    <value>Nie udało się skopiować linku: {0}</value>
+  </data>
 </root>

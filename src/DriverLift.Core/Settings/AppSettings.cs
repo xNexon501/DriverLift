@@ -2,6 +2,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DriverLift.Core.Drivers;
+using DriverLift.Core.Gpu;
 
 namespace DriverLift.Core.Settings;
 
@@ -34,7 +35,15 @@ public sealed record IgnoredUpdate(string DeviceInstanceId, string DeviceName, s
 /// Storage controller updates are selected like the others (by default, by "Select all" and by a CLI update
 /// without a device list). Off by default: a wrong storage driver can stop Windows from starting.
 /// </param>
-public sealed record AppSettings(int SchemaVersion, UiLanguage Language, bool SelectStorageDrivers, IReadOnlyList<IgnoredUpdate> Ignored)
+/// <param name="NvidiaChannel">NVIDIA release channel on the Graphics card tab: Game Ready or Studio.</param>
+/// <param name="AmdChannel">AMD release channel on the Graphics card tab: Recommended or Optional.</param>
+public sealed record AppSettings(
+    int SchemaVersion,
+    UiLanguage Language,
+    bool SelectStorageDrivers,
+    IReadOnlyList<IgnoredUpdate> Ignored,
+    GpuChannel NvidiaChannel = GpuChannel.GameReady,
+    GpuChannel AmdChannel = GpuChannel.Recommended)
 {
     public const int CurrentSchemaVersion = 1;
 
@@ -93,7 +102,11 @@ public sealed record AppSettings(int SchemaVersion, UiLanguage Language, bool Se
             throw new InvalidDataException($"Unsupported settings schema version {settings.SchemaVersion}.");
         }
 
-        if (!Enum.IsDefined(settings.Language) || settings.Ignored is null || settings.Ignored.Any(r => string.IsNullOrEmpty(r?.DeviceInstanceId)))
+        if (!Enum.IsDefined(settings.Language)
+            || settings.NvidiaChannel is not (GpuChannel.GameReady or GpuChannel.Studio)
+            || settings.AmdChannel is not (GpuChannel.Recommended or GpuChannel.Optional)
+            || settings.Ignored is null
+            || settings.Ignored.Any(r => string.IsNullOrEmpty(r?.DeviceInstanceId)))
         {
             throw new InvalidDataException("The settings file has invalid values.");
         }

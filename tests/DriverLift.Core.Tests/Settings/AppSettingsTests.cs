@@ -1,4 +1,5 @@
 using DriverLift.Core.Drivers;
+using DriverLift.Core.Gpu;
 using DriverLift.Core.Hardware;
 using DriverLift.Core.Settings;
 
@@ -70,7 +71,7 @@ public class AppSettingsTests
     [Fact]
     public void RoundTrip_KeepsEverything()
     {
-        var settings = AppSettings.Default with { Language = UiLanguage.Polish, SelectStorageDrivers = true };
+        var settings = AppSettings.Default with { Language = UiLanguage.Polish, SelectStorageDrivers = true, NvidiaChannel = GpuChannel.Studio, AmdChannel = GpuChannel.Optional };
         settings = settings.Ignore(new IgnoredUpdate("PCI\\X\\1", "Zażółć \"X\"", null)).Ignore(new IgnoredUpdate("PCI\\Y\\1", "Y", "1.0.0.0"));
 
         string json = settings.Serialize();
@@ -79,6 +80,8 @@ public class AppSettingsTests
         Assert.Equal(settings.Language, back.Language);
         Assert.True(back.SelectStorageDrivers);
         Assert.Equal(settings.Ignored, back.Ignored);
+        Assert.Equal(GpuChannel.Studio, back.NvidiaChannel);
+        Assert.Equal(GpuChannel.Optional, back.AmdChannel);
         Assert.Contains("\"language\": \"Polish\"", json, StringComparison.Ordinal);
     }
 
@@ -87,10 +90,21 @@ public class AppSettingsTests
     [InlineData("{\"schemaVersion\": 1, \"language\": 7, \"selectStorageDrivers\": false, \"ignored\": []}")]
     [InlineData("{\"schemaVersion\": 1, \"language\": \"Windows\", \"selectStorageDrivers\": false}")]
     [InlineData("{\"schemaVersion\": 1, \"language\": \"Windows\", \"selectStorageDrivers\": false, \"ignored\": [{\"deviceName\": \"X\"}]}")]
+    [InlineData("{\"schemaVersion\": 1, \"language\": \"Windows\", \"selectStorageDrivers\": false, \"ignored\": [], \"nvidiaChannel\": \"Recommended\"}")]
+    [InlineData("{\"schemaVersion\": 1, \"language\": \"Windows\", \"selectStorageDrivers\": false, \"ignored\": [], \"amdChannel\": \"Studio\"}")]
     [InlineData("null")]
     public void Deserialize_RejectsInvalidFiles(string json)
     {
         Assert.Throws<InvalidDataException>(() => AppSettings.Deserialize(json));
+    }
+
+    [Fact]
+    public void AFileFromBeforeTheGpuChannels_GetsTheDefaultChannels()
+    {
+        var settings = AppSettings.Deserialize("{\"schemaVersion\": 1, \"language\": \"Windows\", \"selectStorageDrivers\": false, \"ignored\": []}");
+
+        Assert.Equal(GpuChannel.GameReady, settings.NvidiaChannel);
+        Assert.Equal(GpuChannel.Recommended, settings.AmdChannel);
     }
 
     [Fact]

@@ -100,7 +100,11 @@
                     </InfoBar.ActionButton>
                 </InfoBar>
                 <!-- GPUs are left out of this list: they get their vendor's package on the graphics card tab. -->
-                <InfoBar x:Name="GpuBar" Severity="Informational" IsOpen="False" IsClosable="False" />
+                <InfoBar x:Name="GpuBar" Severity="Informational" IsOpen="False" IsClosable="False">
+                    <InfoBar.ActionButton>
+                        <Button x:Uid="Results_OpenGpuTab" Click="OnOpenGpuTabClick" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
             </StackPanel>
 
             <ScrollViewer Grid.Row="2">

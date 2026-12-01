@@ -502,4 +502,136 @@
   <data name="Settings_Storage.OffContent" xml:space="preserve">
     <value>Off</value>
   </data>
+  <data name="Nav_Gpu.Content" xml:space="preserve">
+    <value>Graphics card</value>
+  </data>
+  <data name="Results_OpenGpuTab.Content" xml:space="preserve">
+    <value>Open the Graphics card tab</value>
+  </data>
+  <data name="Gpu_StartTitle.Text" xml:space="preserve">
+    <value>Graphics card drivers</value>
+  </data>
+  <data name="Gpu_StartBody.Text" xml:space="preserve">
+    <value>DriverLift asks NVIDIA and AMD for the newest driver for your graphics card. It installs only the display driver and the card's HDMI audio driver, without the vendor's apps. "Scan my PC" on the Drivers tab checks this too.</value>
+  </data>
+  <data name="Gpu_CheckButton.Content" xml:space="preserve">
+    <value>Check graphics drivers</value>
+  </data>
+  <data name="Gpu_Checking.Text" xml:space="preserve">
+    <value>Asking the graphics card vendors for their newest drivers...</value>
+  </data>
+  <data name="Gpu_Title.Text" xml:space="preserve">
+    <value>Graphics card</value>
+  </data>
+  <data name="Gpu_WhatIsInstalled.Text" xml:space="preserve">
+    <value>Only the display driver and the card's HDMI audio driver are installed, with the helper components the driver package itself brings. No vendor apps.</value>
+  </data>
+  <data name="Gpu_CheckAgain.Content" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="Gpu_Laptop.Message" xml:space="preserve">
+    <value>This is a laptop. Its maker may ship its own graphics driver, and a vendor's package is not always an update for it. If a release turns out not to fit, DriverLift says so and doesn't offer that release again. The laptop maker's support page has their driver.</value>
+  </data>
+  <data name="Gpu_TroubleHeader.Text" xml:space="preserve">
+    <value>Problems with the graphics driver?</value>
+  </data>
+  <data name="Gpu_TroubleBody.Text" xml:space="preserve">
+    <value>If games crash, the screen flickers or an install keeps failing, a clean reinstall of the driver often helps. Display Driver Uninstaller (DDU) by Wagnardsoft removes a graphics driver completely.</value>
+  </data>
+  <data name="Gpu_TroubleSteps.Text" xml:space="preserve">
+    <value>1. Download DDU from Wagnardsoft's website.&#10;2. Start Windows in Safe Mode (Wagnardsoft recommends it for DDU).&#10;3. In DDU, pick your card's vendor and let it remove the driver, then restart.&#10;4. Install the driver from NVIDIA's or AMD's website. From then on DriverLift keeps it up to date.</value>
+  </data>
+  <data name="Gpu_TroubleNote.Text" xml:space="preserve">
+    <value>DriverLift doesn't download or run DDU. After a clean removal it offers no update until the vendor's driver is back, because it only updates a driver from the same vendor.</value>
+  </data>
+  <data name="Gpu_Install.Content" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="Gpu_Channel.Header" xml:space="preserve">
+    <value>Driver channel</value>
+  </data>
+  <data name="Gpu_ChannelGameReady" xml:space="preserve">
+    <value>Game Ready</value>
+  </data>
+  <data name="Gpu_ChannelStudio" xml:space="preserve">
+    <value>Studio</value>
+  </data>
+  <data name="Gpu_ChannelRecommended" xml:space="preserve">
+    <value>Recommended (WHQL)</value>
+  </data>
+  <data name="Gpu_ChannelOptional" xml:space="preserve">
+    <value>Optional (preview)</value>
+  </data>
+  <data name="Gpu_Driver" xml:space="preserve">
+    <value>Driver {0} ({1}), {2}</value>
+  </data>
+  <data name="Gpu_NoDriver" xml:space="preserve">
+    <value>No driver</value>
+  </data>
+  <data name="Gpu_SizeMb" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Gpu_SizeUnknown" xml:space="preserve">
+    <value>unknown size</value>
+  </data>
+  <data name="Gpu_NotSupported" xml:space="preserve">
+    <value>Intel graphics drivers are not supported yet.</value>
+  </data>
+  <data name="Gpu_CheckFailed" xml:space="preserve">
+    <value>Could not check: {0}</value>
+  </data>
+  <data name="Gpu_NoOffer" xml:space="preserve">
+    <value>{0} offers no {1} driver for this card.</value>
+  </data>
+  <data name="Gpu_UpdateAvailable" xml:space="preserve">
+    <value>Update available: {0}, download {1}.</value>
+  </data>
+  <data name="Gpu_UpToDate" xml:space="preserve">
+    <value>Up to date. Newest {0} driver: {1}.</value>
+  </data>
+  <data name="Gpu_NoVendorDriver" xml:space="preserve">
+    <value>Not offered: the card doesn't run a {0} driver now (for example Windows' basic display driver). Newest from {0}: {1}.</value>
+  </data>
+  <data name="Gpu_NotForThisCard" xml:space="preserve">
+    <value>Not offered: an attempt on {0} showed that {1} is not an update for this card's current driver. Laptop makers often ship their own driver; see their support page.</value>
+  </data>
+  <data name="Gpu_Unknown" xml:space="preserve">
+    <value>Not offered: the installed version can't be compared with {0}.</value>
+  </data>
+  <data name="Gpu_NoneFound" xml:space="preserve">
+    <value>No NVIDIA, AMD or Intel graphics card found.</value>
+  </data>
+  <data name="Gpu_ConfirmTitle" xml:space="preserve">
+    <value>Install the graphics driver?</value>
+  </data>
+  <data name="Gpu_ConfirmWhat" xml:space="preserve">
+    <value>{0} ({1}) on {2}.&#10;Current driver {3}. Download {4} from {5}.</value>
+  </data>
+  <data name="Gpu_ConfirmBody" xml:space="preserve">
+    <value>Only the display driver and the card's HDMI audio driver are installed, with the helper components the driver package itself brings, but no {0} apps. A restore point is created first. The screen may go dark for a moment during the install.</value>
+  </data>
+  <data name="Gpu_RunTitle" xml:space="preserve">
+    <value>Installing {0}</value>
+  </data>
+  <data name="Gpu_Extracting" xml:space="preserve">
+    <value>Unpacking and checking the drivers...</value>
+  </data>
+  <data name="Gpu_PartSkipped" xml:space="preserve">
+    <value>{0} is left as it is: {1}</value>
+  </data>
+  <data name="Gpu_Installing" xml:space="preserve">
+    <value>Installing the driver on {0}. This can take several minutes and can't be stopped now. The screen may go dark for a moment.</value>
+  </data>
+  <data name="Gpu_RollbackNote" xml:space="preserve">
+    <value>A rollback from the History tab puts back the previous drivers, not the helper components the package brought.</value>
+  </data>
+  <data name="Gpu_CopyReleaseNotes.Content" xml:space="preserve">
+    <value>Copy the release notes link</value>
+  </data>
+  <data name="Gpu_CopyLink.Content" xml:space="preserve">
+    <value>Copy link</value>
+  </data>
+  <data name="Gpu_CopyFailed" xml:space="preserve">
+    <value>The link could not be copied: {0}</value>
+  </data>
 </root>

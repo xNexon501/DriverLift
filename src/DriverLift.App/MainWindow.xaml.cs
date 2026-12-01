@@ -15,6 +15,8 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         AppWindow.Resize(new SizeInt32(1100, 760));
         AppWindow.Closing += OnClosing;
+        DriversView.ScanFinished += (_, devices) => GpuView.CheckFromScan(devices);
+        DriversView.OpenGpuTabRequested += (_, _) => Navigation.SelectedItem = GpuItem;
         Activity.Changed += (_, _) =>
         {
             // Deferred: the run that just ended still updates its summary in the same call.
@@ -29,7 +31,9 @@ public sealed partial class MainWindow : Window
     {
         bool settings = args.IsSettingsSelected;
         bool history = !settings && ReferenceEquals(args.SelectedItem, HistoryItem);
-        DriversView.Visibility = !settings && !history ? Visibility.Visible : Visibility.Collapsed;
+        bool gpu = !settings && ReferenceEquals(args.SelectedItem, GpuItem);
+        DriversView.Visibility = !settings && !history && !gpu ? Visibility.Visible : Visibility.Collapsed;
+        GpuView.Visibility = gpu ? Visibility.Visible : Visibility.Collapsed;
         HistoryView.Visibility = history ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = settings ? Visibility.Visible : Visibility.Collapsed;
         if (history)
@@ -105,7 +109,14 @@ public sealed partial class MainWindow : Window
         Activity.CloseWhenDone = true;
         if (Activity.Busy)
         {
-            DriversView.StopUpdate();
+            if (GpuView.IsRunning)
+            {
+                GpuView.StopUpdate();
+            }
+            else
+            {
+                DriversView.StopUpdate();
+            }
         }
         else
         {

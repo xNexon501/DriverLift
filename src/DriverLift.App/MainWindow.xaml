@@ -16,6 +16,11 @@
                     <FontIcon Glyph="&#xE7F8;" />
                 </NavigationViewItem.Icon>
             </NavigationViewItem>
+            <NavigationViewItem x:Name="GpuItem" x:Uid="Nav_Gpu">
+                <NavigationViewItem.Icon>
+                    <FontIcon Glyph="&#xE7F4;" />
+                </NavigationViewItem.Icon>
+            </NavigationViewItem>
             <NavigationViewItem x:Name="HistoryItem" x:Uid="Nav_History">
                 <NavigationViewItem.Icon>
                     <FontIcon Glyph="&#xE81C;" />
@@ -26,6 +31,7 @@
         <!-- All pages stay alive: switching tabs must not drop a scan result or a running update. -->
         <Grid>
             <local:DriversPage x:Name="DriversView" />
+            <local:GpuPage x:Name="GpuView" Visibility="Collapsed" />
             <local:HistoryPage x:Name="HistoryView" Visibility="Collapsed" />
             <local:SettingsPage x:Name="SettingsView" Visibility="Collapsed" />
         </Grid>

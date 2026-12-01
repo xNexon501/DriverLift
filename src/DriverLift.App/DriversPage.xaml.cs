@@ -43,6 +43,12 @@ public sealed partial class DriversPage : Page
         AppConfig.Changed += (_, _) => RebuildList();
     }
 
+    /// <summary>Raised on the UI thread after a scan and check finished, with the scanned devices.</summary>
+    internal event EventHandler<IReadOnlyList<Device>>? ScanFinished;
+
+    /// <summary>The user asked for the Graphics card tab.</summary>
+    internal event EventHandler? OpenGpuTabRequested;
+
     /// <summary>What the last check found; the update plan is made from it.</summary>
     private sealed record CheckResults(HardwareDump Dump, TargetPlatform Platform, CheckRun Run);
 
@@ -68,6 +74,10 @@ public sealed partial class DriversPage : Page
             var progress = new Progress<CheckEvent>(OnCheckEvent);
             var run = await Task.Run(() => UpdateChecker.CheckAsync(dump, platform, fromDump: false, progress, log: null, cancel.Token), cancel.Token);
             ShowResults(dump, platform, run);
+
+            // WHY after the driver check, with its devices: one click on "Scan my PC" also checks the graphics cards
+            // (their vendors' packages), and the result waits on the Graphics card tab.
+            ScanFinished?.Invoke(this, dump.Devices);
         }
         catch (OperationCanceledException)
         {
@@ -82,6 +92,8 @@ public sealed partial class DriversPage : Page
             _cancel = null;
         }
     }
+
+    private void OnOpenGpuTabClick(object sender, RoutedEventArgs e) => OpenGpuTabRequested?.Invoke(this, EventArgs.Empty);
 
     private void OnCancelCheckClick(object sender, RoutedEventArgs e)
     {
