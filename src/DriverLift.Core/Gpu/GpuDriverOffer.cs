@@ -44,4 +44,7 @@ public sealed record GpuDriverOffer
     public Uri? ReleaseNotesUrl { get; init; }
 
     public bool IsWhql { get; init; }
+
+    /// <summary>Title with the version, e.g. "AMD Software: Adrenalin Edition 26.11.2"; also the source of its history entries.</summary>
+    public string Name => Title.Contains(Version, StringComparison.Ordinal) ? Title : $"{Title} {Version}";
 }

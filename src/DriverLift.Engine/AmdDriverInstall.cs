@@ -32,6 +32,8 @@ internal static class AmdDriverInstall
 {
     /// <summary>
     /// Unpacks and verifies the package for <paramref name="gpu"/> and its audio devices as a fresh scan sees them.
+    /// Null with <paramref name="notAnUpdate"/> set when the package's display driver is no update for the GPU as it
+    /// is now (no INF lists it, or every INF that does ranks lower than the installed driver).
     /// </summary>
     /// <param name="installer">The installer, verified and held open so it can't change.</param>
     /// <exception cref="PackageVerificationException">The package can't be used; the message says why.</exception>
@@ -39,7 +41,7 @@ internal static class AmdDriverInstall
     /// <exception cref="UnauthorizedAccessException">Writing the unpacked files was denied.</exception>
     /// <exception cref="System.ComponentModel.Win32Exception">The device scan failed.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
-    public static AmdPlan Prepare(FileStream installer, string packageDirectory, GpuDevice gpu, GpuDriverOffer offer, IProgress<UpdateEvent>? progress, CancellationToken ct)
+    public static AmdPlan? Prepare(FileStream installer, string packageDirectory, GpuDevice gpu, GpuDriverOffer offer, IProgress<UpdateEvent>? progress, CancellationToken ct, out string? notAnUpdate)
     {
         var platform = TargetPlatform.FromSystemInfo(SystemInfoReader.Read())
             ?? throw new PackageVerificationException("This system's architecture is not supported.");
@@ -48,9 +50,9 @@ internal static class AmdDriverInstall
 
         var template = new DriverCandidate
         {
-            Source = GpuUpdater.Source(offer),
+            Source = offer.Name,
             Id = offer.Version,
-            Title = GpuUpdater.Source(offer),
+            Title = offer.Name,
             Version = default,
             Date = offer.Date,
         };
@@ -58,7 +60,11 @@ internal static class AmdDriverInstall
         var scan = DeviceScanner.Scan();
         var device = scan.FirstOrDefault(d => string.Equals(d.InstanceId, gpu.Device.InstanceId, StringComparison.OrdinalIgnoreCase))
             ?? throw new PackageVerificationException("the graphics card is no longer present");
-        var display = Choose(InFolder(infs, AmdDriverPackage.DisplayFolder), files, device, template, platform, scan, "display driver");
+        if (Choose(InFolder(infs, AmdDriverPackage.DisplayFolder), files, device, template, platform, scan, "display driver", out notAnUpdate) is not { } display)
+        {
+            return null;
+        }
+
         if (AmdDriverPackage.ReleaseMismatch(display.Inf.Inf.File, offer.InternalBuild) is { } mismatch)
         {
             throw new PackageVerificationException(mismatch);
@@ -97,7 +103,12 @@ internal static class AmdDriverInstall
         {
             try
             {
-                var choice = Choose(audioInfs, files, part, template, platform, scan, "HDMI audio driver");
+                if (Choose(audioInfs, files, part, template, platform, scan, "HDMI audio driver", out string? noAudioUpdate) is not { } choice)
+                {
+                    progress?.Report(new GpuPartSkipped(part, noAudioUpdate!));
+                    continue;
+                }
+
                 if (CopiedInfs(choice.Inf).Count > 0)
                 {
                     // WHY refuse: the audio INF's own helpers would need the same checks; 26.11.2's has none.
@@ -135,8 +146,8 @@ internal static class AmdDriverInstall
 
                 // WHY not a failure: nothing went wrong, Windows kept the current display driver, so the audio driver
                 // stays in step with it.
-                InstallResult.KeptCurrent => Updater.Entry(history, audio.Device, audio.Package.Offer, GpuUpdater.Source(offer), null, InstallResult.KeptCurrent, "not installed, because Windows kept the current display driver", point),
-                _ => Updater.Entry(history, audio.Device, audio.Package.Offer, GpuUpdater.Source(offer), null, InstallResult.Failed, "not installed, because the display driver was not installed", point),
+                InstallResult.KeptCurrent => Updater.Entry(history, audio.Device, audio.Package.Offer, offer.Name, null, InstallResult.KeptCurrent, "not installed, because Windows kept the current display driver", point),
+                _ => Updater.Entry(history, audio.Device, audio.Package.Offer, offer.Name, null, InstallResult.Failed, "not installed, because the display driver was not installed", point),
             });
         }
     }
@@ -144,7 +155,7 @@ internal static class AmdDriverInstall
     private static HistoryEntry InstallOne(AmdTarget target, GpuDriverOffer offer, HistoryFile history, RestorePointHandle? point, IProgress<UpdateEvent>? progress)
     {
         var (device, package) = target;
-        string source = GpuUpdater.Source(offer);
+        string source = offer.Name;
         string entryId = history.Current.NewId(DateTimeOffset.Now);
         string? backup;
         try
@@ -174,18 +185,27 @@ internal static class AmdDriverInstall
         return Updater.Entry(history, device, package.Offer, source, backup, result, message, point, entryId);
     }
 
-    /// <summary>The verified choice for one device, after the shared-ID guard.</summary>
-    private static PackageChoice Choose(
+    /// <summary>
+    /// The verified choice for one device, after the shared-ID guard; null with <paramref name="notAnUpdate"/> set
+    /// when the package has nothing for the device as it is now.
+    /// </summary>
+    /// <exception cref="PackageVerificationException">A problem with the package itself.</exception>
+    private static PackageChoice? Choose(
         IReadOnlyList<PackageInf> infs,
         IReadOnlyList<string> files,
         Device device,
         DriverCandidate template,
         TargetPlatform platform,
         IReadOnlyList<Device> scan,
-        string what)
+        string what,
+        out string? notAnUpdate)
     {
-        var choice = PackageCheck.ChooseUpdate(infs, files, device, template, platform, out string? reason)
-            ?? throw new PackageVerificationException($"{what}: {reason}");
+        notAnUpdate = null;
+        if (PackageCheck.ChooseUpdate(infs, files, device, template, platform, out string? reason, out bool noUpdate) is not { } choice)
+        {
+            notAnUpdate = noUpdate ? $"{what}: {reason}" : throw new PackageVerificationException($"{what}: {reason}");
+            return null;
+        }
 
         // WHY: the PnP update installs on every device with the matched ID; another device sharing it would get the
         // new driver without a backup or history entry (same rule as for other driver updates).

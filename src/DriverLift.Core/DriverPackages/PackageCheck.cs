@@ -61,13 +61,18 @@ public static class PackageCheck
     /// itself, with the same package rules as <see cref="Choose"/>. Null with a reason otherwise.
     /// </summary>
     /// <param name="template">Source, ID and title for the offer; version, date, provider and IDs come from the INF.</param>
+    /// <param name="notAnUpdate">
+    /// True when the package has nothing for the device as it is now (no INF lists it, or the ranker rejects every INF
+    /// that does); false when null comes from a problem with the package itself.
+    /// </param>
     public static PackageChoice? ChooseUpdate(
         IReadOnlyList<PackageInf> infs,
         IReadOnlyCollection<string> packageFiles,
         Device device,
         DriverCandidate template,
         TargetPlatform platform,
-        out string? reason)
+        out string? reason,
+        out bool notAnUpdate)
     {
         ArgumentNullException.ThrowIfNull(infs);
         ArgumentNullException.ThrowIfNull(packageFiles);
@@ -75,6 +80,7 @@ public static class PackageCheck
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(platform);
 
+        notAnUpdate = false;
         var updates = new List<(PackageInf Inf, DriverOffer Offer)>();
         RejectedCandidate? rejected = null;
         foreach (var inf in infs.Where(i => i.Inf.HasValidSignature))
@@ -100,6 +106,7 @@ public static class PackageCheck
             reason = rejected is null
                 ? "no INF in the package lists this device for this system"
                 : $"the package's driver {rejected.Candidate.Version} is not an update for this device ({rejected.Reason})";
+            notAnUpdate = true;
             return null;
         }
 

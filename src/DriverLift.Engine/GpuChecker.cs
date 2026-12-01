@@ -1,5 +1,6 @@
 using DriverLift.Core.Gpu;
 using DriverLift.Core.Hardware;
+using DriverLift.Core.History;
 using DriverLift.Sources;
 using DriverLift.Sources.Gpu;
 using DriverLift.Windows;
@@ -23,7 +24,8 @@ public sealed record GpuChannels(GpuChannel Nvidia = GpuChannel.GameReady, GpuCh
 /// <param name="State">Null when there is no offer.</param>
 /// <param name="AmdReleaseVersion">AMD only: the installed release from the driver key, see <see cref="GpuUpdateRule"/>.</param>
 /// <param name="Error">Why there is no answer (lookup failed, vendor not supported).</param>
-public sealed record GpuCheck(GpuDevice Gpu, GpuChannel? Channel, GpuDriverOffer? Offer, GpuUpdateState? State, string? AmdReleaseVersion, string? Error)
+/// <param name="EarlierAttempt">With <see cref="GpuUpdateState.NotAnUpdateForThisCard"/>: the history entry of the attempt that showed it.</param>
+public sealed record GpuCheck(GpuDevice Gpu, GpuChannel? Channel, GpuDriverOffer? Offer, GpuUpdateState? State, string? AmdReleaseVersion, string? Error, HistoryEntry? EarlierAttempt = null)
 {
     public bool HasUpdate => State == GpuUpdateState.UpdateAvailable && Offer is not null;
 }
@@ -37,7 +39,9 @@ public static class GpuChecker
     /// <summary>Shown for an Intel GPU: no Intel graphics source exists yet.</summary>
     public const string IntelNotSupported = "Intel graphics drivers are not supported yet.";
 
-    public static async Task<IReadOnlyList<GpuCheck>> CheckAsync(IReadOnlyList<Device> devices, GpuChannels channels, Action<string>? log, CancellationToken ct)
+    /// <param name="history">The install history, to leave out releases an earlier attempt showed are no update (see
+    /// <see cref="EarlierRefusal"/>); null when it can't be read (not elevated).</param>
+    public static async Task<IReadOnlyList<GpuCheck>> CheckAsync(IReadOnlyList<Device> devices, GpuChannels channels, InstallHistory? history, Action<string>? log, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(devices);
         ArgumentNullException.ThrowIfNull(channels);
@@ -61,7 +65,7 @@ public static class GpuChecker
             };
             checks.Add(source is null
                 ? new GpuCheck(gpu, null, null, null, null, IntelNotSupported)
-                : await CheckOneAsync(source, gpu, channels.For(gpu.Vendor), ct).ConfigureAwait(false));
+                : await CheckOneAsync(source, gpu, channels.For(gpu.Vendor), history, ct).ConfigureAwait(false));
         }
 
         return checks;
@@ -71,15 +75,19 @@ public static class GpuChecker
     /// Compares an offer with the GPU as it is now (a fresh scan entry and a fresh read of the driver key). WHY a
     /// separate step: the update runs it again right before installing, since the driver may have changed meanwhile.
     /// </summary>
-    public static GpuCheck Evaluate(GpuDevice gpu, GpuChannel channel, GpuDriverOffer offer)
+    public static GpuCheck Evaluate(GpuDevice gpu, GpuChannel channel, GpuDriverOffer offer, InstallHistory? history)
     {
         ArgumentNullException.ThrowIfNull(gpu);
         ArgumentNullException.ThrowIfNull(offer);
         string? release = gpu.Vendor == GpuVendor.Amd ? DriverKey.ReadString(gpu.Device.InstanceId, AmdReleaseValue) : null;
-        return new GpuCheck(gpu, channel, offer, GpuUpdateRule.Evaluate(offer, gpu.Device, release), release, null);
+        var state = GpuUpdateRule.Evaluate(offer, gpu.Device, release);
+        var earlier = state == GpuUpdateState.UpdateAvailable && history is not null ? EarlierRefusal.Find(history.Entries, gpu.Device, offer) : null;
+        return earlier is null
+            ? new GpuCheck(gpu, channel, offer, state, release, null)
+            : new GpuCheck(gpu, channel, offer, GpuUpdateState.NotAnUpdateForThisCard, release, null, earlier);
     }
 
-    private static async Task<GpuCheck> CheckOneAsync(IGpuDriverSource source, GpuDevice gpu, GpuChannel channel, CancellationToken ct)
+    private static async Task<GpuCheck> CheckOneAsync(IGpuDriverSource source, GpuDevice gpu, GpuChannel channel, InstallHistory? history, CancellationToken ct)
     {
         GpuDriverOffer? offer;
         try
@@ -93,6 +101,6 @@ public static class GpuChecker
 
         return offer is null
             ? new GpuCheck(gpu, channel, null, null, null, null)
-            : Evaluate(gpu, channel, offer);
+            : Evaluate(gpu, channel, offer, history);
     }
 }

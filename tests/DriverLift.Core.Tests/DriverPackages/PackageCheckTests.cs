@@ -240,7 +240,10 @@ public class PackageCheckTests
     };
 
     private static PackageChoice? ChooseUpdate(PackageInf[] infs, out string? reason, string[]? files = null) =>
-        PackageCheck.ChooseUpdate(infs, files ?? _files, Ax210(), _vendorTemplate, _win11, out reason);
+        ChooseUpdate(infs, out reason, out _, files);
+
+    private static PackageChoice? ChooseUpdate(PackageInf[] infs, out string? reason, out bool notAnUpdate, string[]? files = null) =>
+        PackageCheck.ChooseUpdate(infs, files ?? _files, Ax210(), _vendorTemplate, _win11, out reason, out notAnUpdate);
 
     [Fact]
     public void ChooseUpdate_TakesVersionAndDateFromTheInf()
@@ -268,28 +271,32 @@ public class PackageCheckTests
     public void ChooseUpdate_SameVersionAsInstalled_IsNotAnUpdate()
     {
         // The dev PC's AX210 runs 24.40.0.4.
-        Assert.Null(ChooseUpdate([Read(Inf(version: "24.40.0.4", date: "04/13/2026"))], out string? reason));
+        Assert.Null(ChooseUpdate([Read(Inf(version: "24.40.0.4", date: "04/13/2026"))], out string? reason, out bool notAnUpdate));
+        Assert.True(notAnUpdate);
         Assert.Equal("the package's driver 24.40.0.4 is not an update for this device (NotNewerVersion)", reason);
     }
 
     [Fact]
     public void ChooseUpdate_NoInfForTheDevice_IsRefused()
     {
-        Assert.Null(ChooseUpdate([Read(Inf(ids: "PCI\\VEN_8086&DEV_9999"))], out string? reason));
+        Assert.Null(ChooseUpdate([Read(Inf(ids: "PCI\\VEN_8086&DEV_9999"))], out string? reason, out bool notAnUpdate));
+        Assert.True(notAnUpdate);
         Assert.Equal("no INF in the package lists this device for this system", reason);
     }
 
     [Fact]
     public void ChooseUpdate_TwoInfsAreAnUpdate_IsRefused()
     {
-        Assert.Null(ChooseUpdate([Read(Inf(), "a\\netwtw.inf"), Read(Inf(), "b\\netwtw.inf")], out string? reason));
+        Assert.Null(ChooseUpdate([Read(Inf(), "a\\netwtw.inf"), Read(Inf(), "b\\netwtw.inf")], out string? reason, out bool notAnUpdate));
+        Assert.False(notAnUpdate);
         Assert.Equal("2 INFs in the package are an update for this device", reason);
     }
 
     [Fact]
     public void ChooseUpdate_KeepsThePackageRules()
     {
-        Assert.Null(ChooseUpdate([Read(Inf())], out string? reason, ["netwtw.inf", "netwtw.cat", "drivers\\Netwtw.sys"]));
+        Assert.Null(ChooseUpdate([Read(Inf())], out string? reason, out bool notAnUpdate, ["netwtw.inf", "netwtw.cat", "drivers\\Netwtw.sys"]));
+        Assert.False(notAnUpdate);
         Assert.Contains("Netwtw.dat", reason, StringComparison.Ordinal);
     }
 }

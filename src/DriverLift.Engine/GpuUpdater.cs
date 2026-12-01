@@ -30,6 +30,9 @@ public static class GpuUpdater
     /// </summary>
     public static readonly TimeSpan InstallTimeout = TimeSpan.FromMinutes(60);
 
+    /// <summary>Start of the history message when the package turned out to be no update for the card.</summary>
+    public const string NotAnUpdatePrefix = "the package is not an update for this card's current driver, so this release is not offered again: ";
+
     /// <summary>History message when the installer was still running at the timeout.</summary>
     public const string TimedOutReason = "the installer did not finish within 60 minutes and may still be running; check the GPU driver before running it again";
 
@@ -92,7 +95,7 @@ public static class GpuUpdater
             using var pin = new FileStream(installer, FileMode.Open, FileAccess.Read, FileShare.Read);
             try
             {
-                if (Verify(installer, offer, check.Gpu, channel) is { } problem)
+                if (Verify(installer, offer, check.Gpu, channel, history.Current) is { } problem)
                 {
                     return Finish(problem.Device, InstallResult.Failed, problem.Message, null);
                 }
@@ -112,7 +115,14 @@ public static class GpuUpdater
                 try
                 {
                     string packageDir = Directory.CreateDirectory(Path.Combine(run.FullName, "package")).FullName;
-                    amd = AmdDriverInstall.Prepare(pin, packageDir, check.Gpu with { Device = device }, offer, progress, ct);
+                    amd = AmdDriverInstall.Prepare(pin, packageDir, check.Gpu with { Device = device }, offer, progress, ct, out string? notAnUpdate);
+                    if (amd is null)
+                    {
+                        // WHY KeptCurrent, not Failed: nothing went wrong, the card keeps a driver that ranks at least
+                        // as high. The check reads this entry and stops offering the release (EarlierRefusal).
+                        return Finish(device, InstallResult.KeptCurrent, $"{NotAnUpdatePrefix}{notAnUpdate}", null);
+                    }
+
                     device = amd.Display.Device;
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -238,12 +248,8 @@ public static class GpuUpdater
 
     private sealed record VerifyProblem(string Message, Device Device);
 
-    /// <summary>The history source, e.g. "AMD Software: Adrenalin Edition 26.11.2".</summary>
-    internal static string Source(GpuDriverOffer offer) =>
-        offer.Title.Contains(offer.Version, StringComparison.Ordinal) ? offer.Title : $"{offer.Title} {offer.Version}";
-
     /// <summary>Null when the installer may run on the GPU as it is now; otherwise why not.</summary>
-    private static VerifyProblem? Verify(string installer, GpuDriverOffer offer, GpuDevice gpu, GpuChannel channel)
+    private static VerifyProblem? Verify(string installer, GpuDriverOffer offer, GpuDevice gpu, GpuChannel channel, InstallHistory history)
     {
         var signature = SignatureVerifier.VerifyFile(installer);
         if (!signature.IsTrusted)
@@ -270,7 +276,7 @@ public static class GpuUpdater
             return new("the graphics card is no longer present", gpu.Device);
         }
 
-        var state = GpuChecker.Evaluate(now, channel, offer).State;
+        var state = GpuChecker.Evaluate(now, channel, offer, history).State;
         return state == GpuUpdateState.UpdateAvailable
             ? null
             : new($"the package is no longer an update for the graphics card ({state})", now.Device);
@@ -312,7 +318,7 @@ public static class GpuUpdater
             new HistoryDriver(old?.Version, old?.Date, old?.Provider, old?.InfPath),
             newDriver,
             backup,
-            Source(offer),
+            offer.Name,
             result,
             message,
             point?.SequenceNumber);

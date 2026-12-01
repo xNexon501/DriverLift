@@ -83,7 +83,10 @@ internal static class GpuCommand
 
     private static async Task<int> CheckAsync(GpuChannels channels, Action<string>? log, CancellationToken ct)
     {
-        var checks = await GpuChecker.CheckAsync(DeviceScanner.Scan(), channels, log, ct).ConfigureAwait(false);
+        // WHY only when elevated: the history folder is admin-only. Without it a release an earlier attempt showed is
+        // no update for the card still shows as one; 'gpu update' (elevated) then says so.
+        var history = Elevation.IsElevated() ? HistoryFile.TryOpen(out _)?.Current : null;
+        var checks = await GpuChecker.CheckAsync(DeviceScanner.Scan(), channels, history, log, ct).ConfigureAwait(false);
         if (checks.Count == 0)
         {
             Console.WriteLine("No NVIDIA, AMD or Intel graphics card found.");
@@ -128,13 +131,18 @@ internal static class GpuCommand
             return 2;
         }
 
-        var checks = await GpuChecker.CheckAsync(DeviceScanner.Scan(), channels, log, ct).ConfigureAwait(false);
+        var checks = await GpuChecker.CheckAsync(DeviceScanner.Scan(), channels, history.Current, log, ct).ConfigureAwait(false);
         var withUpdate = checks
             .Where(c => c.HasUpdate && (deviceId is null || string.Equals(c.Gpu.Device.InstanceId, deviceId, StringComparison.OrdinalIgnoreCase)))
             .ToList();
         foreach (var check in checks.Where(c => c.Error is not null))
         {
             Console.Error.WriteLine($"Note: {check.Gpu.Device.DisplayName}: {check.Error}");
+        }
+
+        foreach (var check in checks.Where(c => c.EarlierAttempt is not null))
+        {
+            Console.Error.WriteLine($"Note: {check.Gpu.Device.DisplayName}: {NotAnUpdateText(check)}");
         }
 
         if (withUpdate.Count == 0)
@@ -207,6 +215,7 @@ internal static class GpuCommand
                 GpuUpdateState.UpdateAvailable => "UPDATE AVAILABLE",
                 GpuUpdateState.UpToDate => "up to date",
                 GpuUpdateState.NoVendorDriver => "not offered: the card doesn't run a driver from its vendor now",
+                GpuUpdateState.NotAnUpdateForThisCard => NotAnUpdateText(check),
                 _ => "not offered: the installed version can't be compared",
             };
             Console.WriteLine($"     {check.Channel}: {offer.Title} ({offer.Date:yyyy-MM-dd}), {state}");
@@ -214,6 +223,9 @@ internal static class GpuCommand
 
         Console.WriteLine();
     }
+
+    private static string NotAnUpdateText(GpuCheck check) =>
+        $"not offered: an attempt on {check.EarlierAttempt!.Time.ToLocalTime():yyyy-MM-dd} showed {check.Offer!.Version} is not an update for this card's current driver (often a laptop maker's driver; check the maker's support page)";
 
     private static string Size(long? bytes) =>
         bytes is { } b ? string.Create(CultureInfo.InvariantCulture, $"{b / 1048576.0:0} MB") : "unknown size";

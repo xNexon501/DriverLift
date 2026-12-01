@@ -14,6 +14,12 @@ public enum GpuUpdateState
 
     /// <summary>The installed and the offered version can't be compared. Never offered as an update.</summary>
     Unknown,
+
+    /// <summary>
+    /// Newer by the vendor's release number, but an earlier attempt showed its driver is not an update for the GPU's
+    /// current driver (see <see cref="EarlierRefusal"/>). Not offered again.
+    /// </summary>
+    NotAnUpdateForThisCard,
 }
 
 /// <summary>Whether a vendor package is an update for a GPU. Never a downgrade: an offer that isn't newer is not one.</summary>
