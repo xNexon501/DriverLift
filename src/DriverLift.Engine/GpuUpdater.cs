@@ -277,7 +277,7 @@ public static class GpuUpdater
         }
 
         var state = GpuChecker.Evaluate(now, channel, offer, history).State;
-        return state == GpuUpdateState.UpdateAvailable
+        return GpuCheck.Offered(state)
             ? null
             : new($"the package is no longer an update for the graphics card ({state})", now.Device);
     }

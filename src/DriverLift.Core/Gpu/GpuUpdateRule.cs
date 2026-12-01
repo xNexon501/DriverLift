@@ -5,8 +5,17 @@ namespace DriverLift.Core.Gpu;
 
 public enum GpuUpdateState
 {
-    /// <summary>The GPU runs no driver from its vendor (none at all, or Windows' basic display driver).</summary>
+    /// <summary>
+    /// The GPU runs a driver from another provider (e.g. a laptop maker's own package). Never offered: the vendor's
+    /// generic package must not replace an OEM driver by default.
+    /// </summary>
     NoVendorDriver,
+
+    /// <summary>
+    /// The GPU runs no driver, or only Windows' own driver (Microsoft Basic Display Adapter, e.g. right after a clean
+    /// removal with DDU). The vendor's package is offered as an install.
+    /// </summary>
+    NotInstalled,
 
     UpdateAvailable,
 
@@ -32,7 +41,12 @@ public static class GpuUpdateRule
         ArgumentNullException.ThrowIfNull(device);
 
         var driver = device.Driver;
-        if (driver is null || !IsVendorDriver(offer.Vendor, driver.Provider))
+        if (driver is null || IsWindowsOwn(driver.Provider))
+        {
+            return GpuUpdateState.NotInstalled;
+        }
+
+        if (!IsVendorDriver(offer.Vendor, driver.Provider))
         {
             return GpuUpdateState.NoVendorDriver;
         }
@@ -55,6 +69,13 @@ public static class GpuUpdateRule
             _ => GpuUpdateState.UpdateAvailable,
         };
     }
+
+    /// <summary>
+    /// Windows' basic display driver (provider "Microsoft"). WHY exact: a vendor driver that came through Windows
+    /// Update still names its vendor as provider; anything else unknown stays "not offered".
+    /// </summary>
+    private static bool IsWindowsOwn(string? provider) =>
+        provider is not null && provider.Trim().Equals("Microsoft", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// WHY by provider name: Windows' own fallback (Microsoft Basic Display Adapter, provider "Microsoft") also binds to

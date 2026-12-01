@@ -73,8 +73,21 @@ public class GpuUpdateRuleTests
     [Theory]
     [InlineData(null)]
     [InlineData("Microsoft")]
-    public void BasicDisplayOrNoDriver_IsNoVendorDriver(string? provider) =>
-        Assert.Equal(GpuUpdateState.NoVendorDriver, GpuUpdateRule.Evaluate(Amd(DevPcAmdRelease), Gpu(provider, "10.0.26100.1", "2006-06-21"), null));
+    [InlineData(" microsoft ")]
+    public void BasicDisplayOrNoDriver_IsNotInstalled(string? provider)
+    {
+        // Right after DDU the card runs Microsoft Basic Display Adapter: the vendor's package is offered as an install.
+        Assert.Equal(GpuUpdateState.NotInstalled, GpuUpdateRule.Evaluate(Amd(DevPcAmdRelease), Gpu(provider, "10.0.26100.1", "2006-06-21"), null));
+        Assert.Equal(GpuUpdateState.NotInstalled, GpuUpdateRule.Evaluate(Nvidia("621.40"), Gpu(provider, "10.0.26100.1", "2006-06-21"), null));
+    }
+
+    [Theory]
+    [InlineData("Lenovo")]
+    [InlineData("Microsoft Corporation Basic")]
+    [InlineData("")]
+    public void ADriverFromAnotherProvider_IsNotOffered(string provider) =>
+        // A laptop maker's package (or anything unknown) is never replaced by the vendor's generic package by default.
+        Assert.Equal(GpuUpdateState.NoVendorDriver, GpuUpdateRule.Evaluate(Nvidia("621.40"), Gpu(provider, "31.0.15.5000", "2025-01-01"), null));
 
     [Theory]
     [InlineData("32.0.15.6636", GpuUpdateState.UpdateAvailable)]

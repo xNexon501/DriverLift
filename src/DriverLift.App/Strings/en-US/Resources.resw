@@ -539,10 +539,10 @@
     <value>If games crash, the screen flickers or an install keeps failing, a clean reinstall of the driver often helps. Display Driver Uninstaller (DDU) by Wagnardsoft removes a graphics driver completely.</value>
   </data>
   <data name="Gpu_TroubleSteps.Text" xml:space="preserve">
-    <value>1. Download DDU from Wagnardsoft's website.&#10;2. Start Windows in Safe Mode (Wagnardsoft recommends it for DDU).&#10;3. In DDU, pick your card's vendor and let it remove the driver, then restart.&#10;4. Install the driver from NVIDIA's or AMD's website. From then on DriverLift keeps it up to date.</value>
+    <value>1. Download DDU from Wagnardsoft's website.&#10;2. Start Windows in Safe Mode (Wagnardsoft recommends it for DDU).&#10;3. In DDU, pick your card's vendor and let it remove the driver, then restart.&#10;4. Open DriverLift and install the driver from this tab.</value>
   </data>
   <data name="Gpu_TroubleNote.Text" xml:space="preserve">
-    <value>DriverLift doesn't download or run DDU. After a clean removal it offers no update until the vendor's driver is back, because it only updates a driver from the same vendor.</value>
+    <value>DriverLift doesn't download or run DDU. After a clean removal the card runs Windows' basic display driver, and this tab offers the vendor's driver as an install.</value>
   </data>
   <data name="Gpu_Install.Content" xml:space="preserve">
     <value>Install</value>
@@ -590,7 +590,7 @@
     <value>Up to date. Newest {0} driver: {1}.</value>
   </data>
   <data name="Gpu_NoVendorDriver" xml:space="preserve">
-    <value>Not offered: the card doesn't run a {0} driver now (for example Windows' basic display driver). Newest from {0}: {1}.</value>
+    <value>Not offered: the card runs a driver from {2}, not from {0} (often a laptop maker's driver, which DriverLift doesn't replace). Newest from {0}: {1}.</value>
   </data>
   <data name="Gpu_NotForThisCard" xml:space="preserve">
     <value>Not offered: an attempt on {0} showed that {1} is not an update for this card's current driver. Laptop makers often ship their own driver; see their support page.</value>
@@ -636,5 +636,8 @@
   </data>
   <data name="Gpu_RunFailed" xml:space="preserve">
     <value>The install stopped because of an error</value>
+  </data>
+  <data name="Gpu_NotInstalled" xml:space="preserve">
+    <value>No {0} driver is installed now (none, or Windows' basic display driver, for example after DDU). Available: {1}, download {2}.</value>
   </data>
 </root>

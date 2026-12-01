@@ -214,7 +214,8 @@ internal static class GpuCommand
             {
                 GpuUpdateState.UpdateAvailable => "UPDATE AVAILABLE",
                 GpuUpdateState.UpToDate => "up to date",
-                GpuUpdateState.NoVendorDriver => "not offered: the card doesn't run a driver from its vendor now",
+                GpuUpdateState.NotInstalled => $"INSTALL AVAILABLE: the card has no {check.Gpu.Vendor} driver now (none, or Windows' basic display driver)",
+                GpuUpdateState.NoVendorDriver => $"not offered: the card runs a driver from {device.Driver?.Provider ?? "another provider"}, not from {check.Gpu.Vendor} (often a laptop maker's driver)",
                 GpuUpdateState.NotAnUpdateForThisCard => NotAnUpdateText(check),
                 _ => "not offered: the installed version can't be compared",
             };

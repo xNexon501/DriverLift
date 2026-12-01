@@ -27,7 +27,11 @@ public sealed record GpuChannels(GpuChannel Nvidia = GpuChannel.GameReady, GpuCh
 /// <param name="EarlierAttempt">With <see cref="GpuUpdateState.NotAnUpdateForThisCard"/>: the history entry of the attempt that showed it.</param>
 public sealed record GpuCheck(GpuDevice Gpu, GpuChannel? Channel, GpuDriverOffer? Offer, GpuUpdateState? State, string? AmdReleaseVersion, string? Error, HistoryEntry? EarlierAttempt = null)
 {
-    public bool HasUpdate => State == GpuUpdateState.UpdateAvailable && Offer is not null;
+    /// <summary>The offer may be installed: an update, or the vendor's package for a card without its vendor's driver.</summary>
+    public bool HasUpdate => Offer is not null && Offered(State);
+
+    /// <summary>States in which the vendor's package is offered.</summary>
+    public static bool Offered(GpuUpdateState? state) => state is GpuUpdateState.UpdateAvailable or GpuUpdateState.NotInstalled;
 }
 
 /// <summary>Finds the GPUs among scanned devices and asks each vendor for its newest package.</summary>
@@ -81,7 +85,7 @@ public static class GpuChecker
         ArgumentNullException.ThrowIfNull(offer);
         string? release = gpu.Vendor == GpuVendor.Amd ? DriverKey.ReadString(gpu.Device.InstanceId, AmdReleaseValue) : null;
         var state = GpuUpdateRule.Evaluate(offer, gpu.Device, release);
-        var earlier = state == GpuUpdateState.UpdateAvailable && history is not null ? EarlierRefusal.Find(history.Entries, gpu.Device, offer) : null;
+        var earlier = GpuCheck.Offered(state) && history is not null ? EarlierRefusal.Find(history.Entries, gpu.Device, offer) : null;
         return earlier is null
             ? new GpuCheck(gpu, channel, offer, state, release, null)
             : new GpuCheck(gpu, channel, offer, GpuUpdateState.NotAnUpdateForThisCard, release, null, earlier);

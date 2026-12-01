@@ -90,7 +90,8 @@ public sealed class GpuRow
         {
             GpuUpdateState.UpdateAvailable => Strings.Format("Gpu_UpdateAvailable", release, Size(offer.SizeBytes)),
             GpuUpdateState.UpToDate => Strings.Format("Gpu_UpToDate", channel, release),
-            GpuUpdateState.NoVendorDriver => Strings.Format("Gpu_NoVendorDriver", vendor, release),
+            GpuUpdateState.NotInstalled => Strings.Format("Gpu_NotInstalled", vendor, release, Size(offer.SizeBytes)),
+            GpuUpdateState.NoVendorDriver => Strings.Format("Gpu_NoVendorDriver", vendor, release, check.Gpu.Device.Driver?.Provider ?? "?"),
             GpuUpdateState.NotAnUpdateForThisCard => Strings.Format(
                 "Gpu_NotForThisCard",
                 check.EarlierAttempt!.Time.ToLocalTime().ToString("d", CultureInfo.CurrentCulture),

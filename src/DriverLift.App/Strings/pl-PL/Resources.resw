@@ -538,10 +538,10 @@
     <value>Gdy gry się zawieszają, ekran miga albo instalacja ciągle się nie udaje, często pomaga czysta ponowna instalacja sterownika. Display Driver Uninstaller (DDU) od Wagnardsoft całkowicie usuwa sterownik karty graficznej.</value>
   </data>
   <data name="Gpu_TroubleSteps.Text" xml:space="preserve">
-    <value>1. Pobierz DDU ze strony Wagnardsoft.&#10;2. Uruchom Windows w trybie awaryjnym (Wagnardsoft zaleca go dla DDU).&#10;3. W DDU wybierz producenta karty, usuń sterownik i uruchom ponownie.&#10;4. Zainstaluj sterownik ze strony NVIDIA albo AMD. Od tej pory DriverLift dba o jego aktualizacje.</value>
+    <value>1. Pobierz DDU ze strony Wagnardsoft.&#10;2. Uruchom Windows w trybie awaryjnym (Wagnardsoft zaleca go dla DDU).&#10;3. W DDU wybierz producenta karty, usuń sterownik i uruchom ponownie.&#10;4. Otwórz DriverLift i zainstaluj sterownik w tej zakładce.</value>
   </data>
   <data name="Gpu_TroubleNote.Text" xml:space="preserve">
-    <value>DriverLift nie pobiera ani nie uruchamia DDU. Po czystym usunięciu nie proponuje aktualizacji, dopóki sterownik producenta nie wróci, bo aktualizuje tylko sterownik tego samego producenta.</value>
+    <value>DriverLift nie pobiera ani nie uruchamia DDU. Po czystym usunięciu karta ma podstawowy sterownik ekranu Windows, a ta zakładka proponuje instalację sterownika producenta.</value>
   </data>
   <data name="Gpu_Install.Content" xml:space="preserve">
     <value>Zainstaluj</value>
@@ -589,7 +589,7 @@
     <value>Aktualny. Najnowszy sterownik z kanału {0}: {1}.</value>
   </data>
   <data name="Gpu_NoVendorDriver" xml:space="preserve">
-    <value>Nie proponowany: karta nie ma teraz sterownika {0} (na przykład ma podstawowy sterownik ekranu Windows). Najnowszy od {0}: {1}.</value>
+    <value>Nie proponowany: karta ma sterownik od {2}, nie od {0} (często sterownik producenta laptopa, którego DriverLift nie zastępuje). Najnowszy od {0}: {1}.</value>
   </data>
   <data name="Gpu_NotForThisCard" xml:space="preserve">
     <value>Nie proponowany: próba z {0} pokazała, że {1} nie jest aktualizacją obecnego sterownika tej karty. Producenci laptopów często dostarczają własny sterownik, sprawdź ich stronę wsparcia.</value>
@@ -635,5 +635,8 @@
   </data>
   <data name="Gpu_RunFailed" xml:space="preserve">
     <value>Instalacja przerwana z powodu błędu</value>
+  </data>
+  <data name="Gpu_NotInstalled" xml:space="preserve">
+    <value>Brak zainstalowanego sterownika {0} (karta nie ma sterownika albo ma podstawowy sterownik ekranu Windows, na przykład po DDU). Dostępny: {1}, do pobrania {2}.</value>
   </data>
 </root>
