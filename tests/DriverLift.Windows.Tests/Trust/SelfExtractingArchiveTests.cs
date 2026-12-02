@@ -185,6 +185,62 @@ public sealed class SelfExtractingArchiveTests : IDisposable
     }
 
     [Fact]
+    public void ExtractAll_SevenZip_TakesEveryFile()
+    {
+        string installer = WriteInstaller(File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z")));
+        string target = Out;
+
+        var files = ExtractAll(installer, target);
+
+        Assert.Superset(_expectedDriverFiles.ToHashSet(), files.ToHashSet());
+        Assert.True(files.Count > _expectedDriverFiles.Length);
+        Assert.Equal(files.Count, Directory.EnumerateFiles(target, "*", SearchOption.AllDirectories).Count());
+    }
+
+    [Fact]
+    public void ExtractAll_ZipWithFileOffsets_LikeOlderDellPackages()
+    {
+        string installer = WriteInstaller(Zip(SectionEnd, ("0/Drivers/a.inf", "[Version]"u8.ToArray()), ("0/Drivers/a.sys", new byte[5000])));
+        string target = Out;
+
+        var files = ExtractAll(installer, target);
+
+        Assert.Equal(["0\\Drivers\\a.inf", "0\\Drivers\\a.sys"], files);
+        Assert.Equal("[Version]", File.ReadAllText(Path.Combine(target, "0", "Drivers", "a.inf")));
+        Assert.Equal(5000, new FileInfo(Path.Combine(target, "0", "Drivers", "a.sys")).Length);
+    }
+
+    [Fact]
+    public void ExtractAll_ZipPointingIntoTheExecutablePart_IsRefused()
+    {
+        // A plain ZIP counts its offsets from its own start, so here they point into the PE headers and section.
+        string installer = WriteInstaller(Zip(0, ("a.inf", "[Version]"u8.ToArray())));
+
+        Assert.Throws<PackageVerificationException>(() => ExtractAll(installer, Out));
+    }
+
+    [Theory]
+    [InlineData("../evil.inf")]
+    [InlineData("C:/Windows/evil.inf")]
+    [InlineData("sub/NUL")]
+    public void ExtractAll_ZipWithAnUnsafeName_IsRefused(string name)
+    {
+        string installer = WriteInstaller(Zip(SectionEnd, (name, "x"u8.ToArray())));
+        string target = Out;
+
+        Assert.Throws<PackageVerificationException>(() => ExtractAll(installer, target));
+        Assert.False(File.Exists(Path.Combine(_dir, "evil.inf")));
+    }
+
+    [Fact]
+    public void ExtractAll_NoArchiveAfterTheSections_IsRefused()
+    {
+        string installer = WriteInstaller(new byte[256]);
+
+        Assert.Throws<PackageVerificationException>(() => ExtractAll(installer, Out));
+    }
+
+    [Fact]
     public void Locate_FindsTheArchiveRightAfterTheLastSection()
     {
         byte[] archive = File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z"));
@@ -312,6 +368,32 @@ public sealed class SelfExtractingArchiveTests : IDisposable
     {
         using var stream = new FileStream(installer, FileMode.Open, FileAccess.Read, FileShare.Read);
         return SelfExtractingArchive.ExtractFolders(stream, folders, target, CancellationToken.None);
+    }
+
+    private static IReadOnlyList<string> ExtractAll(string installer, string target)
+    {
+        using var stream = new FileStream(installer, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return SelfExtractingArchive.ExtractAll(stream, target, CancellationToken.None);
+    }
+
+    /// <summary>
+    /// A ZIP archive whose offsets count from <paramref name="placedAt"/> bytes before it, as if written after that
+    /// many bytes of other data (older Dell packages: the PE part before the archive).
+    /// </summary>
+    private static byte[] Zip(int placedAt, params (string Name, byte[] Data)[] files)
+    {
+        using var output = new MemoryStream();
+        output.Write(new byte[placedAt]);
+        using (var zip = new System.IO.Compression.ZipArchive(output, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var (name, data) in files)
+            {
+                using var entry = zip.CreateEntry(name).Open();
+                entry.Write(data);
+            }
+        }
+
+        return output.ToArray()[placedAt..];
     }
 
     private static void AssertRefused(string installer)

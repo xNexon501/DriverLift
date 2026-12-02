@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.IO.Compression;
 using Microsoft.Win32.SafeHandles;
 using SharpCompress.Archives.SevenZip;
 using SharpCompress.Compressors.Xz;
@@ -7,9 +8,9 @@ using SharpCompress.Readers;
 namespace DriverLift.Windows.Trust;
 
 /// <summary>
-/// Reads selected folders out of a vendor's signed self-extracting installer: a PE file with a 7z archive appended
-/// after its last section (AMD's and NVIDIA's driver packages). Used instead of running the installer, so only the
-/// driver gets installed. Run it only on a file that already passed WinVerifyTrust and the expected signer check
+/// Reads files out of a vendor's signed self-extracting installer: a PE file with a 7z archive appended after its last
+/// section (AMD's and NVIDIA's driver packages, current Dell Update Packages, HP SoftPaqs) or a ZIP archive there
+/// (older Dell Update Packages). Used instead of running the installer, so only the driver gets installed. Run it only on a file that already passed WinVerifyTrust and the expected signer check
 /// and is held open so nobody can change it: Authenticode covers the appended archive, so that check covers it too.
 /// </summary>
 public static class SelfExtractingArchive
@@ -54,41 +55,81 @@ public static class SelfExtractingArchive
         }
 
         string[] prefixes = [.. folders.Select(f => f.Replace('\\', '/').Trim('/') + "/")];
+        return Run(installer, root, () =>
+        {
+            var (start, length) = Locate(installer.SafeFileHandle);
+            return ExtractSevenZip(installer.SafeFileHandle, start, length, key => prefixes.Any(p => key.StartsWith(p, StringComparison.OrdinalIgnoreCase)), root, ct);
+        });
+    }
+
+    /// <summary>
+    /// Extracts the whole archive of a signed self-extracting package into <paramref name="targetDirectory"/>, an
+    /// existing empty folder: a 7z archive (current Dell Update Packages, HP SoftPaqs) or a ZIP archive (older Dell
+    /// Update Packages) right after the last section. Same checks, limits and return value as <see cref="ExtractFolders"/>.
+    /// </summary>
+    /// <exception cref="PackageVerificationException">Not an archive we accept, a bad name, a limit exceeded, or the data is broken.</exception>
+    /// <exception cref="IOException">Writing the output failed (e.g. the disk is full): a local problem, not the package's.</exception>
+    /// <exception cref="UnauthorizedAccessException">Writing the output was denied.</exception>
+    public static IReadOnlyList<string> ExtractAll(FileStream installer, string targetDirectory, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(installer);
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(targetDirectory)) + Path.DirectorySeparatorChar;
+        if (Directory.EnumerateFileSystemEntries(root).Any())
+        {
+            throw new PackageVerificationException($"Extraction folder is not empty: {root}");
+        }
+
+        return Run(installer, root, () =>
+        {
+            var file = installer.SafeFileHandle;
+            var (start, certificates, fileLength) = LocateOverlay(file);
+            Span<byte> magic = stackalloc byte[4];
+            ReadExactly(file, magic, start, Math.Min(fileLength, certificates));
+            if (magic.SequenceEqual("PK\u0003\u0004"u8))
+            {
+                return ExtractZip(file, start, certificates, root, ct);
+            }
+
+            var (sevenZipStart, length) = SevenZipAt(file, start, certificates, fileLength);
+            return ExtractSevenZip(file, sevenZipStart, length, _ => true, root, ct);
+        });
+    }
+
+    /// <summary>Runs an extraction, checks the result on disk, and turns any decoder failure into one exception type.</summary>
+    private static IReadOnlyList<string> Run(FileStream installer, string root, Func<HashSet<string>> extract)
+    {
         string name = Path.GetFileName(installer.Name);
         try
         {
-            var (start, length) = Locate(installer.SafeFileHandle);
-            using var window = new BufferedStream(new WindowStream(installer.SafeFileHandle, start, length, ct), 1 << 20);
-            using var archive = SevenZipArchive.OpenArchive(window, new ReaderOptions { LeaveStreamOpen = true });
-            if (archive.TotalUncompressedSize is < 0 or > MaxArchiveBytes)
-            {
-                throw new PackageVerificationException($"The package unpacks to more than {MaxArchiveBytes} bytes.");
-            }
-
-            using var reader = archive.ExtractAllEntries();
-            var files = ExtractSelected(reader, prefixes, root, ct);
+            var files = extract();
             ExtractionPath.CheckOnDisk(root, files, name);
             return [.. files.Order(StringComparer.OrdinalIgnoreCase)];
         }
         catch (Exception ex) when (ex is not (PackageVerificationException or OperationCanceledException) && !ex.Data.Contains(OutputFailure))
         {
-            // WHY wrap everything else: the decoder reports broken data with many exception types. Any of them
+            // WHY wrap everything else: the decoders report broken data with many exception types. Any of them
             // means the package can't be used, which callers handle as one case.
             throw new PackageVerificationException($"Could not extract {name}: {ex.Message}", ex);
         }
     }
 
-    private static HashSet<string> ExtractSelected(IReader reader, string[] prefixes, string root, CancellationToken ct)
+    private static HashSet<string> ExtractSevenZip(SafeFileHandle file, long start, long length, Func<string, bool> selected, string root, CancellationToken ct)
     {
-        var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        long total = 0;
-        byte[] buffer = new byte[1 << 20];
+        using var window = new BufferedStream(new WindowStream(file, start, length, ct), 1 << 20);
+        using var archive = SevenZipArchive.OpenArchive(window, new ReaderOptions { LeaveStreamOpen = true });
+        if (archive.TotalUncompressedSize is < 0 or > MaxArchiveBytes)
+        {
+            throw new PackageVerificationException($"The package unpacks to more than {MaxArchiveBytes} bytes.");
+        }
+
+        using var reader = archive.ExtractAllEntries();
+        var output = new Output(root);
         while (reader.MoveToNextEntry())
         {
             ct.ThrowIfCancellationRequested();
             var entry = reader.Entry;
             string key = (entry.Key ?? "").Replace('\\', '/');
-            if (entry.IsDirectory || !prefixes.Any(p => key.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
+            if (entry.IsDirectory || !selected(key))
             {
                 // WHY no check on skipped entries: they are never written, and refusing a whole vendor package over
                 // a file we don't use would only block updates.
@@ -100,14 +141,69 @@ public static class SelfExtractingArchive
                 throw new PackageVerificationException($"'{key}' in the package is encrypted or a link.");
             }
 
+            output.Write(key, entry.Size, (uint)entry.Crc, reader.OpenEntryStream, ct);
+        }
+
+        return output.Files;
+    }
+
+    /// <summary>
+    /// A ZIP archive appended to the PE file the way older Dell Update Packages carry it: its offsets count from the
+    /// start of the file, not of the archive. WHY a window from the file's start that shows zeros before
+    /// <paramref name="start"/>: the offsets work as written, and no entry can point into the executable part.
+    /// </summary>
+    private static HashSet<string> ExtractZip(SafeFileHandle file, long start, long certificates, string root, CancellationToken ct)
+    {
+        using var window = new BufferedStream(new WindowStream(file, 0, certificates, ct, floor: start), 1 << 20);
+        using var archive = new ZipArchive(window, ZipArchiveMode.Read, leaveOpen: true);
+        long declared = 0;
+        foreach (var entry in archive.Entries)
+        {
+            if ((declared += entry.Length) > MaxArchiveBytes)
+            {
+                throw new PackageVerificationException($"The package unpacks to more than {MaxArchiveBytes} bytes.");
+            }
+        }
+
+        var output = new Output(root);
+        foreach (var entry in archive.Entries)
+        {
+            ct.ThrowIfCancellationRequested();
+            string key = entry.FullName.Replace('\\', '/');
+            if (key.EndsWith('/') && entry.Length == 0)
+            {
+                continue;
+            }
+
+            if (entry.IsEncrypted || IsLink(entry.ExternalAttributes))
+            {
+                throw new PackageVerificationException($"'{key}' in the package is encrypted or a link.");
+            }
+
+            output.Write(key, entry.Length, entry.Crc32, entry.Open, ct);
+        }
+
+        return output.Files;
+    }
+
+    /// <summary>Writes the entries of one extraction, with the name checks and limits shared by both archive formats.</summary>
+    private sealed class Output(string root)
+    {
+        private readonly byte[] _buffer = new byte[1 << 20];
+        private long _total;
+
+        public HashSet<string> Files { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        public void Write(string key, long size, uint crc, Func<Stream> open, CancellationToken ct)
+        {
             string target = ExtractionPath.Resolve(root, key, out string? reason)
                 ?? throw new PackageVerificationException(reason!);
-            if (!files.Add(target[root.Length..]))
+            if (!Files.Add(target[root.Length..]))
             {
                 throw new PackageVerificationException($"The package lists '{key}' twice.");
             }
 
-            if (files.Count > MaxFiles || entry.Size < 0 || (total += entry.Size) > MaxTotalBytes)
+            if (Files.Count > MaxFiles || size < 0 || (_total += size) > MaxTotalBytes)
             {
                 throw new PackageVerificationException($"The selected part of the package is larger than {MaxFiles} files or {MaxTotalBytes} bytes.");
             }
@@ -128,13 +224,11 @@ public static class SelfExtractingArchive
             }
 
             using (output)
-            using (var input = reader.OpenEntryStream())
+            using (var input = open())
             {
-                CopyChecked(input, output, entry.Size, (uint)entry.Crc, key, buffer, ct);
+                CopyChecked(input, output, size, crc, key, _buffer, ct);
             }
         }
-
-        return files;
     }
 
     /// <summary>
@@ -202,6 +296,16 @@ public static class SelfExtractingArchive
     /// </summary>
     internal static (long Start, long Length) Locate(SafeFileHandle file)
     {
+        var (start, certificates, fileLength) = LocateOverlay(file);
+        return SevenZipAt(file, start, certificates, fileLength);
+    }
+
+    /// <summary>
+    /// Where an appended archive must start (right after the last section, or after a 7-Zip SFX config block there)
+    /// and the file offset of the Authenticode certificate table it must end before.
+    /// </summary>
+    private static (long Start, long Certificates, long FileLength) LocateOverlay(SafeFileHandle file)
+    {
         long fileLength = RandomAccess.GetLength(file);
         Span<byte> dos = stackalloc byte[64];
         ReadExactly(file, dos, 0);
@@ -265,7 +369,12 @@ public static class SelfExtractingArchive
             throw new PackageVerificationException("The installer carries no package archive.");
         }
 
-        long start = SkipSfxConfig(file, sectionsEnd, certificates);
+        return (SkipSfxConfig(file, sectionsEnd, certificates), certificates, fileLength);
+    }
+
+    /// <summary>The 7z archive that must start at <paramref name="start"/> and end before the certificate table.</summary>
+    private static (long Start, long Length) SevenZipAt(SafeFileHandle file, long start, long certificates, long fileLength)
+    {
         Span<byte> header = stackalloc byte[SignatureHeaderSize];
         if (start + SignatureHeaderSize > certificates)
         {
@@ -327,8 +436,11 @@ public static class SelfExtractingArchive
         }
     }
 
-    /// <summary>Read-only view of [start, start + length) of a file. Reads by offset, so it shares no position with other users of the handle.</summary>
-    private sealed class WindowStream(SafeFileHandle file, long start, long length, CancellationToken ct) : Stream
+    /// <summary>
+    /// Read-only view of [start, start + length) of a file. Reads by offset, so it shares no position with other users
+    /// of the handle. A read that would touch anything below <paramref name="floor"/> (a position in the view) is refused.
+    /// </summary>
+    private sealed class WindowStream(SafeFileHandle file, long start, long length, CancellationToken ct, long floor = 0) : Stream
     {
         private long _position;
 
@@ -359,6 +471,16 @@ public static class SelfExtractingArchive
             // WHY check here: in a solid block the decoder reads on while it skips files we don't want, which can take
             // minutes for a large one, and no other code of ours runs meanwhile.
             ct.ThrowIfCancellationRequested();
+            if (_position < floor)
+            {
+                // WHY zeros and not an error: a ZIP reader looking for the end record reads a block backwards, which
+                // may reach below the archive; it must find nothing there, but a header pointing there must not work.
+                int hidden = (int)Math.Min(buffer.Length, floor - _position);
+                buffer[..hidden].Clear();
+                _position += hidden;
+                return hidden;
+            }
+
             int read = RandomAccess.Read(file, buffer[..(int)Math.Min(buffer.Length, left)], start + _position);
             _position += read;
             return read;
