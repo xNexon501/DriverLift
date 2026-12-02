@@ -15,8 +15,10 @@ public class HpCatalogTests
 
     private static string Reference => Fixtures.Oem("hp", "880d_64_11.0.25h2.xml");
 
-    private static IReadOnlyList<DriverCandidate> Candidates(string? xml = null, TargetPlatform? platform = null) =>
-        HpCatalog.Candidates(Utf8(xml ?? Reference), platform ?? _win11, 26200);
+    private static readonly HpReference _25h2 = new(new Uri("https://hpia.hpcloud.hp.com/ref/880d/880d_64_11.0.25h2.cab"), 26200, "25H2");
+
+    private static IReadOnlyList<DriverCandidate> Candidates(string? xml = null, TargetPlatform? platform = null, HpReference? reference = null) =>
+        HpCatalog.Candidates(Utf8(xml ?? Reference), platform ?? _win11, reference ?? _25h2);
 
     [Theory]
     [InlineData(26200, "https://hpia.hpcloud.hp.com/ref/880d/880d_64_11.0.25h2.cab")]
@@ -31,6 +33,7 @@ public class HpCatalogTests
 
         Assert.Equal(expected, uri?.Uri.AbsoluteUri);
         Assert.True(uri!.Build <= build);
+        Assert.Equal(uri.Uri.AbsoluteUri.Split('.')[^2].ToUpperInvariant(), uri.Release);
     }
 
     [Fact]
@@ -98,7 +101,24 @@ public class HpCatalogTests
     public void Candidates_SoftPaqNotForTheRunningWindowsVersion_IsLeftOut()
     {
         // The Realtek audio SoftPaq lists Windows 11 and Windows 10 IoT only.
-        Assert.DoesNotContain(Candidates(platform: new TargetPlatform("amd64", 10, 0, 19045)), c => c.Id == "sp174856");
+        var win10 = new HpReference(new Uri("https://hpia.hpcloud.hp.com/ref/880d/880d_64_10.0.22h2.cab"), 19045, "22H2");
+
+        Assert.DoesNotContain(Candidates(platform: new TargetPlatform("amd64", 10, 0, 19045), reference: win10), c => c.Id == "sp174856");
+    }
+
+    [Theory]
+    [InlineData("W11_22H2, W11_23H2, W11_24H2, W11_25H2, WTIOT64_1809", true)] // this release named
+    [InlineData("W11_22H2, W11_23H2, W11_24H2, WTIOT64_1809", false)] // older releases only
+    [InlineData("W11IOT_24H2, W11IOT_25H2", false)] // IoT only
+    public void Candidates_SoftPaqMustBeListedForTheReferencesRelease(string supportedOs, bool offered)
+    {
+        string xml = Reference.Replace(
+            "<SupportedOS>W11, W11_22H2, W11_23H2, W11_24H2, W11_25H2, WTIOT64_1809, WTIOT64_21H2</SupportedOS>",
+            $"<SupportedOS>{supportedOs}</SupportedOS>",
+            StringComparison.Ordinal);
+        Assert.NotEqual(Reference, xml);
+
+        Assert.Equal(offered, Candidates(xml).Any(c => c.Id == "sp174856"));
     }
 
     [Theory]
@@ -116,6 +136,6 @@ public class HpCatalogTests
     [Fact]
     public void Candidates_NotAReferenceFile_Throws()
     {
-        Assert.Throws<SourceException>(() => HpCatalog.Candidates(Utf8(PlatformList), _win11, 26200));
+        Assert.Throws<SourceException>(() => HpCatalog.Candidates(Utf8(PlatformList), _win11, _25h2));
     }
 }

@@ -8,7 +8,8 @@ namespace DriverLift.Sources.Oem;
 
 /// <summary>An HP reference file to fetch.</summary>
 /// <param name="Build">The build of the Windows release the file is for (the oldest build its SoftPaqs are offered on).</param>
-public sealed record HpReference(Uri Uri, int Build);
+/// <param name="Release">HP's name of that release, e.g. "25H2" or "2009" (as in the SoftPaqs' OS lists).</param>
+public sealed record HpReference(Uri Uri, int Build, string Release);
 
 /// <summary>
 /// HP's reference files, the ones HP Image Assistant and HP's own PowerShell module (HP CMSL, <c>HP.Softpaq</c>) read: a
@@ -80,7 +81,7 @@ public static class HpCatalog
 
         string id = boardId.ToLowerInvariant();
         string version = windows11 ? "11.0" : "10.0";
-        return new HpReference(new Uri($"https://{ReferenceHost}/ref/{id}/{id}_64_{version}.{best.Release.ToLowerInvariant()}.cab"), best.Build);
+        return new HpReference(new Uri($"https://{ReferenceHost}/ref/{id}/{id}_64_{version}.{best.Release.ToLowerInvariant()}.cab"), best.Build, best.Release.ToUpperInvariant());
     }
 
     /// <summary>
@@ -89,11 +90,12 @@ public static class HpCatalog
     /// own update path), and SoftPaqs without a usable URL or SHA-256.
     /// </summary>
     /// <param name="referenceXml">The XML from the reference CAB (its signature already checked).</param>
-    /// <param name="minOsBuild">The build of the Windows release the reference file is for.</param>
+    /// <param name="reference">The reference file the XML came from (<see cref="Reference"/>).</param>
     /// <exception cref="SourceException">Not the expected format.</exception>
-    public static IReadOnlyList<DriverCandidate> Candidates(Stream referenceXml, TargetPlatform platform, int minOsBuild)
+    public static IReadOnlyList<DriverCandidate> Candidates(Stream referenceXml, TargetPlatform platform, HpReference reference)
     {
         ArgumentNullException.ThrowIfNull(platform);
+        ArgumentNullException.ThrowIfNull(reference);
         var root = SafeXml.Load(referenceXml, MaxReferenceCharacters, "The HP reference file").Root;
         if (root?.Name != "ImagePal" || root.Element("Solutions") is not { } solutions || root.Element("Devices") is not { } devices)
         {
@@ -104,7 +106,7 @@ public static class HpCatalog
         var softPaqs = new Dictionary<string, SoftPaq>(StringComparer.OrdinalIgnoreCase);
         foreach (var update in solutions.Elements("UpdateInfo"))
         {
-            if (SoftPaqOf(update, windows11) is { } softPaq)
+            if (SoftPaqOf(update, windows11, reference.Release) is { } softPaq)
             {
                 softPaqs.TryAdd(softPaq.Id, softPaq);
             }
@@ -137,7 +139,7 @@ public static class HpCatalog
                     Date = date,
                     Class = softPaq.Category,
                     Architectures = ["amd64"],
-                    MinOsBuild = minOsBuild,
+                    MinOsBuild = reference.Build,
                     HardwareIds = [id],
                     SizeBytes = softPaq.Size,
                     Download = softPaq.Download,
@@ -150,7 +152,7 @@ public static class HpCatalog
 
     private sealed record SoftPaq(string Id, string Name, string Category, long? Size, PackageDownload Download);
 
-    private static SoftPaq? SoftPaqOf(XElement update, bool windows11)
+    private static SoftPaq? SoftPaqOf(XElement update, bool windows11, string release)
     {
         string id = ((string?)update.Element("Id"))?.Trim() ?? "";
         string category = ((string?)update.Element("Category"))?.Trim() ?? "";
@@ -161,10 +163,13 @@ public static class HpCatalog
             return null;
         }
 
-        // WHY the OS list: a SoftPaq in a Windows 11 reference may still be listed for Windows 10 only.
+        // WHY the OS list: a SoftPaq in a Windows 11 25H2 reference may still be listed for older releases or for
+        // Windows 10 only. HP names a whole Windows version ("W11", "WT64": 64-bit Windows 10) or one release of it
+        // ("W11_25H2", "WT64_22H2"); either must fit the reference's release. IoT-only entries ("W11IOT_24H2",
+        // "WTIOT64") are left out: DriverLift doesn't tell IoT editions apart.
         string[] os = (((string?)update.Element("SupportedOS")) ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        string prefix = windows11 ? "W11" : "WT64";
-        if (!os.Any(o => o.Equals(prefix, StringComparison.OrdinalIgnoreCase) || o.StartsWith(prefix + "_", StringComparison.OrdinalIgnoreCase)))
+        string family = windows11 ? "W11" : "WT64";
+        if (!os.Any(o => o.Equals(family, StringComparison.OrdinalIgnoreCase) || o.Equals($"{family}_{release}", StringComparison.OrdinalIgnoreCase)))
         {
             return null;
         }

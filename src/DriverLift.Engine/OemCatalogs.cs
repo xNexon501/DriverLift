@@ -140,7 +140,7 @@ public static class OemCatalogs
 
         var referenceDownload = new PackageDownload(reference.Uri, Path.GetFileName(reference.Uri.AbsolutePath), null, null) { SignerOnly = true };
         using var xml = await fetch.XmlAsync(referenceDownload, "model", ExpectedSigner.Hp, ct).ConfigureAwait(false);
-        var candidates = HpCatalog.Candidates(xml, platform, reference.Build);
+        var candidates = HpCatalog.Candidates(xml, platform, reference);
 
         // WHY the SMBIOS product name: one HP board serves several models, and the reference file lists them all.
         string model = system.SystemProductName is { Length: > 0 } name ? name : $"board {boardId}";
