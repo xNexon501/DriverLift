@@ -1,8 +1,11 @@
+using DriverLift.Core.Drivers;
 using DriverLift.Core.Gpu;
 using DriverLift.Core.Hardware;
 using DriverLift.Core.History;
+using DriverLift.Core.Inf;
 using DriverLift.Sources;
 using DriverLift.Sources.Gpu;
+using DriverLift.Sources.MicrosoftCatalog;
 using DriverLift.Windows;
 
 namespace DriverLift.Engine;
@@ -10,11 +13,13 @@ namespace DriverLift.Engine;
 /// <summary>Which release channel to look up per vendor.</summary>
 public sealed record GpuChannels(GpuChannel Nvidia = GpuChannel.GameReady, GpuChannel Amd = GpuChannel.Recommended)
 {
-    /// <exception cref="ArgumentException">A vendor without a source (Intel for now).</exception>
+    /// <summary>Intel has one channel, <see cref="GpuChannel.Whql"/>.</summary>
+    /// <exception cref="ArgumentException">A vendor without a source.</exception>
     public GpuChannel For(GpuVendor vendor) => vendor switch
     {
         GpuVendor.Nvidia => Nvidia,
         GpuVendor.Amd => Amd,
+        GpuVendor.Intel => GpuChannel.Whql,
         _ => throw new ArgumentException($"No driver source for {vendor} graphics.", nameof(vendor)),
     };
 }
@@ -40,9 +45,6 @@ public static class GpuChecker
     /// <summary>Value in the AMD GPU's driver key that holds the installed release (dev PC: <c>25.10.45.29-261112a-...</c>).</summary>
     public const string AmdReleaseValue = "ReleaseVersion";
 
-    /// <summary>Shown for an Intel GPU: no Intel graphics source exists yet.</summary>
-    public const string IntelNotSupported = "Intel graphics drivers are not supported yet.";
-
     /// <param name="history">The install history, to leave out releases an earlier attempt showed are no update (see
     /// <see cref="EarlierRefusal"/>); null when it can't be read (not elevated).</param>
     public static async Task<IReadOnlyList<GpuCheck>> CheckAsync(IReadOnlyList<Device> devices, GpuChannels channels, InstallHistory? history, Action<string>? log, CancellationToken ct)
@@ -55,24 +57,88 @@ public static class GpuChecker
             return [];
         }
 
-        int build = SystemInfoReader.Read().OsBuild;
-        using var nvidia = new NvidiaSource(build, PowerInfo.IsLaptop(), log);
+        var system = SystemInfoReader.Read();
+        using var nvidia = new NvidiaSource(system.OsBuild, PowerInfo.IsLaptop(), log);
         using var amd = new AmdSource(log);
-        var checks = new List<GpuCheck>(gpus.Count);
-        foreach (var gpu in gpus)
+        MicrosoftUpdateCatalogSource? catalog = null;
+        try
         {
-            IGpuDriverSource? source = gpu.Vendor switch
+            var checks = new List<GpuCheck>(gpus.Count);
+            foreach (var gpu in gpus)
             {
-                GpuVendor.Nvidia => nvidia,
-                GpuVendor.Amd => amd,
-                _ => null,
-            };
-            checks.Add(source is null
-                ? new GpuCheck(gpu, null, null, null, null, IntelNotSupported)
-                : await CheckOneAsync(source, gpu, channels.For(gpu.Vendor), history, ct).ConfigureAwait(false));
+                if (gpu.Vendor == GpuVendor.Intel)
+                {
+                    catalog ??= new MicrosoftUpdateCatalogSource(ResponseCache.Default("microsoft-catalog"), CatalogQuota.Default(), log);
+                    checks.Add(await CheckIntelAsync(catalog, gpu, TargetPlatform.FromSystemInfo(system), history, ct).ConfigureAwait(false));
+                    continue;
+                }
+
+                IGpuDriverSource source = gpu.Vendor == GpuVendor.Nvidia ? nvidia : amd;
+                checks.Add(await CheckOneAsync(source, gpu, channels.For(gpu.Vendor), history, ct).ConfigureAwait(false));
+            }
+
+            return checks;
+        }
+        finally
+        {
+            catalog?.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Catalog requests one Intel GPU's check may need (searches plus a details page). The Drivers check leaves this
+    /// many per Intel GPU, so the GPU check that follows "Scan my PC" doesn't run out of the catalog's budget.
+    /// </summary>
+    public static int CatalogRequestsPerIntelGpu => MicrosoftUpdateCatalogSource.MaxRequestsPerDevice;
+
+    /// <summary>
+    /// Intel's page that finds the right driver for the PC, shown when the catalog has nothing newer. WHY only a link:
+    /// the catalog lists a package only for the IDs its submission targets (often one laptop maker's), so Intel's own
+    /// site is frequently newer, but it can't be read by a program and DriverLift doesn't download from it.
+    /// </summary>
+    public static readonly Uri IntelDriverPage = new("https://www.intel.com/content/www/us/en/support/detect.html");
+
+    /// <summary>
+    /// Whether to point the user to <see cref="IntelDriverPage"/>: an Intel GPU with Intel's driver that the catalog has
+    /// nothing newer for. WHY not for a laptop maker's driver: Intel's tool would replace it with Intel's generic one.
+    /// </summary>
+    public static bool PointsToIntel(GpuCheck check)
+    {
+        ArgumentNullException.ThrowIfNull(check);
+        return check.Gpu.Vendor == GpuVendor.Intel
+            && check.Error is null
+            && (check.Offer is null || check.State == GpuUpdateState.UpToDate);
+    }
+
+    /// <summary>Intel: the Microsoft Update Catalog's packages for the GPU, ranked like a driver from the Drivers list.</summary>
+    private static async Task<GpuCheck> CheckIntelAsync(MicrosoftUpdateCatalogSource catalog, GpuDevice gpu, TargetPlatform? platform, InstallHistory? history, CancellationToken ct)
+    {
+        if (platform is null)
+        {
+            return new GpuCheck(gpu, GpuChannel.Whql, null, null, null, "this Windows architecture is not supported");
         }
 
-        return checks;
+        IReadOnlyList<DriverCandidate> candidates;
+        try
+        {
+            candidates = await catalog.FindCandidatesAsync(gpu.Device, platform, ct).ConfigureAwait(false);
+        }
+        catch (SourceException ex)
+        {
+            return new GpuCheck(gpu, GpuChannel.Whql, null, null, null, ex.Message);
+        }
+
+        if (IntelCatalogOffer.From(DriverRanker.Check(gpu.Device, platform, candidates)) is not { } found)
+        {
+            return new GpuCheck(gpu, GpuChannel.Whql, null, null, null, null);
+        }
+
+        // WHY the history here too: Windows may rank the package's INF as not better than the installed driver; the
+        // run then records KeptCurrent, and offering the same driver again would end the same way.
+        var earlier = GpuCheck.Offered(found.State) && history is not null ? EarlierRefusal.Find(history.Entries, gpu.Device, found.Offer) : null;
+        return earlier is null
+            ? new GpuCheck(gpu, GpuChannel.Whql, found.Offer, found.State, null, null)
+            : new GpuCheck(gpu, GpuChannel.Whql, found.Offer, GpuUpdateState.NotAnUpdateForThisCard, null, null, earlier);
     }
 
     /// <summary>

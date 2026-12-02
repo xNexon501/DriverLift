@@ -258,8 +258,8 @@ public sealed partial class GpuPage : Page
             device.DisplayName,
             device.Driver?.Version ?? Strings.Get("Row_NoDriver"),
             GpuRow.Size(offer.SizeBytes),
-            offer.DownloadUrl.Host)));
-        content.Children.Add(Dialogs.Text(Strings.Format("Gpu_ConfirmBody", GpuRow.VendorName(offer.Vendor))));
+            offer.DownloadFrom)));
+        content.Children.Add(Dialogs.Text(offer.Vendor == GpuVendor.Intel ? Strings.Get("Gpu_ConfirmBodyIntel") : Strings.Format("Gpu_ConfirmBody", GpuRow.VendorName(offer.Vendor))));
         var restart = new CheckBox { Content = Strings.Get("Confirm_AutoRestart"), IsChecked = false };
         content.Children.Add(restart);
 
@@ -401,6 +401,14 @@ public sealed partial class GpuPage : Page
         if ((sender as FrameworkElement)?.DataContext is GpuRow { ReleaseNotes: { } notes })
         {
             CopyLink(notes.AbsoluteUri);
+        }
+    }
+
+    private void OnCopyIntelPageClick(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is GpuRow { IntelPage: { } page })
+        {
+            CopyLink(page.AbsoluteUri);
         }
     }
 

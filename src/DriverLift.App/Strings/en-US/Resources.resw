@@ -512,7 +512,7 @@
     <value>Graphics card drivers</value>
   </data>
   <data name="Gpu_StartBody.Text" xml:space="preserve">
-    <value>DriverLift asks NVIDIA and AMD for the newest driver for your graphics card. It installs only the display driver and the card's HDMI audio driver, without the vendor's apps. "Scan my PC" on the Drivers tab checks this too.</value>
+    <value>DriverLift asks NVIDIA and AMD for the newest driver for your graphics card, and the Microsoft Update Catalog for Intel's. It installs only the display driver (for NVIDIA and AMD also the card's HDMI audio driver), without the vendor's apps. "Scan my PC" on the Drivers tab checks this too.</value>
   </data>
   <data name="Gpu_CheckButton.Content" xml:space="preserve">
     <value>Check graphics drivers</value>
@@ -562,6 +562,9 @@
   <data name="Gpu_ChannelOptional" xml:space="preserve">
     <value>Optional (preview)</value>
   </data>
+  <data name="Gpu_ChannelWhql" xml:space="preserve">
+    <value>WHQL (Microsoft Update Catalog)</value>
+  </data>
   <data name="Gpu_Driver" xml:space="preserve">
     <value>Driver {0} ({1}), {2}</value>
   </data>
@@ -575,7 +578,7 @@
     <value>unknown size</value>
   </data>
   <data name="Gpu_NotSupported" xml:space="preserve">
-    <value>Intel graphics drivers are not supported yet.</value>
+    <value>DriverLift has no driver source for this graphics card's maker.</value>
   </data>
   <data name="Gpu_CheckFailed" xml:space="preserve">
     <value>Could not check: {0}</value>
@@ -628,6 +631,15 @@
   <data name="Gpu_CopyReleaseNotes.Content" xml:space="preserve">
     <value>Copy the release notes link</value>
   </data>
+  <data name="Gpu_CopyIntelPage.Content" xml:space="preserve">
+    <value>Copy the link to Intel's driver page</value>
+  </data>
+  <data name="Gpu_IntelUpToDate" xml:space="preserve">
+    <value>Nothing newer in the Microsoft Update Catalog for this card (newest there: {0}). Intel's own site may have a newer driver; DriverLift doesn't download from it.</value>
+  </data>
+  <data name="Gpu_IntelNoOffer" xml:space="preserve">
+    <value>The Microsoft Update Catalog has no Intel driver for this card. Intel's own site may have one; DriverLift doesn't download from it.</value>
+  </data>
   <data name="Gpu_CopyLink.Content" xml:space="preserve">
     <value>Copy link</value>
   </data>
@@ -639,5 +651,11 @@
   </data>
   <data name="Gpu_NotInstalled" xml:space="preserve">
     <value>No {0} driver is installed now (none, or Windows' basic display driver, for example after DDU). Available: {1}, download {2}.</value>
+  </data>
+  <data name="Gpu_CardSpecific" xml:space="preserve">
+    <value>Not offered: the current driver is made for this exact card (often by the laptop maker), and {0} is a generic one. Check the maker's support page.</value>
+  </data>
+  <data name="Gpu_ConfirmBodyIntel" xml:space="preserve">
+    <value>Intel's WHQL display driver from the Microsoft Update Catalog is installed, with the helper components the driver package itself brings. No Intel installer runs. A restore point is created first. The screen may go dark for a moment during the install.</value>
   </data>
 </root>

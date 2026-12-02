@@ -1,3 +1,5 @@
+using DriverLift.Core.Drivers;
+
 namespace DriverLift.Core.Gpu;
 
 public enum GpuChannel
@@ -13,11 +15,18 @@ public enum GpuChannel
 
     /// <summary>AMD preview driver ("Optional" on AMD's website), not WHQL.</summary>
     Optional,
+
+    /// <summary>
+    /// Intel's WHQL driver from the Microsoft Update Catalog, Intel's only channel. WHY no beta: Intel's non-WHQL
+    /// releases are not in the catalog, and Intel has no documented source DriverLift may use.
+    /// </summary>
+    Whql,
 }
 
 /// <summary>
-/// A full graphics driver package (the vendor's own installer) that a vendor offers for one GPU. Nothing is downloaded
-/// to build it; the installer's signature is checked after the download.
+/// A graphics driver package that a vendor offers for one GPU: NVIDIA's and AMD's own installer, or for Intel a
+/// driver package from the Microsoft Update Catalog (<see cref="Package"/>). Nothing is downloaded to build it; the
+/// package's signature is checked after the download.
 /// </summary>
 public sealed record GpuDriverOffer
 {
@@ -28,7 +37,7 @@ public sealed record GpuDriverOffer
     /// <summary>The vendor's name for the package, e.g. "GeForce Game Ready Driver".</summary>
     public required string Title { get; init; }
 
-    /// <summary>The version as the vendor shows it, e.g. <c>621.40</c> or <c>26.11.2</c>.</summary>
+    /// <summary>The version as the vendor shows it, e.g. <c>621.40</c> or <c>26.11.2</c>; for Intel the driver's own version.</summary>
     public required string Version { get; init; }
 
     /// <summary>AMD only: the internal build, see <see cref="AmdRelease"/>. It decides whether the offer is newer.</summary>
@@ -36,9 +45,19 @@ public sealed record GpuDriverOffer
 
     public required DateOnly Date { get; init; }
 
-    public required Uri DownloadUrl { get; init; }
+    /// <summary>
+    /// NVIDIA and AMD: the vendor's installer. Null for Intel: a catalog package's download link is short-lived, so it
+    /// is fetched right before the download.
+    /// </summary>
+    public Uri? DownloadUrl { get; init; }
 
-    /// <summary>Approximate size of the installer in bytes, when the vendor says.</summary>
+    /// <summary>
+    /// Intel only: the catalog driver package the ranking chose for the GPU, installed the PnP way like a driver from
+    /// the Drivers list (no vendor installer runs).
+    /// </summary>
+    public DriverOffer? Package { get; init; }
+
+    /// <summary>Approximate size of the download in bytes, when the source says.</summary>
     public long? SizeBytes { get; init; }
 
     public Uri? ReleaseNotesUrl { get; init; }
@@ -47,4 +66,7 @@ public sealed record GpuDriverOffer
 
     /// <summary>Title with the version, e.g. "AMD Software: Adrenalin Edition 26.11.2"; also the source of its history entries.</summary>
     public string Name => Title.Contains(Version, StringComparison.Ordinal) ? Title : $"{Title} {Version}";
+
+    /// <summary>Where the package comes from, for the user: the installer's host, or the catalog's name.</summary>
+    public string DownloadFrom => Package?.Candidate.Source ?? DownloadUrl?.Host ?? "";
 }

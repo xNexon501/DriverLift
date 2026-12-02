@@ -102,7 +102,7 @@ internal static class GpuCommand
         Console.WriteLine(updates == 0
             ? "No graphics driver updates."
             : $"{updates} graphics driver update(s). Install with 'driverlift gpu update' (administrator terminal).");
-        return checks.Any(c => c.Error is not null && c.Gpu.Vendor != GpuVendor.Intel) ? 1 : 0;
+        return checks.Any(c => c.Error is not null) ? 1 : 0;
     }
 
     private static async Task<int> UpdateAsync(GpuChannels channels, string? deviceId, bool yes, bool skipRestorePoint, Action<string>? log, CancellationToken ct)
@@ -167,10 +167,19 @@ internal static class GpuCommand
         var chosen = withUpdate[0];
         var offer = chosen.Offer!;
         Console.WriteLine($"Will install {offer.Title} ({offer.Date:yyyy-MM-dd}) on {chosen.Gpu.Device.DisplayName}.");
-        Console.WriteLine($"     current driver {chosen.Gpu.Device.Driver?.Version ?? "none"}, download {Size(offer.SizeBytes)} from {offer.DownloadUrl.Host}");
-        Console.WriteLine("Installs the display driver and the card's HDMI audio driver, with the helper components the driver");
-        Console.WriteLine($"package itself brings, but no {offer.Vendor} apps. The screen may go dark for a moment during the install.");
-        Console.WriteLine("A rollback later puts back the previous drivers, not those helper components.");
+        Console.WriteLine($"     current driver {chosen.Gpu.Device.Driver?.Version ?? "none"}, download {Size(offer.SizeBytes)} from {offer.DownloadFrom}");
+        if (offer.Vendor == GpuVendor.Intel)
+        {
+            Console.WriteLine("Installs Intel's WHQL display driver from the Microsoft Update Catalog, with the helper components");
+            Console.WriteLine("the driver package itself brings. No Intel installer runs. The screen may go dark for a moment.");
+            Console.WriteLine("A rollback later puts back the previous display driver, not those helper components.");
+        }
+        else
+        {
+            Console.WriteLine("Installs the display driver and the card's HDMI audio driver, with the helper components the driver");
+            Console.WriteLine($"package itself brings, but no {offer.Vendor} apps. The screen may go dark for a moment during the install.");
+            Console.WriteLine("A rollback later puts back the previous drivers, not those helper components.");
+        }
         Console.WriteLine();
         if (!yes && !UpdateCommand.Confirm("Install the graphics driver?"))
         {
@@ -206,20 +215,32 @@ internal static class GpuCommand
         }
         else if (check.Offer is not { } offer)
         {
-            Console.WriteLine($"     {check.Gpu.Vendor} offers no {check.Channel} driver for this card.");
+            Console.WriteLine(check.Gpu.Vendor == GpuVendor.Intel
+                ? "     The Microsoft Update Catalog has no Intel WHQL driver for this card."
+                : $"     {check.Gpu.Vendor} offers no {check.Channel} driver for this card.");
         }
         else
         {
             string state = check.State switch
             {
                 GpuUpdateState.UpdateAvailable => "UPDATE AVAILABLE",
+
+                // WHY its own text: the catalog is often behind Intel's site, so "up to date" would claim too much.
+                GpuUpdateState.UpToDate when check.Gpu.Vendor == GpuVendor.Intel => "nothing newer in the Microsoft Update Catalog",
                 GpuUpdateState.UpToDate => "up to date",
                 GpuUpdateState.NotInstalled => $"INSTALL AVAILABLE: the card has no {check.Gpu.Vendor} driver now (none, or Windows' basic display driver)",
                 GpuUpdateState.NoVendorDriver => $"not offered: the card runs a driver from {device.Driver?.Provider ?? "another provider"}, not from {check.Gpu.Vendor} (often a laptop maker's driver)",
                 GpuUpdateState.NotAnUpdateForThisCard => NotAnUpdateText(check),
+                GpuUpdateState.CardSpecificDriver => "not offered: the current driver is made for this exact card (often by the laptop maker), and this one is generic",
                 _ => "not offered: the installed version can't be compared",
             };
-            Console.WriteLine($"     {check.Channel}: {offer.Title} ({offer.Date:yyyy-MM-dd}), {state}");
+            Console.WriteLine($"     {(check.Channel == GpuChannel.Whql ? "WHQL" : check.Channel)}: {offer.Title} ({offer.Date:yyyy-MM-dd}), {state}");
+        }
+
+        if (GpuChecker.PointsToIntel(check))
+        {
+            Console.WriteLine("     Intel's own site may have a newer driver (DriverLift doesn't download from it):");
+            Console.WriteLine($"     {GpuChecker.IntelDriverPage}");
         }
 
         Console.WriteLine();
@@ -236,7 +257,7 @@ internal static class GpuCommand
         switch (e)
         {
             case DownloadStarted:
-                Console.Error.WriteLine("Downloading the installer...");
+                Console.Error.WriteLine("Downloading the driver package...");
                 break;
             case DownloadProgressed { Progress.TotalBytes: > 0 } p:
                 int percent = (int)(p.Progress.Bytes * 100 / p.Progress.TotalBytes!.Value);

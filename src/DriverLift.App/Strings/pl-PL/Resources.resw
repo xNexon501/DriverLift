@@ -511,7 +511,7 @@
     <value>Sterowniki karty graficznej</value>
   </data>
   <data name="Gpu_StartBody.Text" xml:space="preserve">
-    <value>DriverLift pyta NVIDIA i AMD o najnowszy sterownik dla Twojej karty graficznej. Instaluje tylko sterownik ekranu i sterownik audio HDMI karty, bez aplikacji producenta. "Skanuj mój komputer" w zakładce Sterowniki też to sprawdza.</value>
+    <value>DriverLift pyta NVIDIA i AMD o najnowszy sterownik dla Twojej karty graficznej, a dla kart Intel sprawdza Microsoft Update Catalog. Instaluje tylko sterownik ekranu (dla NVIDIA i AMD także sterownik audio HDMI karty), bez aplikacji producenta. "Skanuj mój komputer" w zakładce Sterowniki też to sprawdza.</value>
   </data>
   <data name="Gpu_CheckButton.Content" xml:space="preserve">
     <value>Sprawdź sterowniki grafiki</value>
@@ -561,6 +561,9 @@
   <data name="Gpu_ChannelOptional" xml:space="preserve">
     <value>Opcjonalny (wersja testowa)</value>
   </data>
+  <data name="Gpu_ChannelWhql" xml:space="preserve">
+    <value>WHQL (Microsoft Update Catalog)</value>
+  </data>
   <data name="Gpu_Driver" xml:space="preserve">
     <value>Sterownik {0} ({1}), {2}</value>
   </data>
@@ -574,7 +577,7 @@
     <value>nieznany rozmiar</value>
   </data>
   <data name="Gpu_NotSupported" xml:space="preserve">
-    <value>Sterowniki grafiki Intel nie są jeszcze obsługiwane.</value>
+    <value>DriverLift nie ma źródła sterowników dla producenta tej karty graficznej.</value>
   </data>
   <data name="Gpu_CheckFailed" xml:space="preserve">
     <value>Nie udało się sprawdzić: {0}</value>
@@ -627,6 +630,15 @@
   <data name="Gpu_CopyReleaseNotes.Content" xml:space="preserve">
     <value>Kopiuj link do informacji o wydaniu</value>
   </data>
+  <data name="Gpu_CopyIntelPage.Content" xml:space="preserve">
+    <value>Kopiuj link do strony sterowników Intela</value>
+  </data>
+  <data name="Gpu_IntelUpToDate" xml:space="preserve">
+    <value>Microsoft Update Catalog nie ma nic nowszego dla tej karty (najnowszy tam: {0}). Na stronie Intela może być nowszy sterownik, ale DriverLift go stamtąd nie pobiera.</value>
+  </data>
+  <data name="Gpu_IntelNoOffer" xml:space="preserve">
+    <value>Microsoft Update Catalog nie ma sterownika Intel dla tej karty. Może być na stronie Intela, ale DriverLift go stamtąd nie pobiera.</value>
+  </data>
   <data name="Gpu_CopyLink.Content" xml:space="preserve">
     <value>Kopiuj link</value>
   </data>
@@ -638,5 +650,11 @@
   </data>
   <data name="Gpu_NotInstalled" xml:space="preserve">
     <value>Brak zainstalowanego sterownika {0} (karta nie ma sterownika albo ma podstawowy sterownik ekranu Windows, na przykład po DDU). Dostępny: {1}, do pobrania {2}.</value>
+  </data>
+  <data name="Gpu_CardSpecific" xml:space="preserve">
+    <value>Nie jest oferowany: obecny sterownik jest przygotowany dla tej konkretnej karty (często przez producenta laptopa), a {0} jest ogólny. Sprawdź stronę wsparcia producenta.</value>
+  </data>
+  <data name="Gpu_ConfirmBodyIntel" xml:space="preserve">
+    <value>Instalowany jest sterownik ekranu Intel z certyfikatem WHQL z Microsoft Update Catalog, razem z komponentami pomocniczymi, które wnosi sam pakiet sterownika. Instalator Intela nie jest uruchamiany. Najpierw powstaje punkt przywracania. Podczas instalacji ekran może na chwilę zgasnąć.</value>
   </data>
 </root>

@@ -99,4 +99,27 @@ public class GpuUpdateRuleTests
     [Fact]
     public void Nvidia_UnreadableInstalledVersion_IsUnknown() =>
         Assert.Equal(GpuUpdateState.Unknown, GpuUpdateRule.Evaluate(Nvidia("621.40"), Gpu("NVIDIA", "32.0.15.66360", "2026-01-01"), null));
+
+    private static GpuDriverOffer Intel(string version, string date = "2026-06-16") => new()
+    {
+        Vendor = GpuVendor.Intel,
+        Channel = GpuChannel.Whql,
+        Title = $"Intel Corporation Display Driver Update ({version})",
+        Version = version,
+        Date = DateOnly.Parse(date, System.Globalization.CultureInfo.InvariantCulture),
+    };
+
+    [Theory]
+    [InlineData("32.0.101.7088", GpuUpdateState.UpdateAvailable)]
+    [InlineData("32.0.101.7085", GpuUpdateState.UpToDate)]
+    [InlineData("32.0.101.6987", GpuUpdateState.UpToDate)]
+    [InlineData("n/a", GpuUpdateState.Unknown)]
+    public void Intel_ComparesTheDriverVersion(string offered, GpuUpdateState expected) =>
+        Assert.Equal(expected, GpuUpdateRule.Evaluate(Intel(offered), Gpu("Intel Corporation", "32.0.101.7085", "2026-03-03"), null));
+
+    [Fact]
+    public void Intel_NewerVersionWithAnOlderDate_IsNotOffered() =>
+        Assert.Equal(
+            GpuUpdateState.UpToDate,
+            GpuUpdateRule.Evaluate(Intel("32.0.101.7088", "2026-01-01"), Gpu("Intel Corporation", "32.0.101.7085", "2026-03-03"), null));
 }

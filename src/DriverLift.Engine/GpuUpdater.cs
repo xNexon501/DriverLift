@@ -3,6 +3,7 @@ using DriverLift.Core.Drivers;
 using DriverLift.Core.Gpu;
 using DriverLift.Core.Hardware;
 using DriverLift.Core.History;
+using DriverLift.Core.Inf;
 using DriverLift.Sources.Download;
 using DriverLift.Sources.Gpu;
 using DriverLift.Windows;
@@ -47,6 +48,11 @@ public static class GpuUpdater
         }
 
         var offer = check.Offer!;
+        if (offer.Vendor == GpuVendor.Intel)
+        {
+            return await RunIntelAsync(check, offer, history, options, progress, ct).ConfigureAwait(false);
+        }
+
         var device = check.Gpu.Device;
         var run = SecureDirectory.CreateUnique("work");
         var entries = new List<HistoryEntry>();
@@ -244,6 +250,52 @@ public static class GpuUpdater
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Intel: the catalog package goes the Drivers list's way (download, SHA-256, WHQL signer, INF checked against the
+    /// device as it is now, ranking again, backup, PnP install, history). No Intel installer runs.
+    /// </summary>
+    private static async Task<UpdateOutcome> RunIntelAsync(GpuCheck check, GpuDriverOffer offer, HistoryFile history, UpdateOptions options, IProgress<UpdateEvent>? progress, CancellationToken ct)
+    {
+        var package = offer.Package ?? throw new ArgumentException("An Intel offer without a catalog package can't be installed.", nameof(check));
+        var platform = TargetPlatform.FromSystemInfo(SystemInfoReader.Read())
+            ?? throw new PlatformNotSupportedException("This Windows architecture is not supported.");
+
+        // WHY the GPU rule again, as for NVIDIA and AMD: the INF updater only ranks the package against the device,
+        // and a driver from another provider (a laptop maker's) installed since the check must stay.
+        var device = check.Gpu.Device;
+        string? refused;
+        try
+        {
+            var now = Fresh(check.Gpu);
+            device = now?.Device ?? device;
+            var state = now is null ? (GpuUpdateState?)null : GpuChecker.Evaluate(now, GpuChannel.Whql, offer, history.Current).State;
+            refused = now is null ? "the graphics card is no longer present"
+                : GpuCheck.Offered(state) ? null
+                : $"the package is no longer an update for the graphics card ({state})";
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            refused = ex.Message;
+        }
+
+        if (refused is not null)
+        {
+            var entry = Updater.Entry(history, device, package, $"{package.Candidate.Source} {package.Candidate.Id}", null, InstallResult.Failed, refused, null);
+            history.Add(entry);
+            progress?.Report(new EntryRecorded(0, entry));
+            return new UpdateOutcome([entry], UpdateStop.Completed);
+        }
+
+        var item = new DeviceUpdateCheck(device, UpdateStatus.UpdateAvailable, package, ManualOnly: false, Rejected: []);
+
+        // WHY translate: the GPU tab and `gpu update` disable Stop once the install itself runs, and they listen for
+        // the GPU event; a PnP install can't be stopped halfway either.
+        var events = progress is null
+            ? null
+            : new Updater.InlineProgress<UpdateEvent>(e => progress.Report(e is InstallStarted s ? new GpuInstallStarted(s.Device, s.Version.ToString()) : e));
+        return await Updater.RunAsync([item], platform, history, options, events, log: null, intelGraphics: true, ct).ConfigureAwait(false);
     }
 
     private sealed record VerifyProblem(string Message, Device Device);

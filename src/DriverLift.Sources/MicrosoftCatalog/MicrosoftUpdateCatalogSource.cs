@@ -25,6 +25,9 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
     /// <summary>Details pages read per device. Each costs one request, so only the most promising row.</summary>
     internal const int MaxDetailsPerDevice = 1;
 
+    /// <summary>The most catalog requests one device's lookup sends.</summary>
+    public const int MaxRequestsPerDevice = MaxQueriesPerDevice + MaxDetailsPerDevice;
+
     /// <summary>Driver classes where an outdated OEM driver matters most (by class name, as SetupAPI reports it).</summary>
     private static readonly HashSet<string> _priorityClasses = new(StringComparer.OrdinalIgnoreCase)
     {

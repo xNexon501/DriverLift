@@ -14,7 +14,7 @@ public static class EarlierRefusal
 {
     /// <summary>
     /// The newest entry for <paramref name="device"/> from <paramref name="offer"/> (same
-    /// <see cref="GpuDriverOffer.Name"/>) that kept the current driver, when the device still has the driver version
+    /// release, see <see cref="SameRelease"/>) that kept the current driver, when the device still has the driver version
     /// that entry kept; otherwise null. A different installed driver (updated, rolled back, replaced by Windows) may
     /// rank differently, so it gets the offer again.
     /// </summary>
@@ -32,7 +32,17 @@ public static class EarlierRefusal
         return entries.LastOrDefault(e =>
             e.Result == InstallResult.KeptCurrent
             && string.Equals(e.DeviceInstanceId, device.InstanceId, StringComparison.OrdinalIgnoreCase)
-            && string.Equals(e.Source, offer.Name, StringComparison.Ordinal)
+            && SameRelease(e, offer)
             && string.Equals(e.Old.Version, installed, StringComparison.Ordinal));
     }
+
+    /// <summary>
+    /// A vendor package: the entry's source is the offer's name. A catalog package (Intel): the INF updater writes
+    /// "&lt;catalog&gt; &lt;update id&gt;" and the driver version. WHY by version, not update id: the catalog lists the
+    /// same driver once per Windows version, under different update ids, and Windows ranks them all the same.
+    /// </summary>
+    private static bool SameRelease(HistoryEntry entry, GpuDriverOffer offer) => offer.Package is { } package
+        ? entry.Source.StartsWith(package.Candidate.Source + " ", StringComparison.Ordinal)
+            && string.Equals(entry.New.Version, package.Candidate.Version.ToString(), StringComparison.Ordinal)
+        : string.Equals(entry.Source, offer.Name, StringComparison.Ordinal);
 }

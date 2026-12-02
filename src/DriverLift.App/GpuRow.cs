@@ -19,9 +19,11 @@ public sealed class GpuRow
             : Strings.Get("Gpu_NoDriver");
         State = StateText(check);
         ChannelNames = [.. channels.Select(ChannelName)];
-        ChannelIndex = check.Channel is { } channel ? Math.Max(0, channels.ToList().IndexOf(channel)) : -1;
+        // WHY -1 without channels (Intel): an index into an empty list is out of range for the ComboBox.
+        ChannelIndex = channels.Count > 0 && check.Channel is { } channel ? Math.Max(0, channels.ToList().IndexOf(channel)) : -1;
         // WHY https only: the address comes from the vendor's answer and ends up in the user's browser.
         ReleaseNotes = check.HasUpdate && check.Offer!.ReleaseNotesUrl is { Scheme: "https" } notes ? notes : null;
+        IntelPage = GpuChecker.PointsToIntel(check) ? GpuChecker.IntelDriverPage : null;
     }
 
     internal GpuCheck Check { get; }
@@ -46,6 +48,11 @@ public sealed class GpuRow
     public Uri? ReleaseNotes { get; }
 
     public Visibility ReleaseNotesVisibility => ReleaseNotes is null ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>Intel: the catalog has no install for the card, so the user may want Intel's own page.</summary>
+    public Uri? IntelPage { get; }
+
+    public Visibility IntelPageVisibility => IntelPage is null ? Visibility.Collapsed : Visibility.Visible;
 
     internal static GpuRow From(GpuCheck check)
     {
@@ -80,18 +87,23 @@ public sealed class GpuRow
 
         string vendor = VendorName(check.Gpu.Vendor);
         string channel = check.Channel is { } c ? ChannelName(c) : "";
+        bool intel = check.Gpu.Vendor == GpuVendor.Intel;
         if (check.Offer is not { } offer)
         {
-            return Strings.Format("Gpu_NoOffer", vendor, channel);
+            return intel ? Strings.Get("Gpu_IntelNoOffer") : Strings.Format("Gpu_NoOffer", vendor, channel);
         }
 
         string release = $"{offer.Name} ({offer.Date.ToString("d", CultureInfo.CurrentCulture)})";
         return check.State switch
         {
             GpuUpdateState.UpdateAvailable => Strings.Format("Gpu_UpdateAvailable", release, Size(offer.SizeBytes)),
+
+            // WHY its own text: the catalog is often behind Intel's site, so "up to date" would claim too much.
+            GpuUpdateState.UpToDate when intel => Strings.Format("Gpu_IntelUpToDate", release),
             GpuUpdateState.UpToDate => Strings.Format("Gpu_UpToDate", channel, release),
             GpuUpdateState.NotInstalled => Strings.Format("Gpu_NotInstalled", vendor, release, Size(offer.SizeBytes)),
             GpuUpdateState.NoVendorDriver => Strings.Format("Gpu_NoVendorDriver", vendor, release, check.Gpu.Device.Driver?.Provider ?? "?"),
+            GpuUpdateState.CardSpecificDriver => Strings.Format("Gpu_CardSpecific", release),
             GpuUpdateState.NotAnUpdateForThisCard => Strings.Format(
                 "Gpu_NotForThisCard",
                 check.EarlierAttempt!.Time.ToLocalTime().ToString("d", CultureInfo.CurrentCulture),

@@ -22,7 +22,7 @@ public class NvidiaLookupTests
         Assert.Equal(new DateOnly(2026, 11, 24), offer.Date);
         Assert.Equal(
             "https://us.download.nvidia.com/Windows/621.40/621.40-desktop-win10-win11-64bit-international-dch-whql.exe",
-            offer.DownloadUrl.AbsoluteUri);
+            offer.DownloadUrl!.AbsoluteUri);
         Assert.Equal("https://www.nvidia.com/en-us/drivers/details/288689/", offer.ReleaseNotesUrl?.AbsoluteUri);
         Assert.True(offer.IsWhql);
     }
@@ -33,7 +33,7 @@ public class NvidiaLookupTests
         var offer = NvidiaLookup.Parse(GpuSourceFixtures.Nvidia("lookup-2786-desktop-studio.json"), GpuChannel.Studio);
 
         Assert.Equal("NVIDIA Studio Driver", offer?.Title);
-        Assert.Contains("-nsd-", offer!.DownloadUrl.AbsoluteUri, StringComparison.Ordinal);
+        Assert.Contains("-nsd-", offer!.DownloadUrl!.AbsoluteUri, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public class NvidiaLookupTests
     {
         var offer = NvidiaLookup.Parse(GpuSourceFixtures.Nvidia("lookup-2860-notebook-gameready.json"), GpuChannel.GameReady);
 
-        Assert.Contains("-notebook-", offer?.DownloadUrl.AbsoluteUri, StringComparison.Ordinal);
+        Assert.Contains("-notebook-", offer?.DownloadUrl?.AbsoluteUri, StringComparison.Ordinal);
     }
 
     [Fact]

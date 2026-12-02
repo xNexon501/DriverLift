@@ -41,7 +41,7 @@ public static class GpuInstallerDownload
     public static PackageDownload For(GpuDriverOffer offer)
     {
         ArgumentNullException.ThrowIfNull(offer);
-        var url = offer.DownloadUrl;
+        var url = offer.DownloadUrl ?? throw new SourceException($"{offer.Vendor} offer has no installer URL.");
         if (!url.IsAbsoluteUri
             || url.Scheme != Uri.UriSchemeHttps
             || !url.IsDefaultPort

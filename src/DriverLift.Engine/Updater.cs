@@ -8,6 +8,7 @@ using DriverLift.Core.History;
 using DriverLift.Core.Inf;
 using DriverLift.Sources;
 using DriverLift.Sources.Download;
+using DriverLift.Sources.Gpu;
 using DriverLift.Sources.MicrosoftCatalog;
 using DriverLift.Sources.WindowsUpdate;
 using DriverLift.Windows;
@@ -117,13 +118,28 @@ public static class Updater
 
     private sealed record Lookup(DriverOffer Offer, Guid UpdateId, string Source);
 
-    public static async Task<UpdateOutcome> RunAsync(
+    public static Task<UpdateOutcome> RunAsync(
         IReadOnlyList<DeviceUpdateCheck> plan,
         TargetPlatform platform,
         HistoryFile history,
         UpdateOptions options,
         IProgress<UpdateEvent>? progress,
         Action<string>? log,
+        CancellationToken ct) =>
+        RunAsync(plan, platform, history, options, progress, log, intelGraphics: false, ct);
+
+    /// <param name="intelGraphics">
+    /// The plan is an Intel GPU's catalog package from the GPU tab: the GPU guard lets that one GPU through, and the
+    /// download gets a vendor GPU package's limits.
+    /// </param>
+    internal static async Task<UpdateOutcome> RunAsync(
+        IReadOnlyList<DeviceUpdateCheck> plan,
+        TargetPlatform platform,
+        HistoryFile history,
+        UpdateOptions options,
+        IProgress<UpdateEvent>? progress,
+        Action<string>? log,
+        bool intelGraphics,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -135,7 +151,12 @@ public static class Updater
         // question must stop too.
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
         using var catalog = new MicrosoftUpdateCatalogSource(ResponseCache.Default("microsoft-catalog"), CatalogQuota.Default(), log);
-        using var downloader = new PackageDownloader(MicrosoftUpdateCatalogSource.DownloadHosts);
+
+        // WHY bigger limits for Intel graphics: their catalog CABs are 500-760 MB (2026-12-02) and unpack to more than
+        // that, close to the 1 GiB a normal driver package may have.
+        using var downloader = intelGraphics
+            ? new PackageDownloader(MicrosoftUpdateCatalogSource.DownloadHosts, maxBytes: PackageDownloader.VendorMaxBytes, totalTimeout: GpuInstallerDownload.TotalTimeout, reserveBytes: GpuInstallerDownload.ReserveBytes)
+            : new PackageDownloader(MicrosoftUpdateCatalogSource.DownloadHosts);
         DownloadRun<Fetched>? downloads = null;
         Task<RestorePointStep>? restore = null;
         try
@@ -143,14 +164,14 @@ public static class Updater
             // WHY begun first: it can take a while, and it must exist before the first install; the downloads run
             // meanwhile.
             var firstVerified = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            restore = plan.Count == 0 ? Task.FromResult(new RestorePointStep(null)) : RunRestorePoint.BeginAsync(options, "driver updates", firstVerified.Task, progress, stop.Token);
+            restore = plan.Count == 0 ? Task.FromResult(new RestorePointStep(null)) : RunRestorePoint.BeginAsync(options, intelGraphics ? "graphics driver update" : "driver updates", firstVerified.Task, progress, stop.Token);
             downloads = ParallelDownloads.Start(
                 plan,
                 options.MaxParallelDownloads,
                 (item, _, token) => LookupAsync(catalog, item, platform, token),
                 (item, index, found, token) => DownloadAsync(catalog, downloader, item, index, plan.Count, found, run.FullName, progress, token),
                 stop.Token);
-            return await InstallAsync(plan, platform, downloads, restore, firstVerified, history, progress, ct).ConfigureAwait(false);
+            return await InstallAsync(plan, platform, downloads, restore, firstVerified, history, progress, intelGraphics, ct).ConfigureAwait(false);
         }
         finally
         {
@@ -218,6 +239,7 @@ public static class Updater
         TaskCompletionSource firstVerified,
         HistoryFile history,
         IProgress<UpdateEvent>? progress,
+        bool intelGraphics,
         CancellationToken ct)
     {
         var thisRun = new List<HistoryEntry>();
@@ -359,8 +381,10 @@ public static class Updater
                 }
 
                 // WHY a second guard: the check already leaves GPUs out, but a GPU must never get an INF-only driver
-                // whatever list reaches the updater.
-                if (GpuDevices.IsGpu(device))
+                // whatever list reaches the updater. The one exception is an Intel GPU from the GPU tab: Intel's
+                // graphics driver comes from the catalog, and only as the GPU tab's own run.
+                bool allowedGpu = intelGraphics && GpuDevices.From(device) is { Vendor: GpuVendor.Intel };
+                if (GpuDevices.IsGpu(device) && !allowedGpu)
                 {
                     Fail("graphics cards are updated only with their vendor's package, not with a Windows driver package");
                     return null;

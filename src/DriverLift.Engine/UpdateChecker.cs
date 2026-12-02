@@ -72,9 +72,10 @@ public static class UpdateChecker
     };
 
     /// <param name="fromDump">The dump is a saved one from another PC: Windows Update can only check this PC, so it is skipped.</param>
+    /// <param name="graphicsCheckFollows">The GPU check runs right after ("Scan my PC"): catalog requests are kept for its Intel GPUs.</param>
     /// <param name="log">Per-request diagnostics (catalog requests), or null.</param>
     public static async Task<CheckRun> CheckAsync(
-        HardwareDump dump, TargetPlatform platform, bool fromDump, IProgress<CheckEvent>? progress, Action<string>? log, CancellationToken ct)
+        HardwareDump dump, TargetPlatform platform, bool fromDump, bool graphicsCheckFollows, IProgress<CheckEvent>? progress, Action<string>? log, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(dump);
         // WHY GPUs are not looked up at all: they are never offered an INF driver (it would get out of step with the
@@ -100,7 +101,10 @@ public static class UpdateChecker
             notes.Add($"{WindowsUpdateSource.SourceName} skipped: it can only check the PC DriverLift runs on, not a saved dump.");
         }
 
-        await AskCatalogAsync(devices, platform, candidates, errors, notChecked, progress, log, ct).ConfigureAwait(false);
+        // WHY a reserve: "Scan my PC" checks the graphics cards right after this, and an Intel GPU is looked up in the
+        // catalog too. Without it the Drivers check would often use up the whole budget first.
+        int reserve = !graphicsCheckFollows || fromDump ? 0 : gpus.Count(g => g.Vendor == GpuVendor.Intel) * GpuChecker.CatalogRequestsPerIntelGpu;
+        await AskCatalogAsync(devices, platform, candidates, errors, notChecked, reserve, progress, log, ct).ConfigureAwait(false);
 
         var results = devices
             .Select(d => new DeviceResult(
@@ -151,12 +155,14 @@ public static class UpdateChecker
     /// valuable devices first. Devices Windows Update already has an update for are left out. Once the budget
     /// is used up the remaining devices are marked "not checked" instead of waiting for it to refill.
     /// </summary>
+    /// <param name="reserve">Requests to leave unused, for the graphics check that follows.</param>
     private static async Task AskCatalogAsync(
         List<Device> devices,
         TargetPlatform platform,
         Dictionary<Device, List<DriverCandidate>> candidates,
         Dictionary<Device, string> errors,
         HashSet<Device> notChecked,
+        int reserve,
         IProgress<CheckEvent>? progress,
         Action<string>? log,
         CancellationToken ct)
@@ -174,6 +180,16 @@ public static class UpdateChecker
         for (int i = 0; i < queue.Count; i++)
         {
             var device = queue[i];
+
+            // WHY a full device's worth on top: a lookup may send up to that many requests, and the reserve must
+            // still be there after it.
+            if (reserve > 0 && quota.Remaining < reserve + MicrosoftUpdateCatalogSource.MaxRequestsPerDevice)
+            {
+                log?.Invoke($"Catalog requests left for the graphics check: {quota.Remaining}; remaining devices not checked.");
+                notChecked.UnionWith(queue.Skip(i));
+                break;
+            }
+
             try
             {
                 candidates[device].AddRange(await catalog.FindCandidatesAsync(device, platform, ct).ConfigureAwait(false));

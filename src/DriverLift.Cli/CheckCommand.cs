@@ -113,7 +113,7 @@ internal static class CheckCommand
 
     /// <summary>The engine's check with its progress on stderr, shared by <c>check</c> and <c>update</c>.</summary>
     internal static Task<CheckRun> CheckAsync(HardwareDump dump, TargetPlatform platform, bool fromDump, Action<string>? log, CancellationToken ct) =>
-        UpdateChecker.CheckAsync(dump, platform, fromDump, new SyncProgress<CheckEvent>(PrintProgress), log, ct);
+        UpdateChecker.CheckAsync(dump, platform, fromDump, graphicsCheckFollows: false, new SyncProgress<CheckEvent>(PrintProgress), log, ct);
 
     private static void PrintProgress(CheckEvent e)
     {

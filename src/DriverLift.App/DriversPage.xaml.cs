@@ -72,7 +72,7 @@ public sealed partial class DriversPage : Page
             }
 
             var progress = new Progress<CheckEvent>(OnCheckEvent);
-            var run = await Task.Run(() => UpdateChecker.CheckAsync(dump, platform, fromDump: false, progress, log: null, cancel.Token), cancel.Token);
+            var run = await Task.Run(() => UpdateChecker.CheckAsync(dump, platform, fromDump: false, graphicsCheckFollows: true, progress, log: null, cancel.Token), cancel.Token);
             ShowResults(dump, platform, run);
 
             // WHY after the driver check, with its devices: one click on "Scan my PC" also checks the graphics cards

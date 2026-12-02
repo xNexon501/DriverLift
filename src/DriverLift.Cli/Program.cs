@@ -57,7 +57,7 @@ static int PrintUsage(TextWriter writer, int exitCode)
     writer.WriteLine("  driverlift gpu [--channel <name>]... [--verbose]");
     writer.WriteLine("      List the NVIDIA, AMD and Intel graphics cards and the vendor's newest driver for each.");
     writer.WriteLine("      Channels: game-ready (default) or studio for NVIDIA, recommended (default) or optional");
-    writer.WriteLine("      for AMD. Read-only.");
+    writer.WriteLine("      for AMD. Intel: WHQL drivers from the Microsoft Update Catalog. Read-only.");
     writer.WriteLine("  driverlift gpu update [--device <instance-id>] [--channel <name>]... [--yes] [--skip-restore-point]");
     writer.WriteLine("      Install the vendor's driver package on one graphics card, silently (administrator");
     writer.WriteLine("      terminal). Creates a restore point and backs up the current display driver.");

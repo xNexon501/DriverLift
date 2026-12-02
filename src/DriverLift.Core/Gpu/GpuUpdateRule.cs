@@ -29,6 +29,12 @@ public enum GpuUpdateState
     /// current driver (see <see cref="EarlierRefusal"/>). Not offered again.
     /// </summary>
     NotAnUpdateForThisCard,
+
+    /// <summary>
+    /// Intel: the newer package matches the GPU less specifically than its current driver (typically a laptop maker's
+    /// customized Intel driver), so it would replace a card-specific driver with a generic one. Not offered.
+    /// </summary>
+    CardSpecificDriver,
 }
 
 /// <summary>Whether a vendor package is an update for a GPU. Never a downgrade: an offer that isn't newer is not one.</summary>
@@ -55,6 +61,7 @@ public static class GpuUpdateRule
         {
             GpuVendor.Nvidia => CompareNvidia(offer, driver),
             GpuVendor.Amd => CompareAmd(offer, amdReleaseVersion),
+            GpuVendor.Intel => CompareIntel(offer, driver),
             _ => null,
         };
 
@@ -104,6 +111,12 @@ public static class GpuUpdateRule
         NvidiaVersion.TryParse(offer.Version, out var offered)
         && DriverVersion.TryParse(driver.Version, out var installedVersion)
         && NvidiaVersion.FromDriverVersion(installedVersion) is { } installed
+            ? offered.CompareTo(installed)
+            : null;
+
+    /// <summary>Intel's offer is a catalog driver package, so its version is the driver's own 4-part version.</summary>
+    private static int? CompareIntel(GpuDriverOffer offer, InstalledDriver driver) =>
+        DriverVersion.TryParse(offer.Version, out var offered) && DriverVersion.TryParse(driver.Version, out var installed)
             ? offered.CompareTo(installed)
             : null;
 
