@@ -5,6 +5,7 @@ using DriverLift.Core.Hardware;
 using DriverLift.Core.Inf;
 using DriverLift.Sources;
 using DriverLift.Sources.MicrosoftCatalog;
+using DriverLift.Sources.Oem;
 using DriverLift.Sources.WindowsUpdate;
 using DriverLift.Windows;
 
@@ -16,6 +17,14 @@ public abstract record CheckEvent;
 public sealed record WindowsUpdateStarted(int DeviceCount) : CheckEvent;
 
 public sealed record WindowsUpdateFailed(string Message) : CheckEvent;
+
+/// <summary>The PC maker's driver catalog for this model is being read (one per check).</summary>
+public sealed record OemCatalogStarted(string Source) : CheckEvent;
+
+/// <param name="Model">Null when the maker lists no catalog for this model.</param>
+public sealed record OemCatalogFinished(string Source, string? Model) : CheckEvent;
+
+public sealed record OemCatalogFailed(string Source, string Message) : CheckEvent;
 
 public sealed record CatalogStarted(int DeviceCount, int RequestsLeft) : CheckEvent;
 
@@ -59,7 +68,10 @@ public sealed record CheckRun(
     IReadOnlyList<GpuDevice> Gpus,
     IReadOnlyList<Device> GpuComponents);
 
-/// <summary>The read-only update check (Windows Update first, then the catalog budget). Never downloads or installs.</summary>
+/// <summary>
+/// The read-only update check (Windows Update first, then the PC maker's catalog, then the Microsoft Update Catalog's
+/// budget). Never downloads a driver package or installs anything.
+/// </summary>
 public static class UpdateChecker
 {
     /// <summary>A fresh hardware scan of this PC.</summary>
@@ -100,6 +112,10 @@ public static class UpdateChecker
         {
             notes.Add($"{WindowsUpdateSource.SourceName} skipped: it can only check the PC DriverLift runs on, not a saved dump.");
         }
+
+        // WHY before the catalog: the maker's catalog costs two requests for all devices, and every device it already
+        // has an update for is left out of the catalog's small budget.
+        await AskOemCatalogAsync(dump.System, devices, platform, candidates, notes, progress, log, ct).ConfigureAwait(false);
 
         // WHY a reserve: "Scan my PC" checks the graphics cards right after this, and an Intel GPU is looked up in the
         // catalog too. Without it the Drivers check would often use up the whole budget first.
@@ -148,6 +164,52 @@ public static class UpdateChecker
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// The PC maker's catalog for this model (Dell so far). A failure is a note, not a device error: the other sources
+    /// still checked every device.
+    /// </summary>
+    private static async Task AskOemCatalogAsync(
+        SystemInfo system,
+        List<Device> devices,
+        TargetPlatform platform,
+        Dictionary<Device, List<DriverCandidate>> candidates,
+        List<string> notes,
+        IProgress<CheckEvent>? progress,
+        Action<string>? log,
+        CancellationToken ct)
+    {
+        if (OemMachine.From(system) is not { Vendor: OemVendor.Dell })
+        {
+            return;
+        }
+
+        progress?.Report(new OemCatalogStarted(DellCatalog.SourceName));
+        OemCatalog? catalog;
+        try
+        {
+            catalog = await OemCatalogs.LoadAsync(system, platform, log, ct).ConfigureAwait(false);
+        }
+        catch (SourceException ex)
+        {
+            notes.Add($"{DellCatalog.SourceName} failed: {ex.Message}");
+            progress?.Report(new OemCatalogFailed(DellCatalog.SourceName, ex.Message));
+            return;
+        }
+
+        progress?.Report(new OemCatalogFinished(DellCatalog.SourceName, catalog?.Model));
+        if (catalog is null)
+        {
+            notes.Add($"{DellCatalog.SourceName} lists no driver catalog for this model.");
+            return;
+        }
+
+        foreach (var device in devices)
+        {
+            var ids = DriverRanker.UsableIds(device);
+            candidates[device].AddRange(catalog.Candidates.Where(c => c.HardwareIds.Any(id => ids.Contains(id, StringComparer.OrdinalIgnoreCase))));
+        }
     }
 
     /// <summary>

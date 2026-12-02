@@ -60,6 +60,54 @@ public sealed record ExpectedSigner(string CommonName, string Organization, stri
         CodeSigningEku,
         new HashSet<string>(["CCBBF9E1485AF63CE47ABF8E9E648C2504FC319D"], StringComparer.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// Dell's catalogs and its current Dell Update Packages. Seen on CatalogIndexPC.cab, the XPS 13 9340 catalog and two
+    /// 2026 packages (downloads.dell.com, 2026-12-02): leaf "Dell Technologies Inc." (OU "DUP Client Creation
+    /// Service"), issued by "DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1", root "DigiCert Trusted Root G4".
+    /// WHY the second root: the same DigiCert chain as NVIDIA's, which Windows may build through the cross-certificate
+    /// to "DigiCert Assured ID Root CA".
+    /// </summary>
+    public static ExpectedSigner Dell { get; } = new(
+        "Dell Technologies Inc.",
+        "Dell Technologies Inc.",
+        CodeSigningEku,
+        new HashSet<string>(
+            [
+                "DDFB16CD4931C973A2037D3FC83A4D7D775D05E4", // DigiCert Trusted Root G4
+                "0563B8630D62D75ABBC8AB1E4BDFB5A899B24D43", // DigiCert Assured ID Root CA
+            ],
+            StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Older Dell Update Packages, still listed in Dell's catalogs. Seen on the Goodix fingerprint driver HRXRJ (2023):
+    /// leaf "Dell Inc" (OU "DUP Client Creation Service", expired 2024-09, the signature is timestamped), issued by
+    /// "Entrust Code Signing CA - OVCS2" under "Entrust Code Signing Root Certification Authority - CSBR1", root
+    /// "Entrust Root Certification Authority - G2". Never used for the catalogs.
+    /// </summary>
+    public static ExpectedSigner DellLegacy { get; } = new(
+        "Dell Inc",
+        "Dell Inc",
+        CodeSigningEku,
+        new HashSet<string>(["8CF427FD790C3AD166068DE81E57EFBB932272D4"], StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>Null when <paramref name="chain"/> fits any of <paramref name="signers"/>; otherwise why not (the first signer's reason).</summary>
+    public static string? MismatchAll(IReadOnlyList<ExpectedSigner> signers, IReadOnlyList<X509Certificate2> chain)
+    {
+        ArgumentNullException.ThrowIfNull(signers);
+        string? first = null;
+        foreach (var signer in signers)
+        {
+            if (signer.Mismatch(chain) is not { } why)
+            {
+                return null;
+            }
+
+            first ??= why;
+        }
+
+        return first ?? "no signer expected";
+    }
+
     /// <summary>Null when <paramref name="chain"/> (leaf first, root last) fits; otherwise why not.</summary>
     public string? Mismatch(IReadOnlyList<X509Certificate2> chain)
     {

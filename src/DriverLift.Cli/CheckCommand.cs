@@ -125,6 +125,15 @@ internal static class CheckCommand
             case WindowsUpdateFailed f:
                 Console.Error.WriteLine($"Warning: {f.Message}");
                 break;
+            case OemCatalogStarted o:
+                Console.Error.WriteLine($"Reading {o.Source}'s driver catalog for this PC model...");
+                break;
+            case OemCatalogFinished { Model: { } model } o:
+                Console.Error.WriteLine($"{o.Source} catalog: {model}");
+                break;
+            case OemCatalogFailed f:
+                Console.Error.WriteLine($"Warning: {f.Source} catalog failed: {f.Message}");
+                break;
             case CatalogStarted s:
                 Console.Error.WriteLine($"Checking up to {s.DeviceCount} devices in the {MicrosoftUpdateCatalogSource.SourceName} ({s.RequestsLeft} requests left in its limit)...");
                 break;

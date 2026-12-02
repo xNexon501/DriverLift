@@ -57,6 +57,29 @@ public sealed class VendorSignerTests
     }
 
     [Fact]
+    public void Dell_CatalogChain_Fits()
+    {
+        // XPS 13 9340 platform catalog, 2026-12-02.
+        var dell = Chain("dell");
+
+        Assert.Null(ExpectedSigner.Dell.Mismatch(dell));
+        Assert.NotNull(ExpectedSigner.DellLegacy.Mismatch(dell));
+        Assert.NotNull(ExpectedSigner.Nvidia.Mismatch(dell));
+    }
+
+    [Fact]
+    public void Dell_OlderPackageChain_FitsOnlyTheLegacySigner()
+    {
+        // Goodix fingerprint driver HRXRJ (2023): Dell Inc under Entrust, four certificates.
+        X509Certificate2[] legacy = [Load("dellinc-leaf"), Load("dellinc-ca"), Load("dellinc-crossca"), Load("dellinc-root")];
+
+        Assert.Null(ExpectedSigner.DellLegacy.Mismatch(legacy));
+        Assert.NotNull(ExpectedSigner.Dell.Mismatch(legacy));
+        Assert.Null(ExpectedSigner.MismatchAll([ExpectedSigner.Dell, ExpectedSigner.DellLegacy], legacy));
+        Assert.NotNull(ExpectedSigner.MismatchAll([ExpectedSigner.Dell], legacy));
+    }
+
+    [Fact]
     public void RightLeafUnderAnotherRoot_IsRefused()
     {
         var nvidia = Chain("nvidia");

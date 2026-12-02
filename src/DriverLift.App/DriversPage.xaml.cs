@@ -109,6 +109,9 @@ public sealed partial class DriversPage : Page
             case WindowsUpdateStarted s:
                 CheckStatus.Text = Strings.Format("Check_WindowsUpdate", s.DeviceCount);
                 break;
+            case OemCatalogStarted o:
+                CheckStatus.Text = Strings.Format("Check_OemCatalog", o.Source);
+                break;
             case CatalogStarted s:
                 CheckStatus.Text = Strings.Format("Check_Catalog", s.DeviceCount);
                 CheckProgress.IsIndeterminate = false;

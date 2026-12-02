@@ -42,6 +42,9 @@
   <data name="Check_Catalog" xml:space="preserve">
     <value>Sprawdzanie urządzeń w Microsoft Update Catalog ({0})...</value>
   </data>
+  <data name="Check_OemCatalog" xml:space="preserve">
+    <value>Czytanie katalogu sterowników {0} dla tego modelu komputera...</value>
+  </data>
   <data name="Warning_ComSecurity" xml:space="preserve">
     <value>Nie udało się przygotować ustawień zabezpieczeń Windows dla tej aplikacji, więc utworzenie punktu przywracania może się nie powieść.</value>
   </data>

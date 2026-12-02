@@ -42,6 +42,9 @@
   <data name="Check_Catalog" xml:space="preserve">
     <value>Checking {0} devices in the Microsoft Update Catalog...</value>
   </data>
+  <data name="Check_OemCatalog" xml:space="preserve">
+    <value>Reading {0}'s driver catalog for this PC model...</value>
+  </data>
   <data name="Warning_ComSecurity" xml:space="preserve">
     <value>Windows security settings for this app could not be prepared, so creating a restore point may fail.</value>
   </data>
