@@ -206,7 +206,7 @@ internal static class UpdateCommand
         }
 
         int failed = check.Results.Count(r => r.Error is not null);
-        int notChecked = check.Results.Count(r => r.NotChecked);
+        int notChecked = check.Results.Count(r => r.Status == DeviceStatus.NotChecked);
         if (failed > 0)
         {
             Console.Error.WriteLine($"Note: the check failed for {failed} device(s); 'driverlift check' lists them.");
@@ -235,7 +235,7 @@ internal static class UpdateCommand
             {
                 InstallResult.Installed => "installed",
                 InstallResult.RebootRequired => "installed, restart needed",
-                InstallResult.KeptCurrent => "not installed, Windows kept the current driver",
+                InstallResult.KeptCurrent => "not installed, the current driver stays",
                 _ => "FAILED",
             };
             Console.WriteLine($" {e.DeviceName}: {e.Old.Version ?? "no driver"} -> {e.New.Version ?? "(after restart)"}  {what}");

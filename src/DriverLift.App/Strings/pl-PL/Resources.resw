@@ -232,7 +232,7 @@
     <value>Zainstalowano, wymagany restart</value>
   </data>
   <data name="Result_KeptCurrent" xml:space="preserve">
-    <value>Nie zainstalowano, Windows zachował obecny sterownik</value>
+    <value>Nie zainstalowano, obecny sterownik zostaje</value>
   </data>
   <data name="Result_Failed" xml:space="preserve">
     <value>Nie zainstalowano</value>
@@ -268,7 +268,7 @@
     <value>wymaga restartu: {0}</value>
   </data>
   <data name="Summary_KeptCurrent" xml:space="preserve">
-    <value>Windows zachował obecny sterownik: {0}</value>
+    <value>Obecny sterownik zostaje: {0}</value>
   </data>
   <data name="Summary_Failed" xml:space="preserve">
     <value>nie zainstalowano: {0}</value>

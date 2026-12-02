@@ -233,7 +233,7 @@
     <value>Installed, restart needed</value>
   </data>
   <data name="Result_KeptCurrent" xml:space="preserve">
-    <value>Not installed, Windows kept the current driver</value>
+    <value>Not installed, the current driver stays</value>
   </data>
   <data name="Result_Failed" xml:space="preserve">
     <value>Not installed</value>
