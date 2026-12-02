@@ -429,7 +429,8 @@ public static class Updater
                 }
                 else
                 {
-                    // WHY not a failure: nothing is wrong with the package, the device's driver is already as new.
+                    // WHY not a failure: nothing is wrong with the package; either the device's driver is already as new, or
+                    // the package has no driver of its own for it (the reason says which).
                     Record(index, Entry(history, device, fetched.Offer, fetched.Source, null, InstallResult.KeptCurrent, notAnUpdate, point));
                     return null;
                 }

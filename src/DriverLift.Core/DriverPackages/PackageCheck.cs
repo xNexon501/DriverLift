@@ -55,6 +55,20 @@ public static class PackageCheck
         return reason is null ? new PackageChoice(inf, recheck!) : null;
     }
 
+    /// <summary>The class of extension INFs (Microsoft Learn, "Using an Extension INF File").</summary>
+    private static readonly Guid _extensionClass = new("e2f84ce7-8efa-411c-aa69-97454ca4cb57");
+
+    /// <summary>
+    /// True for an INF <see cref="ChooseUpdate"/> may pick as a device's driver: validly signed and not an extension INF.
+    /// WHY no extension INFs: Windows installs one on top of the device's driver, never as it, so it is no second
+    /// candidate for the device (HP's SoftPaqs ship one next to the base INF, for the same hardware ID).
+    /// </summary>
+    public static bool CanBeTheDriver(DriverInf inf)
+    {
+        ArgumentNullException.ThrowIfNull(inf);
+        return inf.HasValidSignature && inf.ClassGuid != _extensionClass;
+    }
+
     /// <summary>
     /// For a vendor package that comes without a per-device offer (a GPU vendor's installer holds one display INF for
     /// hundreds of cards): the one INF that the ranker accepts as an update for the device, described by the INF
@@ -66,15 +80,6 @@ public static class PackageCheck
     /// less specific match); false when null comes from the package itself or from this system (no usable INF,
     /// Windows build, architecture).
     /// </param>
-    /// <summary>
-    /// The class of extension INFs (Microsoft Learn, "Using an Extension INF File"). WHY left out when choosing: Windows
-    /// installs an extension INF on top of the device's driver, never as it, so it is no second candidate for the
-    /// device (HP's SoftPaqs ship one next to the base INF, for the same hardware ID).
-    /// </summary>
-    private static readonly Guid _extensionClass = new("e2f84ce7-8efa-411c-aa69-97454ca4cb57");
-
-    private static bool IsExtension(DriverInf inf) => inf.ClassGuid == _extensionClass;
-
     public static PackageChoice? ChooseUpdate(
         IReadOnlyList<PackageInf> infs,
         IReadOnlyCollection<string> packageFiles,
@@ -95,7 +100,7 @@ public static class PackageCheck
         RejectedCandidate? rejected = null;
         RejectedCandidate? ranked = null;
         bool systemMismatch = false;
-        foreach (var inf in infs.Where(i => i.Inf.HasValidSignature && !IsExtension(i.Inf)))
+        foreach (var inf in infs.Where(i => CanBeTheDriver(i.Inf)))
         {
             if (inf.AsCandidate(template, platform) is not { } candidate)
             {

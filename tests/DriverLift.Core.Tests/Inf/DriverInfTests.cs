@@ -91,6 +91,15 @@ public class DriverInfTests
         Assert.Empty(Contoso().GetModels(new TargetPlatform("amd64", 10, 0, 18363)));
 
     [Fact]
+    public void AllDeviceIds_EveryModelsSection_WhateverThePlatform()
+    {
+        // No models for Windows 10 1909, yet the INF knows the device: the IDs come from every section.
+        Assert.Equal(
+            ["PCI\\CC_0200", "PCI\\VEN_1234&DEV_0001", "PCI\\VEN_1234&DEV_0001&SUBSYS_00011234"],
+            Contoso().AllDeviceIds().Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public void GetModels_Arm64_UsesArmSection()
     {
         var model = Assert.Single(Contoso().GetModels(new TargetPlatform("arm64", 10, 0, 26100)));

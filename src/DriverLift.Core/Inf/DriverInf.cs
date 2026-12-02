@@ -110,6 +110,30 @@ public sealed class DriverInf
     }
 
     /// <summary>
+    /// Every hardware and compatible ID in any models section, for any platform. For telling "this INF doesn't know
+    /// the device at all" from "it knows it, but not on this Windows": only <see cref="GetModels"/> decides a match.
+    /// </summary>
+    public IReadOnlySet<string> AllDeviceIds()
+    {
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var mfg in Manufacturers)
+        {
+            foreach (string section in mfg.Decorations.Select(d => $"{mfg.ModelsSection}.{d.Text}").Prepend(mfg.ModelsSection))
+            {
+                foreach (var line in File.GetSection(section))
+                {
+                    if (line.Key is not null)
+                    {
+                        ids.UnionWith(line.Values.Skip(1).Select(File.Expand).Where(id => id.Length > 0));
+                    }
+                }
+            }
+        }
+
+        return ids;
+    }
+
+    /// <summary>
     /// WHY no fallback to the undecorated section on 64-bit: Windows only uses an architecture-less
     /// models section on x86, so offering it elsewhere would claim a match Windows won't install.
     /// </summary>

@@ -62,13 +62,15 @@ internal static class OemPackage
         // package itself says is an update for the device as it is now.
         if (PackageCheck.ChooseUpdate(infs, files, device, offer.Candidate, platform, out string? reason, out bool noUpdate) is not { } choice)
         {
-            // WHY not a failure when no INF names the device: makers list devices their own setup handles outside
-            // PnP (HP's Intel TXT SoftPaq is listed for ACPI\INTC1025, its INF names only ACPI\INT_TGL_SINIT). Nothing
-            // is wrong with the package; DriverLift just can't install that one, as it never runs the maker's setup.
+            // WHY not a failure when no INF that could be the device's driver names it, on any Windows: makers list
+            // devices their own setup handles outside PnP (HP's Intel TXT SoftPaq is listed for ACPI\INTC1025, its INF
+            // names only ACPI\INT_TGL_SINIT), or ship only an extension INF for them. Nothing is wrong with the
+            // package; DriverLift just can't install that one, as it never runs the maker's setup. An INF that names
+            // the device only for another Windows version stays a failure: the package doesn't fit this system.
             var ids = DriverRanker.UsableIds(device);
-            bool named = infs.Any(i => i.HardwareIds.Any(id => ids.Contains(id, StringComparer.OrdinalIgnoreCase)));
+            bool named = infs.Where(i => PackageCheck.CanBeTheDriver(i.Inf)).Any(i => i.Inf.AllDeviceIds().Overlaps(ids));
             notAnUpdate = noUpdate ? reason
-                : !named ? $"{source}'s package has no Windows driver file (INF) for this device; {source}'s own setup installs it, and DriverLift doesn't run that"
+                : !named ? $"{source}'s package has no driver of its own (INF) for this device; {source}'s setup installs it, and DriverLift doesn't run that"
                 : throw new PackageVerificationException(reason!);
             return null;
         }
