@@ -232,6 +232,18 @@ public sealed class SelfExtractingArchiveTests : IDisposable
         Assert.False(File.Exists(Path.Combine(_dir, "evil.inf")));
     }
 
+    [Theory]
+    [InlineData(unchecked((int)0xA1FF0000))] // Unix symlink, as a ZIP made on Unix stores it (no 0x8000 flag)
+    [InlineData(0x400)] // Windows reparse point
+    public void ExtractAll_ZipLinkEntry_IsRefused(int attributes)
+    {
+        string installer = WriteInstaller(Zip(SectionEnd, attributes, ("link.inf", "target.inf"u8.ToArray())));
+        string target = Out;
+
+        Assert.Throws<PackageVerificationException>(() => ExtractAll(installer, target));
+        Assert.False(File.Exists(Path.Combine(target, "link.inf")));
+    }
+
     [Fact]
     public void ExtractAll_NoArchiveAfterTheSections_IsRefused()
     {
@@ -269,6 +281,35 @@ public sealed class SelfExtractingArchiveTests : IDisposable
         Assert.Equal(SectionEnd + config.Length, start);
         Assert.Equal(archive.Length, length);
         Assert.Equal(_expectedDriverFiles, Extract(installer, _driverFolders, Out));
+    }
+
+    [Fact]
+    public void Locate_SkipsAnHpSoftPaqBlock()
+    {
+        byte[] archive = File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma-bcj2.7z"));
+        byte[] block = [.. "SCG\0"u8, 0x00, 0x10, 0x28, 0x03, .. "TITLE:  Intel TXT/ACM Driver\r\n"u8];
+        byte[] header = [.. BitConverter.GetBytes((uint)block.Length), .. block];
+        string installer = WriteInstaller([.. header, .. archive]);
+        using var stream = new FileStream(installer, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        var (start, length) = SelfExtractingArchive.Locate(stream.SafeFileHandle);
+
+        Assert.Equal(SectionEnd + header.Length, start);
+        Assert.Equal(archive.Length, length);
+    }
+
+    [Theory]
+    [InlineData(2)] // shorter than its own marker
+    [InlineData(70000)] // past the 64 KB limit
+    [InlineData(39)] // one byte short: the archive would not start right after it
+    [InlineData(41)] // one byte long
+    public void Locate_HpSoftPaqBlockWithAWrongLength_IsRefused(int length)
+    {
+        byte[] archive = File.ReadAllBytes(Path.Combine(_fixtures.Value, "lzma2-bcj.7z"));
+        byte[] block = [.. "SCG\0"u8, .. new byte[36]];
+        string installer = WriteInstaller([.. BitConverter.GetBytes((uint)length), .. block, .. archive]);
+
+        AssertRefused(installer);
     }
 
     [Theory]
@@ -380,7 +421,9 @@ public sealed class SelfExtractingArchiveTests : IDisposable
     /// A ZIP archive whose offsets count from <paramref name="placedAt"/> bytes before it, as if written after that
     /// many bytes of other data (older Dell packages: the PE part before the archive).
     /// </summary>
-    private static byte[] Zip(int placedAt, params (string Name, byte[] Data)[] files)
+    private static byte[] Zip(int placedAt, params (string Name, byte[] Data)[] files) => Zip(placedAt, 0, files);
+
+    private static byte[] Zip(int placedAt, int externalAttributes, params (string Name, byte[] Data)[] files)
     {
         using var output = new MemoryStream();
         output.Write(new byte[placedAt]);
@@ -388,8 +431,10 @@ public sealed class SelfExtractingArchiveTests : IDisposable
         {
             foreach (var (name, data) in files)
             {
-                using var entry = zip.CreateEntry(name).Open();
-                entry.Write(data);
+                var entry = zip.CreateEntry(name);
+                entry.ExternalAttributes = externalAttributes;
+                using var stream = entry.Open();
+                stream.Write(data);
             }
         }
 

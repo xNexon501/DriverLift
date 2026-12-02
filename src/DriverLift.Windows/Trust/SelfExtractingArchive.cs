@@ -175,7 +175,7 @@ public static class SelfExtractingArchive
                 continue;
             }
 
-            if (entry.IsEncrypted || IsLink(entry.ExternalAttributes))
+            if (entry.IsEncrypted || IsZipLink(entry.ExternalAttributes))
             {
                 throw new PackageVerificationException($"'{key}' in the package is encrypted or a link.");
             }
@@ -287,6 +287,13 @@ public static class SelfExtractingArchive
     private static bool IsLink(int? attributes) =>
         attributes is int a
         && ((a & (int)FileAttributes.ReparsePoint) != 0 || ((a & 0x8000) != 0 && ((a >>> 16) & 0xF000) == 0xA000));
+
+    /// <summary>
+    /// Windows reparse point attribute, or a Unix symlink mode in the high 16 bits. WHY not <see cref="IsLink"/>: ZIP
+    /// marks Unix modes by the entry's host system, not by 0x8000, so the mode is checked whenever it is there.
+    /// </summary>
+    private static bool IsZipLink(int attributes) =>
+        (attributes & (int)FileAttributes.ReparsePoint) != 0 || ((attributes >>> 16) & 0xF000) == 0xA000;
 
     /// <summary>
     /// Finds the 7z archive in a signed PE file. WHY from the headers and not by searching for the signature: the
@@ -405,13 +412,26 @@ public static class SelfExtractingArchive
     /// <summary>
     /// 7-Zip's SFX module format allows a text config block between the module and the archive, from
     /// <c>;!@Install@!UTF-8!</c> to <c>;!@InstallEnd@!</c>, then a line break (NVIDIA's installer has one, with the
-    /// title and the program to run after extraction). Returns where the archive must start: right after that
-    /// block, or at <paramref name="at"/> when there is none. Nothing else may sit between the sections and the archive.
+    /// title and the program to run after extraction), or an HP SoftPaq block (below). Returns where the archive must
+    /// start: right after that block, or at <paramref name="at"/> when there is none. Nothing else may sit between the
+    /// sections and the archive.
     /// </summary>
     private static long SkipSfxConfig(SafeFileHandle file, long at, long certificates)
     {
         byte[] buffer = new byte[(int)Math.Min(MaxSfxConfigBytes, certificates - at)];
         var data = buffer.AsSpan(0, RandomAccess.Read(file, buffer, at));
+
+        // HP's SoftPaqs put their own block there instead: its length (4 bytes, little-endian), then that many bytes
+        // starting with "SCG\0" (the SoftPaq's title, version and description). Seen on three SoftPaqs from 2022 to
+        // 2025 (sp144427, sp145376, sp173624); HP doesn't document it. The archive must start right after it.
+        if (data.Length >= 8 && data[4..].StartsWith("SCG\0"u8))
+        {
+            uint length = BinaryPrimitives.ReadUInt32LittleEndian(data);
+            return length >= 4 && length <= MaxSfxConfigBytes - 4 && length <= certificates - at - 4
+                ? at + 4 + length
+                : throw new PackageVerificationException("The installer's setup block has a wrong length.");
+        }
+
         if (!data.StartsWith(";!@Install@!UTF-8!"u8))
         {
             return at;
@@ -438,7 +458,7 @@ public static class SelfExtractingArchive
 
     /// <summary>
     /// Read-only view of [start, start + length) of a file. Reads by offset, so it shares no position with other users
-    /// of the handle. A read that would touch anything below <paramref name="floor"/> (a position in the view) is refused.
+    /// of the handle. Bytes below <paramref name="floor"/> (a position in the view) read as zeros.
     /// </summary>
     private sealed class WindowStream(SafeFileHandle file, long start, long length, CancellationToken ct, long floor = 0) : Stream
     {
