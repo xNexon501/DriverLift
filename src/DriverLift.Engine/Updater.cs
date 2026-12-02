@@ -157,6 +157,9 @@ public static class Updater
         using var downloader = intelGraphics
             ? new PackageDownloader(MicrosoftUpdateCatalogSource.DownloadHosts, maxBytes: PackageDownloader.VendorMaxBytes, totalTimeout: GpuInstallerDownload.TotalTimeout, reserveBytes: GpuInstallerDownload.ReserveBytes)
             : new PackageDownloader(MicrosoftUpdateCatalogSource.DownloadHosts);
+        // WHY one downloader per PC maker: each may only fetch from its own maker's hosts.
+        var oemDownloaders = plan.Select(p => p.Best!.Candidate).Where(c => c.Download is not null).Select(c => c.Source).Distinct()
+            .ToDictionary(s => s, s => new PackageDownloader(OemCatalogs.Hosts(s)));
         DownloadRun<Fetched>? downloads = null;
         Task<RestorePointStep>? restore = null;
         try
@@ -169,7 +172,7 @@ public static class Updater
                 plan,
                 options.MaxParallelDownloads,
                 (item, _, token) => LookupAsync(catalog, item, platform, token),
-                (item, index, found, token) => DownloadAsync(catalog, downloader, item, index, plan.Count, found, run.FullName, progress, token),
+                (item, index, found, token) => DownloadAsync(catalog, found.Offer.Candidate.Download is null ? downloader : oemDownloaders[found.Offer.Candidate.Source], item, index, plan.Count, found, run.FullName, progress, token),
                 stop.Token);
             return await InstallAsync(plan, platform, downloads, restore, firstVerified, history, progress, intelGraphics, ct).ConfigureAwait(false);
         }
@@ -189,6 +192,11 @@ public static class Updater
                 progress?.Report(new RestorePointNotClosed());
             }
 
+            foreach (var oem in oemDownloaders.Values)
+            {
+                oem.Dispose();
+            }
+
             // The installed packages are in the DriverStore now; the downloads are no longer needed.
             try
             {
@@ -203,6 +211,12 @@ public static class Updater
 
     private static async Task<Lookup> LookupAsync(MicrosoftUpdateCatalogSource catalog, DeviceUpdateCheck item, TargetPlatform platform, CancellationToken ct)
     {
+        if (item.Best!.Candidate is { Download: not null } oem)
+        {
+            // The PC maker's catalog named the file and its hash itself; nothing to look up.
+            return new Lookup(item.Best, Guid.Empty, $"{oem.Source} {oem.Id}");
+        }
+
         var (offer, updateId) = await CatalogPackageAsync(catalog, item, platform, ct).ConfigureAwait(false);
         return new Lookup(offer, updateId, $"{MicrosoftUpdateCatalogSource.SourceName} {updateId}");
     }
@@ -224,7 +238,7 @@ public static class Updater
         // WHY the dialog here and not in the lookup: its URLs are short-lived, so it is fetched right before the
         // file. It counts against the catalog budget like the lookup; the catalog client paces and limits requests
         // across threads, so dialogs of parallel downloads share that budget safely.
-        var download = await catalog.GetDownloadAsync(found.UpdateId, ct).ConfigureAwait(false);
+        var download = found.Offer.Candidate.Download ?? await catalog.GetDownloadAsync(found.UpdateId, ct).ConfigureAwait(false);
         var bytes = progress is null ? null : new InlineProgress<DownloadProgress>(p => progress.Report(new DownloadProgressed(index, p)));
         string cab = await downloader.DownloadAsync(download, dir, ct, bytes).ConfigureAwait(false);
         progress?.Report(new DownloadFinished(index));
@@ -397,7 +411,22 @@ public static class Updater
                 }
 
                 string packageDir = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(fetched.Cab)!, "package")).FullName;
-                var package = PackageVerifier.Verify(fetched.Cab, packageDir, device, fetched.Offer, platform, ExpectedSigner.MicrosoftWhql);
+                VerifiedPackage package;
+                if (fetched.Offer.Candidate.Download is null)
+                {
+                    package = PackageVerifier.Verify(fetched.Cab, packageDir, device, fetched.Offer, platform, ExpectedSigner.MicrosoftWhql);
+                }
+                else if (OemPackage.Prepare(fetched.Cab, packageDir, device, fetched.Offer, platform, ct, out string? notAnUpdate) is { } oem)
+                {
+                    package = oem;
+                }
+                else
+                {
+                    // WHY not a failure: nothing is wrong with the package, the device's driver is already as new.
+                    Record(index, Entry(history, device, fetched.Offer, fetched.Source, null, InstallResult.KeptCurrent, notAnUpdate, point));
+                    return null;
+                }
+
                 if (UpdatePlanner.SharedIdError(device, package.Offer.MatchedId, now.Values) is { } shared)
                 {
                     Fail(shared);
@@ -405,6 +434,12 @@ public static class Updater
                 }
 
                 return (item with { Device = device }, package, fetched.Source);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                // Unpacking a maker's package stopped halfway; the loop ends the run right after this item.
+                Fail(CancelledReason);
+                return null;
             }
             catch (Exception ex)
             {
