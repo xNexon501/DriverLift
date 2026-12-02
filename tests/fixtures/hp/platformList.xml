@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type="text/xsl" href="platformList.xsl"?>
+<ImagePal xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateLastModified>Tuesday, December 1, 2026</DateLastModified>
+  <Platform DateAdded="20261201" DateLastModified="20261201">
+    <ProductName DPBCompliant="true" Id="6888266" UDPCompliant="false">HP 402 G1 Small Form Factor PC</ProductName>
+    <OS Id="4254" DateAdded="20261201" DateLastModifiedFromXML="20260429">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>1803</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>1803</OSReleaseIdFilename>
+      <OSBuildId>17134</OSBuildId>
+      <OSDescription>Microsoft Windows 10</OSDescription>
+      <OSFromCapture>0</OSFromCapture>
+      <OSReleaseId>1803</OSReleaseId>
+      <IsWindows11>false</IsWindows11>
+    </OS>
+    <SystemFamily>103C_53307F</SystemFamily>
+    <SystemID>0266</SystemID>
+  </Platform>
+  <Platform DateAdded="20261201" DateLastModified="20261201">
+    <ProductName DPBCompliant="true" Id="38460777" UDPCompliant="true">HP EliteBook 830 G8 Notebook PC</ProductName>
+    <ProductName DPBCompliant="true" Id="38460774" UDPCompliant="true">HP EliteBook 840 G8 Notebook PC</ProductName>
+    <ProductName DPBCompliant="true" Id="2100176564" UDPCompliant="true">HP ZBook Firefly 14 inch G8 Mobile Workstation PC</ProductName>
+    <ProductName DPBCompliant="true" Id="2100104090" UDPCompliant="true">HP EliteBook 840 Aero G8 Notebook PC</ProductName>
+    <OS Id="4297" DateAdded="20261201" DateLastModifiedFromXML="20261201">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>21H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>21H2</OSReleaseIdFilename>
+      <OSBuildId>19044</OSBuildId>
+      <OSDescription>Microsoft Windows 10</OSDescription>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>false</IsWindows11>
+    </OS>
+    <OS Id="4308" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>22H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>22H2</OSReleaseIdFilename>
+      <OSBuildId>19045</OSBuildId>
+      <OSDescription>Microsoft Windows 10</OSDescription>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>false</IsWindows11>
+    </OS>
+    <OS Id="4298" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>21H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>21H2</OSReleaseIdFilename>
+      <OSBuildId>22000</OSBuildId>
+      <OSDescription>Microsoft Windows 11</OSDescription>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>true</IsWindows11>
+    </OS>
+    <OS Id="4306" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>22H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>22H2</OSReleaseIdFilename>
+      <OSBuildId>22621</OSBuildId>
+      <OSDescription>Microsoft Windows 11</OSDescription>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>true</IsWindows11>
+    </OS>
+    <OS Id="4317" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>23H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>23H2</OSReleaseIdFilename>
+      <OSBuildId>22631</OSBuildId>
+      <OSDescription>Microsoft Windows 11</OSDescription>
+      <OSFromCapture>0</OSFromCapture>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>true</IsWindows11>
+    </OS>
+    <OS Id="4323" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>24H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>24H2</OSReleaseIdFilename>
+      <OSBuildId>26100</OSBuildId>
+      <OSDescription>Microsoft Windows 11</OSDescription>
+      <OSFromCapture>0</OSFromCapture>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>true</IsWindows11>
+    </OS>
+    <OS Id="4333" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>25H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>25H2</OSReleaseIdFilename>
+      <OSBuildId>26200</OSBuildId>
+      <OSDescription>Microsoft Windows 11</OSDescription>
+      <OSFromCapture>0</OSFromCapture>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>true</IsWindows11>
+    </OS>
+    <OS Id="4279" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>1903</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>1903</OSReleaseIdFilename>
+      <OSBuildId>18362</OSBuildId>
+      <OSDescription>Microsoft Windows 10</OSDescription>
+      <OSReleaseId>1903</OSReleaseId>
+      <SupportedProductNames>
+        <Id>38460777</Id>
+        <Id>2100176564</Id>
+        <Id>2100104090</Id>
+      </SupportedProductNames>
+      <IsWindows11>false</IsWindows11>
+    </OS>
+    <OS Id="4283" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>1909</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>1909</OSReleaseIdFilename>
+      <OSBuildId>18363</OSBuildId>
+      <OSDescription>Microsoft Windows 10</OSDescription>
+      <OSReleaseId>1909</OSReleaseId>
+      <IsWindows11>false</IsWindows11>
+    </OS>
+    <OS Id="4285" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>2004</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>2004</OSReleaseIdFilename>
+      <OSBuildId>19041</OSBuildId>
+      <OSDescription>Microsoft Windows 10</OSDescription>
+      <OSReleaseId>2004</OSReleaseId>
+      <IsWindows11>false</IsWindows11>
+    </OS>
+    <OS Id="4288" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>20H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>2009</OSReleaseIdFilename>
+      <OSBuildId>19042</OSBuildId>
+      <OSDescription>Microsoft Windows 10</OSDescription>
+      <OSFromCapture>0</OSFromCapture>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>false</IsWindows11>
+    </OS>
+    <OS Id="4295" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>21H1</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>21H1</OSReleaseIdFilename>
+      <OSBuildId>19043</OSBuildId>
+      <OSDescription>Microsoft Windows 10</OSDescription>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>false</IsWindows11>
+    </OS>
+    <SystemFamily>103C_5336AN HP EliteBook</SystemFamily>
+    <SystemID>880d</SystemID>
+  </Platform>
+  <Platform DateAdded="20261201" DateLastModified="20261201">
+    <ProductName DPBCompliant="true" Id="2101278040" UDPCompliant="true">HP Dragonfly Folio 13.5 inch G3 2-in-1 Notebook PC</ProductName>
+    <OS Id="4288" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>20H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>2009</OSReleaseIdFilename>
+      <OSBuildId>19042</OSBuildId>
+      <OSDescription>Microsoft Windows 10</OSDescription>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>false</IsWindows11>
+    </OS>
+    <OS Id="4295" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>21H1</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>21H1</OSReleaseIdFilename>
+      <OSBuildId>19043</OSBuildId>
+      <OSDescription>Microsoft Windows 10</OSDescription>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>false</IsWindows11>
+    </OS>
+    <OS Id="4297" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>21H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>21H2</OSReleaseIdFilename>
+      <OSBuildId>19044</OSBuildId>
+      <OSDescription>Microsoft Windows 10</OSDescription>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>false</IsWindows11>
+    </OS>
+    <OS Id="4308" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>22H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>22H2</OSReleaseIdFilename>
+      <OSBuildId>19045</OSBuildId>
+      <OSDescription>Microsoft Windows 10</OSDescription>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>false</IsWindows11>
+    </OS>
+    <OS Id="4298" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>21H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>21H2</OSReleaseIdFilename>
+      <OSBuildId>22000</OSBuildId>
+      <OSDescription>Microsoft Windows 11</OSDescription>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>true</IsWindows11>
+    </OS>
+    <OS Id="4306" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>22H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>22H2</OSReleaseIdFilename>
+      <OSBuildId>22621</OSBuildId>
+      <OSDescription>Microsoft Windows 11</OSDescription>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>true</IsWindows11>
+    </OS>
+    <OS Id="4317" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>23H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>23H2</OSReleaseIdFilename>
+      <OSBuildId>22631</OSBuildId>
+      <OSDescription>Microsoft Windows 11</OSDescription>
+      <OSFromCapture>0</OSFromCapture>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>true</IsWindows11>
+    </OS>
+    <OS Id="4323" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>24H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>24H2</OSReleaseIdFilename>
+      <OSBuildId>26100</OSBuildId>
+      <OSDescription>Microsoft Windows 11</OSDescription>
+      <OSFromCapture>0</OSFromCapture>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>true</IsWindows11>
+    </OS>
+    <OS Id="4333" DateAdded="20261201" DateLastModifiedFromXML="20261128">
+      <OSVersion>10.0</OSVersion>
+      <OSArchitecture>64</OSArchitecture>
+      <OSReleaseIdDisplay>25H2</OSReleaseIdDisplay>
+      <OSReleaseIdFilename>25H2</OSReleaseIdFilename>
+      <OSBuildId>26200</OSBuildId>
+      <OSDescription>Microsoft Windows 11</OSDescription>
+      <OSFromCapture>0</OSFromCapture>
+      <OSReleaseId>2009</OSReleaseId>
+      <IsWindows11>true</IsWindows11>
+    </OS>
+    <SystemFamily>103C_5336AN HP Elite Folio</SystemFamily>
+    <SystemID>8a05</SystemID>
+  </Platform>
+</ImagePal>

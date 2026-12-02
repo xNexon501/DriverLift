@@ -1,0 +1,1157 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<ImagePal>
+  <Version>3</Version>
+  <HPReference>Yes</HPReference>
+  <FromCapture>0</FromCapture>
+  <DateCreated>20251009</DateCreated>
+  <DateLastModified>20261128</DateLastModified>
+  <SystemInfo>
+    <System>
+      <ComputerName></ComputerName>
+      <ProductName>HP EliteBook 830 G8 Notebook PC, HP EliteBook 840 G8 Notebook PC, HP ZBook Firefly 14 inch G8 Mobile Workstation PC, HP EliteBook 840 Aero G8 Notebook PC</ProductName>
+      <SystemID>880D</SystemID>
+      <SystemFamily></SystemFamily>
+      <SKUNumber></SKUNumber>
+      <BiosVersion2>T76 Ver. 01.26.01</BiosVersion2>
+      <BiosVersion>1A.01</BiosVersion>
+      <BiosDate>11/16/2026</BiosDate>
+      <TotalMemory></TotalMemory>
+      <OSDescription>Microsoft Windows 11 Pro</OSDescription>
+      <OSVersion>10.0.26200</OSVersion>
+      <OSBuildNumber>26200</OSBuildNumber>
+      <OSArchitecture>64-bit</OSArchitecture>
+      <ServicePack></ServicePack>
+      <EditionId>Professional</EditionId>
+      <ReleaseId>2009</ReleaseId>
+      <DisplayVersion>25H2</DisplayVersion>
+      <UserUILanguage>1033</UserUILanguage>
+      <Solutions>
+        <UpdateInfo IdRef="sp175535" BiosDate="11/16/2026">
+          <IsApplicable>
+            <BIOS Comparison="EqualTo" Family="T76" />
+          </IsApplicable>
+        </UpdateInfo>
+        <UpdateInfo IdRef="sp175535" BiosDate="11/16/2026">
+          <IsApplicable>
+            <BIOS Comparison="EqualTo" Family="T37" />
+          </IsApplicable>
+        </UpdateInfo>
+        <UpdateInfo IdRef="sp175535" BiosDate="11/16/2026">
+          <IsApplicable>
+            <BIOS Comparison="EqualTo" Family="T39" />
+          </IsApplicable>
+        </UpdateInfo>
+      </Solutions>
+    </System>
+    <Firewall></Firewall>
+    <AntiVirus></AntiVirus>
+    <AntiSpyware></AntiSpyware>
+    <UWPApps>
+      <UWPApp>
+        <Name>RealtekSemiconductorCorp.HPAudioControl</Name>
+        <FullName>RealtekSemiconductorCorp.HPAudioControl_2.54.396.0_x64__dt26b99r8h8gj</FullName>
+        <Version>2.54.396.0</Version>
+        <PublisherId>dt26b99r8h8gj</PublisherId>
+        <DisplayName>HP Audio Control</DisplayName>
+        <PublisherDisplayName />
+        <Solutions>
+          <UpdateInfo IdRef="sp174856" />
+        </Solutions>
+      </UWPApp>
+      <UWPApp>
+        <Name>NVIDIACorp.NVIDIAControlPanel</Name>
+        <FullName>NVIDIACorp.NVIDIAControlPanel_8.1.969.0_x64__56jybvy8sckqj</FullName>
+        <Version>8.1.969.0</Version>
+        <PublisherId>56jybvy8sckqj</PublisherId>
+        <DisplayName>NVIDIA Control Panel</DisplayName>
+        <PublisherDisplayName />
+        <Solutions>
+          <UpdateInfo IdRef="sp173979" />
+        </Solutions>
+      </UWPApp>
+      <UWPApp>
+        <Name>AD2F1837.HPSupportAssistant</Name>
+        <FullName>AD2F1837.HPSupportAssistant_9.54.3.0_x64__v10z8vjag6ke6</FullName>
+        <Version>9.54.3.0</Version>
+        <PublisherId>v10z8vjag6ke6</PublisherId>
+        <DisplayName>HP Support Assistant</DisplayName>
+        <PublisherDisplayName />
+        <Solutions>
+          <UpdateInfo IdRef="sp173774" />
+        </Solutions>
+      </UWPApp>
+      <UWPApp>
+        <Name>AppUp.IntelManagementandSecurityStatus</Name>
+        <FullName>AppUp.IntelManagementandSecurityStatus_2543.9.0.0_x64__8j3eq9eme6ctt</FullName>
+        <Version>2543.9.0.0</Version>
+        <PublisherId>8j3eq9eme6ctt</PublisherId>
+        <DisplayName>Intel(R) Management and Security Status</DisplayName>
+        <PublisherDisplayName />
+        <Solutions>
+          <UpdateInfo IdRef="sp173741" />
+        </Solutions>
+      </UWPApp>
+      <UWPApp>
+        <Name>SynapticsIncorporated.SynHPCommercialStykDApp</Name>
+        <FullName>SynapticsIncorporated.SynHPCommercialStykDApp_19006.1024.0.0_x64__807d65c4rvak2</FullName>
+        <Version>19006.1024.0.0</Version>
+        <PublisherId>807d65c4rvak2</PublisherId>
+        <DisplayName>Synaptics PointStick Settings Manager � Commercial</DisplayName>
+        <PublisherDisplayName />
+        <Solutions>
+          <UpdateInfo IdRef="sp173092" />
+        </Solutions>
+      </UWPApp>
+      <UWPApp>
+        <Name>AD2F1837.HPSystemInformation</Name>
+        <FullName>AD2F1837.HPSystemInformation_8.10.50.0_x64__v10z8vjag6ke6</FullName>
+        <Version>8.10.50.0</Version>
+        <PublisherId>v10z8vjag6ke6</PublisherId>
+        <DisplayName>HP System Information</DisplayName>
+        <PublisherDisplayName />
+        <Solutions>
+          <UpdateInfo IdRef="sp168736" />
+        </Solutions>
+      </UWPApp>
+      <UWPApp>
+        <Name>AD2F1837.HPPowerManager</Name>
+        <FullName>AD2F1837.HPPowerManager_3.1.23.0_x64__v10z8vjag6ke6</FullName>
+        <Version>3.1.23.0</Version>
+        <PublisherId>v10z8vjag6ke6</PublisherId>
+        <DisplayName>HP Power Manager</DisplayName>
+        <PublisherDisplayName />
+        <Solutions>
+          <UpdateInfo IdRef="sp162981" />
+        </Solutions>
+      </UWPApp>
+      <UWPApp>
+        <Name>AppUp.ThunderboltControlCenter</Name>
+        <FullName>AppUp.ThunderboltControlCenter_1.0.37.0_x64__8j3eq9eme6ctt</FullName>
+        <Version>1.0.37.0</Version>
+        <PublisherId>8j3eq9eme6ctt</PublisherId>
+        <DisplayName>ms-resource:PACKAGE_DISPLAY_NAME</DisplayName>
+        <PublisherDisplayName />
+        <Solutions>
+          <UpdateInfo IdRef="sp161744" />
+        </Solutions>
+      </UWPApp>
+      <UWPApp>
+        <Name>AppUp.IntelOptaneMemoryandStorageManagement</Name>
+        <FullName>AppUp.IntelOptaneMemoryandStorageManagement_18.1.1037.0_x64__8j3eq9eme6ctt</FullName>
+        <Version>18.1.1037.0</Version>
+        <PublisherId>8j3eq9eme6ctt</PublisherId>
+        <DisplayName>Intel� Optane� Memory and Storage Management</DisplayName>
+        <PublisherDisplayName />
+        <Solutions>
+          <UpdateInfo IdRef="sp161528" />
+        </Solutions>
+      </UWPApp>
+      <UWPApp>
+        <Name>AD2F1837.HPPCHardwareDiagnosticsWindows</Name>
+        <FullName>AD2F1837.HPPCHardwareDiagnosticsWindows_2.8.0.0_x64__v10z8vjag6ke6</FullName>
+        <Version>2.8.0.0</Version>
+        <PublisherId>v10z8vjag6ke6</PublisherId>
+        <DisplayName>HP PC Hardware Diagnostics Windows</DisplayName>
+        <PublisherDisplayName />
+        <Solutions>
+          <UpdateInfo IdRef="sp160380" />
+        </Solutions>
+      </UWPApp>
+      <UWPApp>
+        <Name>AD2F1837.HPEasyClean</Name>
+        <FullName>AD2F1837.HPEasyClean_2.2.7.0_x64__v10z8vjag6ke6</FullName>
+        <Version>2.2.7.0</Version>
+        <PublisherId>v10z8vjag6ke6</PublisherId>
+        <DisplayName>HP Easy Clean</DisplayName>
+        <PublisherDisplayName />
+        <Solutions>
+          <UpdateInfo IdRef="sp151676" />
+        </Solutions>
+      </UWPApp>
+      <UWPApp>
+        <Name>AD2F1837.HPPrivacySettings</Name>
+        <FullName>AD2F1837.HPPrivacySettings_1.3.7.0_x64__v10z8vjag6ke6</FullName>
+        <Version>1.3.7.0</Version>
+        <PublisherId>v10z8vjag6ke6</PublisherId>
+        <DisplayName>HP Privacy Settings</DisplayName>
+        <PublisherDisplayName />
+        <Solutions>
+          <UpdateInfo IdRef="sp149562" />
+        </Solutions>
+      </UWPApp>
+    </UWPApps>
+    <QFEs></QFEs>
+    <DotNetFramework>
+      <Framework>
+        <Version>3.5.30729.4926</Version>
+        <SP>1</SP>
+        <Release>-1</Release>
+      </Framework>
+    </DotNetFramework>
+  </SystemInfo>
+  <Devices>
+    <Device>
+      <ClassGuid>4D36E97D-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>System</ClassName>
+      <ClassDesc>System devices</ClassDesc>
+      <FriendlyName>HP Application Driver</FriendlyName>
+      <DeviceId>ACPI\HPIC000C</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>HP Inc.</DriverProvider>
+      <DriverDate>03/28/2024</DriverDate>
+      <DriverVersion>1.66.3710.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp161485" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E97D-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>System</ClassName>
+      <ClassDesc>System devices</ClassDesc>
+      <FriendlyName>Intel(R) TXT Authenticated Code Module</FriendlyName>
+      <DeviceId>ACPI\INTC1025</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>Intel</DriverProvider>
+      <DriverDate>08/19/2022</DriverDate>
+      <DriverVersion>1.14.46.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp144427" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E97D-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>System</ClassName>
+      <ClassDesc />
+      <FriendlyName>Intel(R) TXT Authenticated Code Module
+ACPI\INTC1025</FriendlyName>
+      <DeviceId>ACPI\INTC1025</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>INTEL</DriverProvider>
+      <DriverDate>08/19/2022</DriverDate>
+      <DriverVersion>1.14.46.0</DriverVersion>
+      <Flags>1</Flags>
+      <Solutions>
+        <UpdateInfo IdRef="sp144427" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E97D-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>System</ClassName>
+      <ClassDesc>System devices</ClassDesc>
+      <FriendlyName>Qualcomm Snapdragon X55 5G MHI</FriendlyName>
+      <DeviceId>PCI\VEN_03F0&amp;DEV_0A6C&amp;SUBSYS_877F103C</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>HP</DriverProvider>
+      <DriverDate>01/02/2023</DriverDate>
+      <DriverVersion>2.0.0.3</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp144758" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E96C-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>MEDIA</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;REV_00</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>10/03/2023</DriverDate>
+      <DriverVersion>6.0.0.78</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E96C-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>MEDIA</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;REV_01</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>10/03/2023</DriverDate>
+      <DriverVersion>6.0.0.78</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E96C-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>MEDIA</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>10/03/2023</DriverDate>
+      <DriverVersion>6.0.0.78</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E96C-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>MEDIA</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;REV_62</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>10/03/2023</DriverDate>
+      <DriverVersion>6.0.0.78</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E96C-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>MEDIA</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;REV_63</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>10/03/2023</DriverDate>
+      <DriverVersion>6.0.0.78</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E96C-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>MEDIA</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;REV_6F</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>10/03/2023</DriverDate>
+      <DriverVersion>6.0.0.78</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_898D103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8990103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_89E4103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8A21103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8A22103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8A40103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8A41103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8A42103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8A43103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8A44103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8A45103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8A57103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8A7F103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8A81103C&amp;REV_6F</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8A82103C&amp;REV_6F</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8B27103C&amp;REV_6F</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8B2F103C&amp;REV_6F</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8B6A103C&amp;REV_6F</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8B6B103C&amp;REV_6F</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8BD6103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8BD7103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8C04103C&amp;REV_6F</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8C11103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8C30103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8C79103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>e2f84ce7-8efa-411c-aa69-97454ca4cb57</ClassGuid>
+      <ClassName>Extension</ClassName>
+      <ClassDesc>Sound, video and game controllers</ClassDesc>
+      <FriendlyName>AMD BT Audio Device</FriendlyName>
+      <DeviceId>PCI\VEN_1022&amp;DEV_15E2&amp;SUBSYS_8C7A103C&amp;REV_60</DeviceId>
+      <HardwareId />
+      <Manufacturer>Advanced Micro Devices</Manufacturer>
+      <DriverProvider>AMD</DriverProvider>
+      <DriverDate>07/19/2023</DriverDate>
+      <DriverVersion>6.0.1.59</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E97D-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>System</ClassName>
+      <ClassDesc>System devices</ClassDesc>
+      <FriendlyName>Intel® Smart Sound Technology BUS</FriendlyName>
+      <DeviceId>PCI\VEN_8086&amp;DEV_43C8&amp;CC_0401</DeviceId>
+      <HardwareId />
+      <Manufacturer>Intel Corporation</Manufacturer>
+      <DriverProvider>Intel(R) Corporation</DriverProvider>
+      <DriverDate>10/13/2023</DriverDate>
+      <DriverVersion>10.29.00.9947</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E97D-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>System</ClassName>
+      <ClassDesc>System devices</ClassDesc>
+      <FriendlyName>Intel® Smart Sound Technology BUS</FriendlyName>
+      <DeviceId>PCI\VEN_8086&amp;DEV_43C8&amp;CC_040380</DeviceId>
+      <HardwareId />
+      <Manufacturer>Intel Corporation</Manufacturer>
+      <DriverProvider>Intel(R) Corporation</DriverProvider>
+      <DriverDate>10/13/2023</DriverDate>
+      <DriverVersion>10.29.00.9947</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E97D-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>System</ClassName>
+      <ClassDesc>System devices</ClassDesc>
+      <FriendlyName>Intel® Smart Sound Technology BUS</FriendlyName>
+      <DeviceId>PCI\VEN_8086&amp;DEV_A0C8&amp;CC_0401</DeviceId>
+      <HardwareId />
+      <Manufacturer>Intel Corporation</Manufacturer>
+      <DriverProvider>Intel(R) Corporation</DriverProvider>
+      <DriverDate>10/13/2023</DriverDate>
+      <DriverVersion>10.29.00.9947</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E97D-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>System</ClassName>
+      <ClassDesc>System devices</ClassDesc>
+      <FriendlyName>Intel® Smart Sound Technology BUS</FriendlyName>
+      <DeviceId>PCI\VEN_8086&amp;DEV_A0C8&amp;CC_040380</DeviceId>
+      <HardwareId />
+      <Manufacturer>Intel Corporation</Manufacturer>
+      <DriverProvider>Intel(R) Corporation</DriverProvider>
+      <DriverDate>10/13/2023</DriverDate>
+      <DriverVersion>10.29.00.9947</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E97D-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>System</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>PCI\VEN_8086&amp;DEV_F0C8&amp;CC_0401</DeviceId>
+      <HardwareId />
+      <Manufacturer>Intel Corporation</Manufacturer>
+      <DriverProvider>Intel(R) Corporation</DriverProvider>
+      <DriverDate>10/13/2023</DriverDate>
+      <DriverVersion>10.29.00.9947</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4D36E97D-E325-11CE-BFC1-08002BE10318</ClassGuid>
+      <ClassName>System</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>PCI\VEN_8086&amp;DEV_F0C8&amp;CC_040380</DeviceId>
+      <HardwareId />
+      <Manufacturer>Intel Corporation</Manufacturer>
+      <DriverProvider>Intel(R) Corporation</DriverProvider>
+      <DriverDate>10/13/2023</DriverDate>
+      <DriverVersion>10.29.00.9947</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp174856" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>5c4c3332-344d-483c-8739-259e934c9cc8</ClassGuid>
+      <ClassName>SoftwareComponent</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>SWC\HPIC000C</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>HP Inc.</DriverProvider>
+      <DriverDate>06/20/2025</DriverDate>
+      <DriverVersion>1.80.4268.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp161485" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4d36e968-e325-11ce-bfc1-08002be10318</ClassGuid>
+      <ClassName>Display</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>USB\VID_17e9&amp;PID_4301&amp;MI_00</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>DisplayLink</DriverProvider>
+      <DriverDate>06/09/2025</DriverDate>
+      <DriverVersion>11.7.5493.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp160418" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4d36e968-e325-11ce-bfc1-08002be10318</ClassGuid>
+      <ClassName>Display</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>USB\VID_17e9&amp;PID_4301&amp;MI_01</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>DisplayLink</DriverProvider>
+      <DriverDate>06/09/2025</DriverDate>
+      <DriverVersion>11.7.5493.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp160418" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4d36e972-e325-11ce-bfc1-08002be10318</ClassGuid>
+      <ClassName>net</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>USB\VID_17E9&amp;PID_4301&amp;MI_05</DeviceId>
+      <HardwareId />
+      <Manufacturer>DH electronics GmbH / Sabrent</Manufacturer>
+      <DriverProvider>DisplayLink Corp.</DriverProvider>
+      <DriverDate>03/03/2025</DriverDate>
+      <DriverVersion>11.7.4288.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp160418" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4d36e968-e325-11ce-bfc1-08002be10318</ClassGuid>
+      <ClassName>Display</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>USB\VID_17e9&amp;PID_4371&amp;MI_00</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>DisplayLink</DriverProvider>
+      <DriverDate>06/09/2025</DriverDate>
+      <DriverVersion>11.7.5493.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp160418" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4d36e968-e325-11ce-bfc1-08002be10318</ClassGuid>
+      <ClassName>Display</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>USB\VID_17e9&amp;PID_4371&amp;MI_01</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>DisplayLink</DriverProvider>
+      <DriverDate>06/09/2025</DriverDate>
+      <DriverVersion>11.7.5493.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp160418" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4d36e972-e325-11ce-bfc1-08002be10318</ClassGuid>
+      <ClassName>net</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>USB\VID_17E9&amp;PID_4371&amp;MI_05</DeviceId>
+      <HardwareId />
+      <Manufacturer>DH electronics GmbH / Sabrent</Manufacturer>
+      <DriverProvider>DisplayLink Corp.</DriverProvider>
+      <DriverDate>03/03/2025</DriverDate>
+      <DriverVersion>11.7.4288.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp160418" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4d36e968-e325-11ce-bfc1-08002be10318</ClassGuid>
+      <ClassName>Display</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>USB\VID_17e9&amp;PID_601E&amp;MI_00</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>DisplayLink</DriverProvider>
+      <DriverDate>06/09/2025</DriverDate>
+      <DriverVersion>11.7.5493.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp160418" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4d36e968-e325-11ce-bfc1-08002be10318</ClassGuid>
+      <ClassName>Display</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>USB\VID_17e9&amp;PID_601E&amp;MI_01</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>DisplayLink</DriverProvider>
+      <DriverDate>06/09/2025</DriverDate>
+      <DriverVersion>11.7.5493.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp160418" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4d36e972-e325-11ce-bfc1-08002be10318</ClassGuid>
+      <ClassName>net</ClassName>
+      <ClassDesc />
+      <FriendlyName>HP USB-C Universal Docking Station
+USB\VID_17e9&amp;PID_4301</FriendlyName>
+      <DeviceId>USB\VID_17E9&amp;PID_601E&amp;MI_05</DeviceId>
+      <HardwareId />
+      <Manufacturer>DH electronics GmbH / Sabrent</Manufacturer>
+      <DriverProvider>DisplayLink Corp.</DriverProvider>
+      <DriverDate>03/03/2025</DriverDate>
+      <DriverVersion>11.7.4288.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp160418" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4d36e968-e325-11ce-bfc1-08002be10318</ClassGuid>
+      <ClassName>Display</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>USB\VID_17e9&amp;PID_FF17&amp;MI_00</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>DisplayLink</DriverProvider>
+      <DriverDate>06/09/2025</DriverDate>
+      <DriverVersion>11.7.5493.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp160418" />
+      </Solutions>
+    </Device>
+    <Device>
+      <ClassGuid>4d36e968-e325-11ce-bfc1-08002be10318</ClassGuid>
+      <ClassName>Display</ClassName>
+      <ClassDesc />
+      <FriendlyName />
+      <DeviceId>USB\VID_17e9&amp;PID_FF17&amp;MI_01</DeviceId>
+      <HardwareId />
+      <Manufacturer />
+      <DriverProvider>DisplayLink</DriverProvider>
+      <DriverDate>06/09/2025</DriverDate>
+      <DriverVersion>11.7.5493.0</DriverVersion>
+      <Solutions>
+        <UpdateInfo IdRef="sp160418" />
+      </Solutions>
+    </Device>
+  </Devices>
+  <Solutions>
+    <UpdateInfo ColId="COL107687" ItemId="ob-284225-1">
+      <Id>sp136712</Id>
+      <Name>HP Smart Health</Name>
+      <Category>Software - Solutions</Category>
+      <Version>2.3.201.0</Version>
+      <Vendor>HP</Vendor>
+      <ReleaseType>Routine</ReleaseType>
+      <SSMCompliant>true</SSMCompliant>
+      <DPBCompliant>false</DPBCompliant>
+      <SilentInstall>"hptpsmarthealth.exe" -a waitforoobe</SilentInstall>
+      <Url>ftp.hp.com/pub/softpaq/sp136501-137000/sp136712.exe</Url>
+      <ReleaseNotesUrl>ftp.hp.com/pub/softpaq/sp136501-137000/sp136712.html</ReleaseNotesUrl>
+      <CvaUrl>ftp.hp.com/pub/softpaq/sp136501-137000/sp136712.cva</CvaUrl>
+      <MD5>6e68a7410c3263c43837704eb453b5c2</MD5>
+      <SHA256>1E7463552CCED345EE3AA8C784B8B506F0C0F95EEBDDC425CC00FD9187B78363</SHA256>
+      <Size>2078144</Size>
+      <DateReleased>2021-12-17</DateReleased>
+      <SupportedLanguages>0001,0804,0404,0405,0406,0013,0009,0025,040B,000C,0007,0408,040D,040E,0021,0010,0011,0412,0026,0027,0014,0415,0416,0816,0419,000A,041D,041E,041F,041A,041B,0424,0C04,0402,0018,081A,None</SupportedLanguages>
+      <SupportedOS>W11, W11_21H2, W11_22H2, W11_23H2, W11_24H2, WT64_1809, WT64_1903, WT64_1909, WT64_2004, WT64_2009, WT64_21H1, WT64_21H2, WT64_22H2, WTIOT64_1809, WTIOT64_21H2</SupportedOS>
+      <Description>The HP Smart Health app is a program that downloads, installs, and enables the persistency of the TechPulse app on a device. Smart Health is the portion of the Smart Support experience that enables TechPulse on a device.</Description>
+    </UpdateInfo>
+    <UpdateInfo ColId="COL102844" ItemId="ob-306912-1">
+      <Id>sp144427</Id>
+      <Name>Intel TXT/ACM Driver</Name>
+      <Category>Driver - Chipset</Category>
+      <Version>1.14.46.0</Version>
+      <Vendor>Intel</Vendor>
+      <ReleaseType>Routine</ReleaseType>
+      <SSMCompliant>true</SSMCompliant>
+      <DPBCompliant>true</DPBCompliant>
+      <SilentInstall>"InstallCmdWrapper.exe"</SilentInstall>
+      <Url>ftp.hp.com/pub/softpaq/sp144001-144500/sp144427.exe</Url>
+      <ReleaseNotesUrl>ftp.hp.com/pub/softpaq/sp144001-144500/sp144427.html</ReleaseNotesUrl>
+      <CvaUrl>ftp.hp.com/pub/softpaq/sp144001-144500/sp144427.cva</CvaUrl>
+      <MD5>ae34bae10ddbfb2618742bc552b97e8b</MD5>
+      <SHA256>512A4EABEADBCF4BBD3E7FC37F45EB76AD8A4624551BB1F1C8C35B8EA6945480</SHA256>
+      <Size>731040</Size>
+      <DateReleased>2023-01-05</DateReleased>
+      <SupportedLanguages>0001,0804,0404,0405,0406,0013,0009,0025,040B,000C,0007,0408,040D,040E,0021,0010,0011,0412,0026,0027,0014,0415,0416,0816,0419,000A,041D,041E,041F,041A,041B,0424,0C04,0402,0018,081A,None</SupportedLanguages>
+      <SupportedOS>W11, W11_21H2, W11_22H2, W11_23H2, W11_24H2, W11IOT_24H2, WT64_1809, WT64_1903, WT64_1909, WT64_2004, WT64_2009, WT64_21H1, WT64_21H2, WT64_22H2, WTIOT64_1607, WTIOT64_1809, WTIOT64_21H2</SupportedOS>
+      <Description>This package provides the Trusted Execution Technology (TXT) Driver for the supported computer models running a supported operating system.</Description>
+    </UpdateInfo>
+    <UpdateInfo ColId="COL102856" ItemId="ob-306496-1">
+      <Id>sp144758</Id>
+      <Name>Qualcomm Snapdragon X55 5G WWAN Driver</Name>
+      <Category>Driver - Network</Category>
+      <Version>1.0.0.46</Version>
+      <Vendor>Foxconn</Vendor>
+      <ReleaseType>Routine</ReleaseType>
+      <SSMCompliant>true</SSMCompliant>
+      <DPBCompliant>true</DPBCompliant>
+      <SilentInstall>"InstallCmdWrapper.exe"</SilentInstall>
+      <Url>ftp.hp.com/pub/softpaq/sp144501-145000/sp144758.exe</Url>
+      <ReleaseNotesUrl>ftp.hp.com/pub/softpaq/sp144501-145000/sp144758.html</ReleaseNotesUrl>
+      <CvaUrl>ftp.hp.com/pub/softpaq/sp144501-145000/sp144758.cva</CvaUrl>
+      <MD5>7705ef78c6f88b23ac779decb1690f60</MD5>
+      <SHA256>C337C950DEFB0C2DFB2F62C11BF7234780B0E436894C3870DB017A6376BF746A</SHA256>
+      <Size>115554016</Size>
+      <DateReleased>2023-02-06</DateReleased>
+      <SupportedLanguages>0001,0804,0404,0405,0406,0013,0009,0025,040B,000C,0007,0408,040D,040E,0021,0010,0011,0412,0026,0027,0014,0415,0416,0816,0419,000A,041D,041E,041F,041A,041B,0424,0C04,0402,0018,081A,None</SupportedLanguages>
+      <SupportedOS>W11, W11_21H2, W11_22H2, W11_23H2, W11_24H2, WT64_21H1, WT64_21H2, WT64_22H2</SupportedOS>
+      <Description>This package contains the device drivers for the Qualcomm Snapdragon X55 5G WWAN module in supported computer models that are running a supported operating system.</Description>
+    </UpdateInfo>
+    <UpdateInfo ColId="COL110276" ItemId="ob-351925-1">
+      <Id>sp160418</Id>
+      <Name>DisplayLink Graphic Driver</Name>
+      <Category>Driver - Graphics</Category>
+      <Version>11.7.5493.0</Version>
+      <Vendor>DisplayLink</Vendor>
+      <ReleaseType>Routine</ReleaseType>
+      <SSMCompliant>true</SSMCompliant>
+      <DPBCompliant>true</DPBCompliant>
+      <SilentInstall>HPUP.exe</SilentInstall>
+      <Url>ftp.hp.com/pub/softpaq/sp160001-160500/sp160418.exe</Url>
+      <ReleaseNotesUrl>ftp.hp.com/pub/softpaq/sp160001-160500/sp160418.html</ReleaseNotesUrl>
+      <CvaUrl>ftp.hp.com/pub/softpaq/sp160001-160500/sp160418.cva</CvaUrl>
+      <MD5>DDDB852799877D9C406A98192DD4793C</MD5>
+      <SHA256>2BBB8075FC7CD9EF5556B03F65CEFD45712FB6B5E544CF175D651249DBF40899</SHA256>
+      <Size>9248296</Size>
+      <DateReleased>2025-07-09</DateReleased>
+      <SupportedLanguages>0001,0804,0404,0405,0406,0013,0009,0025,040B,000C,0007,0408,040D,040E,0021,0010,0011,0412,0026,0027,0014,0415,0416,0816,0419,000A,041D,041E,041F,041A,041B,0424,0C04,0402,0018,081A,None</SupportedLanguages>
+      <SupportedOS>W11, W11_21H2, W11_22H2, W11_23H2, W11_24H2, WT64_2009, WT64_21H1, WT64_21H2, WT64_22H2, WTIOT64</SupportedOS>
+      <Description>This package provides the DisplayLink Graphic driver for the supported computer models that are running a supported operating system.</Description>
+    </UpdateInfo>
+    <UpdateInfo ColId="COL126152" ItemId="ob-351068-1">
+      <Id>sp161485</Id>
+      <Name>HP Application Enabling Software Driver</Name>
+      <Category>Driver - Enabling</Category>
+      <Version>1.80.4268.0</Version>
+      <Vendor>HP</Vendor>
+      <ReleaseType>Recommended</ReleaseType>
+      <SSMCompliant>true</SSMCompliant>
+      <DPBCompliant>true</DPBCompliant>
+      <SilentInstall>HPUP.exe</SilentInstall>
+      <Url>ftp.hp.com/pub/softpaq/sp161001-161500/sp161485.exe</Url>
+      <ReleaseNotesUrl>ftp.hp.com/pub/softpaq/sp161001-161500/sp161485.html</ReleaseNotesUrl>
+      <CvaUrl>ftp.hp.com/pub/softpaq/sp161001-161500/sp161485.cva</CvaUrl>
+      <MD5>CCB2AE7B917E96AC12FBBB615C9BD9EE</MD5>
+      <SHA256>52AB8A65DAEA6B637B9AE083FD0D5F22AA879C2ED1105DF73A1926DB932AD96A</SHA256>
+      <Size>119019736</Size>
+      <DateReleased>2025-07-16</DateReleased>
+      <SupportedLanguages>0001,0804,0404,0405,0406,0013,0009,0025,040B,000C,0007,0408,040D,040E,0021,0010,0011,0412,0026,0027,0014,0415,0416,0816,0419,000A,041D,041E,041F,041A,041B,0424,0C04,0402,0018,081A,None</SupportedLanguages>
+      <SupportedOS>W11, W11_21H2, W11_22H2, W11_23H2, W11_24H2, W11IOT_24H2, WT64_2009, WT64_21H1, WT64_21H2, WT64_22H2, WTIOT64_21H2</SupportedOS>
+      <Description>HP Application Enabling Software Driver is a virtual driver that offers general custom capabilities utilized among HP applications after transferring to the Microsoft Store app with HSA architecture. This package is provided for supported computer models running a supported operating system.</Description>
+    </UpdateInfo>
+    <UpdateInfo Supersedes="sp174165" ColId="COL101422" ItemId="ob-370751-1">
+      <Id>sp174856</Id>
+      <Name>Realtek High-Definition (HD) Audio Driver</Name>
+      <Category>Driver - Audio</Category>
+      <Version>6.0.10016.1</Version>
+      <Vendor>REALTEK</Vendor>
+      <ReleaseType>Routine</ReleaseType>
+      <SSMCompliant>true</SSMCompliant>
+      <DPBCompliant>true</DPBCompliant>
+      <SilentInstall>HPUP.exe</SilentInstall>
+      <Url>ftp.hp.com/pub/softpaq/sp174501-175000/sp174856.exe</Url>
+      <ReleaseNotesUrl>ftp.hp.com/pub/softpaq/sp174501-175000/sp174856.html</ReleaseNotesUrl>
+      <CvaUrl>ftp.hp.com/pub/softpaq/sp174501-175000/sp174856.cva</CvaUrl>
+      <MD5>18059D47921F075317FDD434A95FDEDC</MD5>
+      <SHA256>012B777A8307381AF8943D517216A6B01422C6DF3C5B77C970574859C50E9260</SHA256>
+      <Size>442804088</Size>
+      <DateReleased>2026-10-23</DateReleased>
+      <SupportedLanguages>0001,0804,0404,0405,0406,0013,0009,0025,040B,000C,0007,0408,040D,040E,0021,0010,0011,0412,0026,0027,0014,0415,0416,0816,0419,000A,041D,041E,041F,041A,041B,0424,0C04,0402,0018,081A,None</SupportedLanguages>
+      <SupportedOS>W11, W11_22H2, W11_23H2, W11_24H2, W11_25H2, WTIOT64_1809, WTIOT64_21H2</SupportedOS>
+      <Description>This package provides the Realtek High-Definition Audio Driver. Audio drivers allow the operating system to communicate with audio devices, such as speakers, microphones, and headphones.</Description>
+      <ContentTypes>Uwp</ContentTypes>
+    </UpdateInfo>
+    <UpdateInfo Supersedes="sp174021" ColId="COL110274" ItemId="ob-370880-1">
+      <Id>sp175535</Id>
+      <Name>HP BIOS and System Firmware (T37/T39/T76)</Name>
+      <Category>BIOS - System Firmware</Category>
+      <Version>01.26.01</Version>
+      <Vendor>HP</Vendor>
+      <ReleaseType>Routine</ReleaseType>
+      <SSMCompliant>true</SSMCompliant>
+      <DPBCompliant>false</DPBCompliant>
+      <SilentInstall>"HpFirmwareUpdRec.exe" -r -b -s</SilentInstall>
+      <Url>ftp.hp.com/pub/softpaq/sp175501-176000/sp175535.exe</Url>
+      <ReleaseNotesUrl>ftp.hp.com/pub/softpaq/sp175501-176000/sp175535.html</ReleaseNotesUrl>
+      <CvaUrl>ftp.hp.com/pub/softpaq/sp175501-176000/sp175535.cva</CvaUrl>
+      <MD5>89229AB29F3B63BF5465FDA2711202F7</MD5>
+      <SHA256>CE15A2C4A6CE398007268F57C8806B2E107CB068B50B74BC36367B80F77D6284</SHA256>
+      <Size>66642056</Size>
+      <DateReleased>2026-11-21</DateReleased>
+      <SupportedLanguages>0001,0804,0404,0405,0406,0013,0009,0025,040B,000C,0007,0408,040D,040E,0021,0010,0011,0412,0026,0027,0014,0415,0416,0816,0419,000A,041D,041E,041F,041A,041B,0424,0C04,0402,0018,081A,None</SupportedLanguages>
+      <SupportedOS>W11, WT64</SupportedOS>
+      <Description>This package creates files that contain an image of the System BIOS (ROM) for the supported computer models with a T37, T39, or T76 family ROM.</Description>
+    </UpdateInfo>
+  </Solutions>
+</ImagePal>
