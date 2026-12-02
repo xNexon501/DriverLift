@@ -334,6 +334,13 @@ public static class Updater
             progress?.Report(new VerifyStarted(i));
             if (Verify(i, item, fetched) is not { } ready)
             {
+                // WHY check here: Stop while a maker's package was unpacking ends Verify with this item recorded as
+                // cancelled; the rest must stop too, also when this was the last item.
+                if (ct.IsCancellationRequested)
+                {
+                    return StopHere(i + 1, UpdateStop.Cancelled, CancelledReason, point);
+                }
+
                 continue;
             }
 
@@ -437,7 +444,7 @@ public static class Updater
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
-                // Unpacking a maker's package stopped halfway; the loop ends the run right after this item.
+                // Unpacking a maker's package stopped halfway; the loop stops the rest of the run.
                 Fail(CancelledReason);
                 return null;
             }
