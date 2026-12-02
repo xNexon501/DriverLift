@@ -6,6 +6,10 @@ using DriverLift.Core.Inf;
 
 namespace DriverLift.Sources.Oem;
 
+/// <summary>An HP reference file to fetch.</summary>
+/// <param name="Build">The build of the Windows release the file is for (the oldest build its SoftPaqs are offered on).</param>
+public sealed record HpReference(Uri Uri, int Build);
+
 /// <summary>
 /// HP's reference files, the ones HP Image Assistant and HP's own PowerShell module (HP CMSL, <c>HP.Softpaq</c>) read: a
 /// signed platform list naming, per board (baseboard product, 4 hex digits), the Windows releases HP has a reference
@@ -41,7 +45,7 @@ public static class HpCatalog
     /// </summary>
     /// <param name="platformListXml">The XML from <c>platformList.cab</c> (its signature already checked).</param>
     /// <exception cref="SourceException">Not the expected format.</exception>
-    public static Uri? ReferenceUri(Stream platformListXml, string boardId, TargetPlatform platform)
+    public static HpReference? Reference(Stream platformListXml, string boardId, TargetPlatform platform)
     {
         ArgumentException.ThrowIfNullOrEmpty(boardId);
         ArgumentNullException.ThrowIfNull(platform);
@@ -76,7 +80,7 @@ public static class HpCatalog
 
         string id = boardId.ToLowerInvariant();
         string version = windows11 ? "11.0" : "10.0";
-        return new Uri($"https://{ReferenceHost}/ref/{id}/{id}_64_{version}.{best.Release.ToLowerInvariant()}.cab");
+        return new HpReference(new Uri($"https://{ReferenceHost}/ref/{id}/{id}_64_{version}.{best.Release.ToLowerInvariant()}.cab"), best.Build);
     }
 
     /// <summary>

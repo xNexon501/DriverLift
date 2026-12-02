@@ -25,34 +25,41 @@ public class HpCatalogTests
     [InlineData(22700, "https://hpia.hpcloud.hp.com/ref/880d/880d_64_11.0.23h2.cab")] // between releases: the older one
     [InlineData(19045, "https://hpia.hpcloud.hp.com/ref/880d/880d_64_10.0.22h2.cab")]
     [InlineData(19042, "https://hpia.hpcloud.hp.com/ref/880d/880d_64_10.0.2009.cab")]
-    public void ReferenceUri_NewestReleaseNotNewerThanTheRunningBuild(int build, string expected)
+    public void Reference_NewestReleaseNotNewerThanTheRunningBuild(int build, string expected)
     {
-        var uri = HpCatalog.ReferenceUri(Utf8(PlatformList), "880D", new TargetPlatform("amd64", 10, 0, build));
+        var uri = HpCatalog.Reference(Utf8(PlatformList), "880D", new TargetPlatform("amd64", 10, 0, build));
 
-        Assert.Equal(expected, uri?.AbsoluteUri);
+        Assert.Equal(expected, uri?.Uri.AbsoluteUri);
+        Assert.True(uri!.Build <= build);
     }
 
     [Fact]
-    public void ReferenceUri_OlderThanEveryRelease_IsNull()
+    public void Reference_CarriesTheReleaseBuild()
+    {
+        Assert.Equal(22631, HpCatalog.Reference(Utf8(PlatformList), "880d", new TargetPlatform("amd64", 10, 0, 22700))!.Build);
+    }
+
+    [Fact]
+    public void Reference_OlderThanEveryRelease_IsNull()
     {
         // Board 0266 only has a Windows 10 1803 reference.
-        Assert.Null(HpCatalog.ReferenceUri(Utf8(PlatformList), "0266", new TargetPlatform("amd64", 10, 0, 17000)));
-        Assert.Null(HpCatalog.ReferenceUri(Utf8(PlatformList), "0266", _win11));
+        Assert.Null(HpCatalog.Reference(Utf8(PlatformList), "0266", new TargetPlatform("amd64", 10, 0, 17000)));
+        Assert.Null(HpCatalog.Reference(Utf8(PlatformList), "0266", _win11));
     }
 
     [Fact]
-    public void ReferenceUri_UnknownBoardOrArm64_IsNull()
+    public void Reference_UnknownBoardOrArm64_IsNull()
     {
-        Assert.Null(HpCatalog.ReferenceUri(Utf8(PlatformList), "ffff", _win11));
-        Assert.Null(HpCatalog.ReferenceUri(Utf8(PlatformList), "880d", new TargetPlatform("arm64", 10, 0, 26200)));
+        Assert.Null(HpCatalog.Reference(Utf8(PlatformList), "ffff", _win11));
+        Assert.Null(HpCatalog.Reference(Utf8(PlatformList), "880d", new TargetPlatform("arm64", 10, 0, 26200)));
     }
 
     [Fact]
-    public void ReferenceUri_RefusesADtd()
+    public void Reference_RefusesADtd()
     {
         string xml = PlatformList.Replace("<ImagePal", "<!DOCTYPE x [<!ENTITY e \"x\">]><ImagePal", StringComparison.Ordinal);
 
-        Assert.Throws<SourceException>(() => HpCatalog.ReferenceUri(Utf8(xml), "880d", _win11));
+        Assert.Throws<SourceException>(() => HpCatalog.Reference(Utf8(xml), "880d", _win11));
     }
 
     [Fact]

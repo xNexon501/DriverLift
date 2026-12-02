@@ -90,6 +90,24 @@ public sealed record ExpectedSigner(string CommonName, string Organization, stri
         CodeSigningEku,
         new HashSet<string>(["8CF427FD790C3AD166068DE81E57EFBB932272D4"], StringComparer.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// HP's reference files and SoftPaqs. Seen on platformList.cab and the EliteBook 840 G8 reference (hpia.hpcloud.hp.com)
+    /// and SoftPaq sp144427 (ftp.hp.com), 2026-12-01: leaf "HP Inc." (the SoftPaq's with OU "HP Cybersecurity"), issued
+    /// by "DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1", root "DigiCert Trusted Root G4". WHY the second
+    /// root: the same DigiCert chain as Dell's, which Windows may build through the cross-certificate to "DigiCert
+    /// Assured ID Root CA".
+    /// </summary>
+    public static ExpectedSigner Hp { get; } = new(
+        "HP Inc.",
+        "HP Inc.",
+        CodeSigningEku,
+        new HashSet<string>(
+            [
+                "DDFB16CD4931C973A2037D3FC83A4D7D775D05E4", // DigiCert Trusted Root G4
+                "0563B8630D62D75ABBC8AB1E4BDFB5A899B24D43", // DigiCert Assured ID Root CA
+            ],
+            StringComparer.OrdinalIgnoreCase));
+
     /// <summary>Null when <paramref name="chain"/> fits any of <paramref name="signers"/>; otherwise why not (the first signer's reason).</summary>
     public static string? MismatchAll(IReadOnlyList<ExpectedSigner> signers, IReadOnlyList<X509Certificate2> chain)
     {

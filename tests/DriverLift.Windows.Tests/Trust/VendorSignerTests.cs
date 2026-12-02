@@ -80,6 +80,19 @@ public sealed class VendorSignerTests
     }
 
     [Fact]
+    public void Hp_CatalogAndSoftPaqChains_Fit()
+    {
+        // platformList.cab and SoftPaq sp144427, 2026-12-01: the same CA, the SoftPaq leaf adds OU "HP Cybersecurity".
+        var catalog = Chain("hp");
+        X509Certificate2[] softPaq = [Load("hpsoftpaq-leaf"), catalog[1], catalog[2]];
+
+        Assert.Null(ExpectedSigner.Hp.Mismatch(catalog));
+        Assert.Null(ExpectedSigner.Hp.Mismatch(softPaq));
+        Assert.NotNull(ExpectedSigner.Dell.Mismatch(catalog));
+        Assert.NotNull(ExpectedSigner.Hp.Mismatch(Chain("dell")));
+    }
+
+    [Fact]
     public void RightLeafUnderAnotherRoot_IsRefused()
     {
         var nvidia = Chain("nvidia");

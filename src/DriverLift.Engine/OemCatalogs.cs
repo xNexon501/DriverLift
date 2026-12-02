@@ -14,23 +14,32 @@ namespace DriverLift.Engine;
 public sealed record OemCatalog(string Source, string Model, IReadOnlyList<DriverCandidate> Candidates);
 
 /// <summary>
-/// The PC makers' own driver catalogs (Dell so far): which maker and model this PC is, fetching and checking the
-/// model's catalog, and, per source, where its packages may come from and who must have signed them.
+/// The PC makers' own driver catalogs (Dell and HP so far): which maker and model this PC is, fetching and checking
+/// the model's catalog, and, per source, where its packages may come from and who must have signed them.
 /// </summary>
 public static class OemCatalogs
 {
-    /// <summary>WHY 16 MiB: Dell's index CAB was 0.45 MB and a model's catalog CAB 0.25 MB (2026-12-01).</summary>
+    /// <summary>
+    /// WHY 16 MiB: Dell's index CAB was 0.45 MB and a model's catalog CAB 0.25 MB, HP's platform list CAB 0.05 MB and a
+    /// reference CAB 0.06 MB (2026-12-01).
+    /// </summary>
     private const long MaxCatalogBytes = 16L << 20;
 
     private static readonly TimeSpan _catalogTimeout = TimeSpan.FromMinutes(3);
 
-    /// <summary>True for a source whose packages come straight from its catalog (<see cref="DriverCandidate.Download"/>).</summary>
-    public static bool IsOemSource(string source) => source == DellCatalog.SourceName;
+    /// <summary>The catalog source for this PC, or null when it isn't from a maker DriverLift reads (or SMBIOS lacks the model key).</summary>
+    public static string? SourceFor(SystemInfo system) => OemMachine.From(system)?.Vendor switch
+    {
+        OemVendor.Dell => DellCatalog.SourceName,
+        OemVendor.Hp => HpCatalog.SourceName,
+        _ => null,
+    };
 
     /// <summary>Hosts a source's packages may be downloaded from (every redirect hop included).</summary>
     internal static IReadOnlySet<string> Hosts(string source) => source switch
     {
         DellCatalog.SourceName => DellCatalog.Hosts,
+        HpCatalog.SourceName => HpCatalog.Hosts,
         _ => throw new ArgumentOutOfRangeException(nameof(source), source, "Not a PC maker's catalog."),
     };
 
@@ -41,6 +50,7 @@ public static class OemCatalogs
     internal static IReadOnlyList<ExpectedSigner> PackageSigners(string source) => source switch
     {
         DellCatalog.SourceName => [ExpectedSigner.Dell, ExpectedSigner.DellLegacy],
+        HpCatalog.SourceName => [ExpectedSigner.Hp],
         _ => throw new ArgumentOutOfRangeException(nameof(source), source, "Not a PC maker's catalog."),
     };
 
@@ -48,79 +58,117 @@ public static class OemCatalogs
     /// The catalog of this PC's model, or null when the PC isn't from a maker DriverLift reads (or SMBIOS lacks the model
     /// key) or the maker lists no catalog for the model.
     /// </summary>
-    /// <param name="system">The PC the dump describes (a saved dump from another PC works too: the catalog is public).</param>
+    /// <param name="system">The PC the dump describes (a saved dump from another PC works too: the catalogs are public).</param>
     /// <exception cref="SourceException">The catalog couldn't be fetched, wasn't signed as expected, or can't be read.</exception>
     public static async Task<OemCatalog?> LoadAsync(SystemInfo system, TargetPlatform platform, Action<string>? log, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(system);
         ArgumentNullException.ThrowIfNull(platform);
-        if (OemMachine.From(system) is not { Vendor: OemVendor.Dell } machine)
+        if (OemMachine.From(system) is not { } machine || SourceFor(system) is not { } source)
         {
             return null;
         }
 
-        // WHY admin-only when elevated: the update that follows in the same process installs what this catalog names,
-        // so nothing else may swap the unpacked XML between the signature check and reading it.
-        var work = Elevation.IsElevated() ? SecureDirectory.CreateUnique("work") : Directory.CreateTempSubdirectory("driverlift-");
+        DirectoryInfo? work = null;
         try
         {
-            using var downloader = new PackageDownloader(DellCatalog.Hosts, maxBytes: MaxCatalogBytes, totalTimeout: _catalogTimeout);
-
-            // WHY no hash for the index: nothing names one; its Authenticode signature is checked instead.
-            var indexDownload = new PackageDownload(DellCatalog.IndexUri, "CatalogIndexPC.cab", null, null) { SignerOnly = true };
-            log?.Invoke($"{DellCatalog.SourceName}: fetching {DellCatalog.IndexUri}");
-            DellPlatformCatalog? platformCatalog;
-            using (var index = await FetchXmlAsync(downloader, indexDownload, work.FullName, "index", ct).ConfigureAwait(false))
-            {
-                platformCatalog = DellCatalog.FindPlatform(index, machine.Id);
-            }
-
-            if (platformCatalog is null)
-            {
-                log?.Invoke($"{DellCatalog.SourceName}: no catalog for system {machine.Id}");
-                return null;
-            }
-
-            log?.Invoke($"{DellCatalog.SourceName}: fetching {platformCatalog.Download.Url} ({platformCatalog.Model})");
-            using var model = await FetchXmlAsync(downloader, platformCatalog.Download, work.FullName, "model", ct).ConfigureAwait(false);
-            var candidates = DellCatalog.Candidates(model, machine.Id, platform);
-            log?.Invoke($"{DellCatalog.SourceName}: {candidates.Count} driver entries for {platformCatalog.Model}");
-            return new OemCatalog(DellCatalog.SourceName, platformCatalog.Model, candidates);
+            // WHY admin-only when elevated: the update that follows in the same process installs what this catalog
+            // names, so nothing else may swap the unpacked XML between the signature check and reading it.
+            work = Elevation.IsElevated() ? SecureDirectory.CreateUnique("work") : Directory.CreateTempSubdirectory("driverlift-");
+            using var downloader = new PackageDownloader(Hosts(source), maxBytes: MaxCatalogBytes, totalTimeout: _catalogTimeout);
+            var fetch = new Fetcher(downloader, work.FullName, source, log);
+            return machine.Vendor == OemVendor.Dell
+                ? await LoadDellAsync(fetch, machine.Id, platform, ct).ConfigureAwait(false)
+                : await LoadHpAsync(fetch, machine.Id, system, platform, ct).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is PackageDownloadException or PackageVerificationException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is not (SourceException or OperationCanceledException))
         {
-            throw new SourceException($"{DellCatalog.SourceName} catalog: {ex.Message}", ex);
+            // WHY every exception: the maker's catalog is one source among several; whatever goes wrong with it (a
+            // work folder that can't be made, a signature API error) becomes a note, never a failed check.
+            throw new SourceException(ex.Message, ex);
         }
         finally
         {
             try
             {
-                work.Delete(recursive: true);
+                work?.Delete(recursive: true);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                log?.Invoke($"Could not delete {work.FullName}: {ex.Message}");
+                log?.Invoke($"Could not delete {work!.FullName}: {ex.Message}");
             }
         }
     }
 
-    /// <summary>
-    /// Downloads a catalog CAB, checks its Dell signature, unpacks its one file and opens it for reading. The returned
-    /// stream holds the file open without sharing write access, so it can't change while it is read.
-    /// </summary>
-    private static async Task<FileStream> FetchXmlAsync(PackageDownloader downloader, PackageDownload download, string work, string name, CancellationToken ct)
+    private static async Task<OemCatalog?> LoadDellAsync(Fetcher fetch, string systemId, TargetPlatform platform, CancellationToken ct)
     {
-        string dir = Directory.CreateDirectory(Path.Combine(work, name)).FullName;
-        string cab = await downloader.DownloadAsync(download, dir, ct).ConfigureAwait(false);
-        using (var held = new FileStream(cab, FileMode.Open, FileAccess.Read, FileShare.Read))
+        // WHY no hash for the index: nothing names one; its Authenticode signature is checked instead.
+        var indexDownload = new PackageDownload(DellCatalog.IndexUri, "CatalogIndexPC.cab", null, null) { SignerOnly = true };
+        DellPlatformCatalog? platformCatalog;
+        using (var index = await fetch.XmlAsync(indexDownload, "index", ExpectedSigner.Dell, ct).ConfigureAwait(false))
         {
+            platformCatalog = DellCatalog.FindPlatform(index, systemId);
+        }
+
+        if (platformCatalog is null)
+        {
+            fetch.Log($"no catalog for system {systemId}");
+            return null;
+        }
+
+        using var model = await fetch.XmlAsync(platformCatalog.Download, "model", ExpectedSigner.Dell, ct).ConfigureAwait(false);
+        var candidates = DellCatalog.Candidates(model, systemId, platform);
+        fetch.Log($"{candidates.Count} driver entries for {platformCatalog.Model}");
+        return new OemCatalog(DellCatalog.SourceName, platformCatalog.Model, candidates);
+    }
+
+    private static async Task<OemCatalog?> LoadHpAsync(Fetcher fetch, string boardId, SystemInfo system, TargetPlatform platform, CancellationToken ct)
+    {
+        // WHY no hashes: HP names none for its reference files; their Authenticode signature is checked instead.
+        var listDownload = new PackageDownload(HpCatalog.PlatformListUri, "platformList.cab", null, null) { SignerOnly = true };
+        HpReference? reference;
+        using (var list = await fetch.XmlAsync(listDownload, "list", ExpectedSigner.Hp, ct).ConfigureAwait(false))
+        {
+            reference = HpCatalog.Reference(list, boardId, platform);
+        }
+
+        if (reference is null)
+        {
+            fetch.Log($"no reference file for board {boardId} on this Windows version");
+            return null;
+        }
+
+        var referenceDownload = new PackageDownload(reference.Uri, Path.GetFileName(reference.Uri.AbsolutePath), null, null) { SignerOnly = true };
+        using var xml = await fetch.XmlAsync(referenceDownload, "model", ExpectedSigner.Hp, ct).ConfigureAwait(false);
+        var candidates = HpCatalog.Candidates(xml, platform, reference.Build);
+
+        // WHY the SMBIOS product name: one HP board serves several models, and the reference file lists them all.
+        string model = system.SystemProductName is { Length: > 0 } name ? name : $"board {boardId}";
+        fetch.Log($"{candidates.Count} driver entries for {model}");
+        return new OemCatalog(HpCatalog.SourceName, model, candidates);
+    }
+
+    private sealed class Fetcher(PackageDownloader downloader, string work, string source, Action<string>? log)
+    {
+        public void Log(string message) => log?.Invoke($"{source}: {message}");
+
+        /// <summary>
+        /// Downloads a catalog CAB, checks its signature, unpacks its one file and opens it for reading. The returned
+        /// stream holds the file open without sharing write access, so it can't change while it is read.
+        /// </summary>
+        public async Task<FileStream> XmlAsync(PackageDownload download, string name, ExpectedSigner signer, CancellationToken ct)
+        {
+            Log($"fetching {download.Url}");
+            string dir = Directory.CreateDirectory(Path.Combine(work, name)).FullName;
+            string cab = await downloader.DownloadAsync(download, dir, ct).ConfigureAwait(false);
+            using var held = new FileStream(cab, FileMode.Open, FileAccess.Read, FileShare.Read);
             var check = SignatureVerifier.VerifyFile(cab);
             if (!check.IsTrusted)
             {
                 throw new PackageVerificationException($"{download.FileName}: {check.Describe()}");
             }
 
-            if (ExpectedSigner.Dell.Mismatch(check.Chain) is { } mismatch)
+            if (signer.Mismatch(check.Chain) is { } mismatch)
             {
                 throw new PackageVerificationException($"{download.FileName}: {mismatch}");
             }

@@ -7,7 +7,7 @@ using DriverLift.Windows.Trust;
 namespace DriverLift.Engine;
 
 /// <summary>
-/// A PC maker's driver package (a Dell Update Package so far), used without running it: the package's own installer
+/// A PC maker's driver package (a Dell Update Package or an HP SoftPaq), used without running it: the package's own installer
 /// and the catalog's install command never run. The archive inside the verified, maker-signed EXE is unpacked into
 /// the admin-only work folder, and the INF for the device goes in the Windows PnP way, like any other driver update.
 /// </summary>
@@ -22,9 +22,8 @@ internal static class OemPackage
     /// <summary>
     /// Verifies the downloaded package and picks the INF for <paramref name="device"/> as a fresh scan sees it. Null
     /// with <paramref name="notAnUpdate"/> set when the package has no driver for the device that ranks above the
-    /// installed one (the INF decides, not the catalog).
+    /// installed one (the INF decides, not the catalog), or no INF in the package names the device at all.
     /// </summary>
-    /// <param name="scan">The fresh scan <paramref name="device"/> comes from.</param>
     /// <exception cref="PackageVerificationException">The package can't be used; the message says why.</exception>
     /// <exception cref="IOException">Unpacking failed for a local reason (e.g. the disk is full).</exception>
     /// <exception cref="UnauthorizedAccessException">Writing the unpacked files was denied.</exception>
@@ -63,7 +62,14 @@ internal static class OemPackage
         // package itself says is an update for the device as it is now.
         if (PackageCheck.ChooseUpdate(infs, files, device, offer.Candidate, platform, out string? reason, out bool noUpdate) is not { } choice)
         {
-            notAnUpdate = noUpdate ? reason : throw new PackageVerificationException(reason!);
+            // WHY not a failure when no INF names the device: makers list devices their own setup handles outside
+            // PnP (HP's Intel TXT SoftPaq is listed for ACPI\INTC1025, its INF names only ACPI\INT_TGL_SINIT). Nothing
+            // is wrong with the package; DriverLift just can't install that one, as it never runs the maker's setup.
+            var ids = DriverRanker.UsableIds(device);
+            bool named = infs.Any(i => i.HardwareIds.Any(id => ids.Contains(id, StringComparer.OrdinalIgnoreCase)));
+            notAnUpdate = noUpdate ? reason
+                : !named ? $"{source}'s package has no Windows driver file (INF) for this device; {source}'s own setup installs it, and DriverLift doesn't run that"
+                : throw new PackageVerificationException(reason!);
             return null;
         }
 

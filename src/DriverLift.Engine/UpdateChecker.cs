@@ -167,7 +167,7 @@ public static class UpdateChecker
     }
 
     /// <summary>
-    /// The PC maker's catalog for this model (Dell so far). A failure is a note, not a device error: the other sources
+    /// The PC maker's catalog for this model (Dell and HP so far). A failure is a note, not a device error: the other sources
     /// still checked every device.
     /// </summary>
     private static async Task AskOemCatalogAsync(
@@ -180,12 +180,12 @@ public static class UpdateChecker
         Action<string>? log,
         CancellationToken ct)
     {
-        if (OemMachine.From(system) is not { Vendor: OemVendor.Dell })
+        if (OemCatalogs.SourceFor(system) is not { } source)
         {
             return;
         }
 
-        progress?.Report(new OemCatalogStarted(DellCatalog.SourceName));
+        progress?.Report(new OemCatalogStarted(source));
         OemCatalog? catalog;
         try
         {
@@ -193,15 +193,15 @@ public static class UpdateChecker
         }
         catch (SourceException ex)
         {
-            notes.Add($"{DellCatalog.SourceName} failed: {ex.Message}");
-            progress?.Report(new OemCatalogFailed(DellCatalog.SourceName, ex.Message));
+            notes.Add($"{source} failed: {ex.Message}");
+            progress?.Report(new OemCatalogFailed(source, ex.Message));
             return;
         }
 
-        progress?.Report(new OemCatalogFinished(DellCatalog.SourceName, catalog?.Model));
+        progress?.Report(new OemCatalogFinished(source, catalog?.Model));
         if (catalog is null)
         {
-            notes.Add($"{DellCatalog.SourceName} lists no driver catalog for this model.");
+            notes.Add($"{source} lists no driver catalog for this model.");
             return;
         }
 
@@ -229,8 +229,14 @@ public static class UpdateChecker
         Action<string>? log,
         CancellationToken ct)
     {
-        var queue = MicrosoftUpdateCatalogSource.BudgetOrder(devices.Where(d =>
-            DriverRanker.Check(d, platform, candidates[d]).Status != UpdateStatus.UpdateAvailable));
+        // WHY a PC maker's offer doesn't take a device out: it is provisional. At install the package's own INF decides,
+        // and if it isn't an update for this device variant, a catalog driver must still have been found. Those
+        // devices go last, as their maker's offer is usually right.
+        bool HasUpdate(Device d, Func<DriverCandidate, bool> which) =>
+            DriverRanker.Check(d, platform, [.. candidates[d].Where(which)]).Status == UpdateStatus.UpdateAvailable;
+        var queue = MicrosoftUpdateCatalogSource.BudgetOrder(devices.Where(d => !HasUpdate(d, c => c.Download is null)))
+            .OrderBy(d => HasUpdate(d, _ => true))
+            .ToList();
         if (queue.Count == 0)
         {
             return;
@@ -261,6 +267,11 @@ public static class UpdateChecker
                 log?.Invoke(ex.Message);
                 notChecked.UnionWith(queue.Skip(i));
                 break;
+            }
+            catch (SourceException ex) when (HasUpdate(device, _ => true))
+            {
+                // The maker's offer still stands; an error would hide it.
+                log?.Invoke($"Catalog failed for {device.DisplayName}: {ex.Message}");
             }
             catch (SourceException ex)
             {
