@@ -70,32 +70,9 @@ internal static class AmdDriverInstall
             throw new PackageVerificationException(mismatch);
         }
 
-        // WHY these and not every INF unpacked: Windows imports the chosen INF and the packages its CopyINF lines
-        // name (Crash Defender, Controller Emulation, OpenCL and others), so each of those must be Microsoft-signed;
-        // an INF nothing names (another architecture, a leftover) never reaches Windows and must not block the update.
-        // A CopyINF name with no file in the package is skipped: Windows can't import what isn't there (the 26.11.2
-        // display INF names amduw23e.inf, which the package doesn't have).
-        var byPath = infs.ToDictionary(i => i.RelativePath, StringComparer.OrdinalIgnoreCase);
-        var present = new HashSet<string>(files.Select(f => f.Replace('/', '\\')), StringComparer.OrdinalIgnoreCase);
-        List<PackageInf> needed = [display.Inf];
-        foreach (string copied in CopiedInfs(display.Inf).Where(present.Contains))
-        {
-            needed.Add(byPath.TryGetValue(copied, out var inf)
-                ? inf
-                : throw new PackageVerificationException($"{copied}, named by {display.Inf.RelativePath}: {unreadable.GetValueOrDefault(copied, "can't be read")}"));
-        }
-
-        foreach (var inf in needed)
-        {
-            ct.ThrowIfCancellationRequested();
-            if (inf != display.Inf && CopiedInfs(inf).Count > 0)
-            {
-                // WHY refuse instead of following: Windows would import those too; 26.11.2's helpers name none.
-                throw new PackageVerificationException($"{inf.RelativePath} brings further driver packages");
-            }
-
-            PackageVerifier.VerifyCoverage(packageDirectory, inf, ExpectedSigner.MicrosoftWhql);
-        }
+        // The display INF's CopyINF lines bring Crash Defender, Controller Emulation, OpenCL and others: each of
+        // those must be Microsoft-signed too (26.11.2's helpers name no further packages).
+        PackageVerifier.VerifyImported(packageDirectory, display.Inf, infs, files, unreadable, ExpectedSigner.MicrosoftWhql, ct);
 
         var audioInfs = InFolder(infs, AmdDriverPackage.AudioFolder);
         var audio = new List<AmdTarget>();
@@ -109,7 +86,7 @@ internal static class AmdDriverInstall
                     continue;
                 }
 
-                if (CopiedInfs(choice.Inf).Count > 0)
+                if (PackageVerifier.CopiedInfs(choice.Inf).Count > 0)
                 {
                     // WHY refuse: the audio INF's own helpers would need the same checks; 26.11.2's has none.
                     throw new PackageVerificationException($"HDMI audio driver: {choice.Inf.RelativePath} brings other driver packages");
@@ -215,18 +192,6 @@ internal static class AmdDriverInstall
         }
 
         return choice;
-    }
-
-    private static IReadOnlyList<string> CopiedInfs(PackageInf inf)
-    {
-        try
-        {
-            return inf.CopiedInfs();
-        }
-        catch (InfFormatException ex)
-        {
-            throw new PackageVerificationException($"{inf.RelativePath}: {ex.Message}", ex);
-        }
     }
 
     private static VerifiedPackage Verified(PackageChoice choice, string packageDirectory) =>

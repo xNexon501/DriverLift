@@ -73,12 +73,13 @@ public static class PackageVerifier
     /// the install needs, which the caller decides.
     /// </summary>
     /// <exception cref="PackageVerificationException">No INF, or too many.</exception>
-    public static IReadOnlyList<PackageInf> ReadInfs(string packageDirectory, IEnumerable<string> files, TargetPlatform platform, out IReadOnlyDictionary<string, string> unreadable)
+    /// <param name="maxInfs">More INFs than this refuse the package; the default fits catalog and GPU vendor packages.</param>
+    public static IReadOnlyList<PackageInf> ReadInfs(string packageDirectory, IEnumerable<string> files, TargetPlatform platform, out IReadOnlyDictionary<string, string> unreadable, int maxInfs = MaxInfs)
     {
         ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(platform);
         var infNames = files.Where(f => f.EndsWith(".inf", StringComparison.OrdinalIgnoreCase)).ToList();
-        if (infNames.Count is 0 or > MaxInfs)
+        if (infNames.Count == 0 || infNames.Count > maxInfs)
         {
             throw new PackageVerificationException($"The package has {infNames.Count} INF files.");
         }
@@ -99,6 +100,68 @@ public static class PackageVerifier
 
         unreadable = failed;
         return infs;
+    }
+
+    /// <summary>
+    /// Checks every INF Windows imports when <paramref name="chosen"/> is installed: the INF itself and the driver
+    /// packages its CopyINF lines name, each covered by a catalog from <paramref name="signer"/>. WHY these and not
+    /// every INF in the package: an INF nothing names (another architecture, a leftover) never reaches Windows and must
+    /// not block the update. A CopyINF name with no file in the package is skipped: Windows can't import what isn't
+    /// there (AMD's 26.11.2 display INF names amduw23e.inf, which the package doesn't have).
+    /// </summary>
+    /// <param name="infs">The package's readable INFs (<see cref="ReadInfs"/>).</param>
+    /// <param name="files">Every file of the package, relative to <paramref name="packageDirectory"/>.</param>
+    /// <param name="unreadable">The INFs <see cref="ReadInfs"/> couldn't read, with the reason.</param>
+    /// <exception cref="PackageVerificationException">A named INF can't be read, names further packages itself, or isn't covered.</exception>
+    public static void VerifyImported(
+        string packageDirectory,
+        PackageInf chosen,
+        IReadOnlyList<PackageInf> infs,
+        IReadOnlyCollection<string> files,
+        IReadOnlyDictionary<string, string> unreadable,
+        ExpectedSigner signer,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(chosen);
+        ArgumentNullException.ThrowIfNull(infs);
+        ArgumentNullException.ThrowIfNull(files);
+        ArgumentNullException.ThrowIfNull(unreadable);
+        var byPath = infs.ToDictionary(i => i.RelativePath, StringComparer.OrdinalIgnoreCase);
+        var present = new HashSet<string>(files.Select(f => f.Replace('/', '\\')), StringComparer.OrdinalIgnoreCase);
+        List<PackageInf> needed = [chosen];
+        foreach (string copied in CopiedInfs(chosen).Where(present.Contains))
+        {
+            needed.Add(byPath.TryGetValue(copied, out var inf)
+                ? inf
+                : throw new PackageVerificationException($"{copied}, named by {chosen.RelativePath}: {unreadable.GetValueOrDefault(copied, "can't be read")}"));
+        }
+
+        foreach (var inf in needed)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (inf != chosen && CopiedInfs(inf).Count > 0)
+            {
+                // WHY refuse instead of following: Windows would import those too, unchecked.
+                throw new PackageVerificationException($"{inf.RelativePath} brings further driver packages");
+            }
+
+            VerifyCoverage(packageDirectory, inf, signer);
+        }
+    }
+
+    /// <summary>The package paths an INF's CopyINF lines name.</summary>
+    /// <exception cref="PackageVerificationException">A CopyINF line can't be read.</exception>
+    public static IReadOnlyList<string> CopiedInfs(PackageInf inf)
+    {
+        ArgumentNullException.ThrowIfNull(inf);
+        try
+        {
+            return inf.CopiedInfs();
+        }
+        catch (InfFormatException ex)
+        {
+            throw new PackageVerificationException($"{inf.RelativePath}: {ex.Message}", ex);
+        }
     }
 
     /// <summary>
