@@ -301,6 +301,21 @@ public class PackageCheckTests
     }
 
     [Fact]
+    public void ChooseUpdate_ExtensionInfForTheSameDevice_IsNotASecondCandidate()
+    {
+        string extension = Inf()
+            .Replace("Class       = Net", "Class       = Extension", StringComparison.Ordinal)
+            .Replace("{4d36e972-e325-11ce-bfc1-08002be10318}", "{e2f84ce7-8efa-411c-aa69-97454ca4cb57}", StringComparison.Ordinal);
+
+        string[] files = ["base\\netwtw.inf", "base\\netwtw.cat", "base\\drivers\\Netwtw.sys", "base\\drivers\\fw\\Netwtw.dat", "ext\\netwtw.inf"];
+
+        var choice = ChooseUpdate([Read(Inf(), "base\\netwtw.inf"), Read(extension, "ext\\netwtw.inf")], out string? reason, files);
+
+        Assert.Null(reason);
+        Assert.Equal("base\\netwtw.inf", choice?.Inf.RelativePath);
+    }
+
+    [Fact]
     public void ChooseUpdate_KeepsThePackageRules()
     {
         Assert.Null(ChooseUpdate([Read(Inf())], out string? reason, out bool notAnUpdate, ["netwtw.inf", "netwtw.cat", "drivers\\Netwtw.sys"]));

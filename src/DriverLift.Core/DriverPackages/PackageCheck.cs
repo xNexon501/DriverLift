@@ -66,6 +66,15 @@ public static class PackageCheck
     /// less specific match); false when null comes from the package itself or from this system (no usable INF,
     /// Windows build, architecture).
     /// </param>
+    /// <summary>
+    /// The class of extension INFs (Microsoft Learn, "Using an Extension INF File"). WHY left out when choosing: Windows
+    /// installs an extension INF on top of the device's driver, never as it, so it is no second candidate for the
+    /// device (HP's SoftPaqs ship one next to the base INF, for the same hardware ID).
+    /// </summary>
+    private static readonly Guid _extensionClass = new("e2f84ce7-8efa-411c-aa69-97454ca4cb57");
+
+    private static bool IsExtension(DriverInf inf) => inf.ClassGuid == _extensionClass;
+
     public static PackageChoice? ChooseUpdate(
         IReadOnlyList<PackageInf> infs,
         IReadOnlyCollection<string> packageFiles,
@@ -86,7 +95,7 @@ public static class PackageCheck
         RejectedCandidate? rejected = null;
         RejectedCandidate? ranked = null;
         bool systemMismatch = false;
-        foreach (var inf in infs.Where(i => i.Inf.HasValidSignature))
+        foreach (var inf in infs.Where(i => i.Inf.HasValidSignature && !IsExtension(i.Inf)))
         {
             if (inf.AsCandidate(template, platform) is not { } candidate)
             {
