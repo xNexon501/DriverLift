@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ManifestIndex baseLocation="downloads.dell.com" creationDateTime="2026-12-01T04:43:11-06:00" version="2026.12.01" baseLocationAccessProtocols="HTTPS" schemaVersion="3.0" xmlns="openmanage/cm/dm">
+  <GroupManifest type="MTPDK" id="83d98829-32df-47bd-86a8-175c285061ae" latest="dd0698b3-0dbb-48c7-b974-76110d6ccf2c" eol="false" BKCCompliance="false" creationDateTime="2026-12-01T04:43:12-06:00">
+    <Display lang="en"><![CDATA[ PDK Catalog for Inspiron Desktop INSPIRON 24-5488]]></Display>
+    <SupportedSystems>
+      <Brand key="26" prefix="INSDT">
+        <Display lang="en"><![CDATA[Inspiron Desktop]]></Display>
+        <Model systemID="07E8" systemIDType="BIOS">
+          <Display lang="en"><![CDATA[INSPIRON 24-5488]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ManifestInformation id="dd0698b3-0dbb-48c7-b974-76110d6ccf2c" releaseID="6MDHD" creationDateTime="2026-08-30T04:46:07-05:00" version="2026.08.30" path="FOLDER14968537M/1/Inspiron_Desktop_07E8.cab" size="77944" inventoryCollectorType="COMPACT">
+      <Cryptography>
+        <Hash algorithm="MD5">5b7b116e48c820201edda11218959f74</Hash>
+        <Hash algorithm="SHA1">96123cdad014e1340d02cb2271eb377d36b4e268</Hash>
+        <Hash algorithm="SHA256">3df43f605b91e22a763a61a369353ac074910129c1580a1ea0d982125f13d3d8</Hash>
+      </Cryptography>
+      <Display lang="en"><![CDATA[ PDK Catalog for Inspiron Desktop INSPIRON 24-5488]]></Display>
+    </ManifestInformation>
+  </GroupManifest>
+  <GroupManifest type="MTPDK" id="d235c03b-c897-4e1f-9e23-082b395cd8a5" latest="360b4da8-54e6-4ed0-9ab7-5fde00ad8677" eol="false" BKCCompliance="true" creationDateTime="2026-12-01T05:19:33-06:00">
+    <Display lang="en"><![CDATA[ PDK Catalog for XPS Notebook XPS 13 9340]]></Display>
+    <SupportedSystems>
+      <Brand key="53" prefix="XPSNOTEBOOK">
+        <Display lang="en"><![CDATA[XPS Notebook]]></Display>
+        <Model systemID="0C87" systemIDType="BIOS">
+          <Display lang="en"><![CDATA[XPS 13 9340]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ManifestInformation id="360b4da8-54e6-4ed0-9ab7-5fde00ad8677" releaseID="8TRTT" creationDateTime="2026-11-29T04:08:12-06:00" version="2026.11.29" path="FOLDER15293948M/1/XPS_Notebook_0C87.cab" size="246542" inventoryCollectorType="COMPACT">
+      <Cryptography>
+        <Hash algorithm="MD5">d2ab1dccadf24f504654a99a951770ac</Hash>
+        <Hash algorithm="SHA1">867fae7ea0d4488991ae24e6d42948b1e7671be4</Hash>
+        <Hash algorithm="SHA256">f5643907e2577a1f52642ef92f3ed822f96bddea53803d33dcc49980c6bb537d</Hash>
+      </Cryptography>
+      <Display lang="en"><![CDATA[ PDK Catalog for XPS Notebook XPS 13 9340]]></Display>
+    </ManifestInformation>
+  </GroupManifest>
+  <GroupManifest type="MTPDK" id="b8b1ba3a-7d5b-4cc9-8057-db42d769c360" latest="b0d6ad52-8e99-455c-9e61-ea585a519f92" eol="false" BKCCompliance="true" creationDateTime="2026-12-01T05:20:26-06:00">
+    <Display lang="en"><![CDATA[ PDK Catalog for Optiplex OptiPlex AIO 7420]]></Display>
+    <SupportedSystems>
+      <Brand key="33" prefix="OP">
+        <Display lang="en"><![CDATA[Optiplex]]></Display>
+        <Model systemID="0C88" systemIDType="BIOS">
+          <Display lang="en"><![CDATA[OptiPlex AIO 7420]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ManifestInformation id="b0d6ad52-8e99-455c-9e61-ea585a519f92" releaseID="8TRTT" creationDateTime="2026-11-29T04:13:17-06:00" version="2026.11.29" path="FOLDER15293948M/1/Optiplex_0C88.cab" size="424486" inventoryCollectorType="COMPACT">
+      <Cryptography>
+        <Hash algorithm="MD5">83261f24c922f00aafe6719210ceb5f4</Hash>
+        <Hash algorithm="SHA1">249bd98671e0936f33202b19e19333e7dde40dc9</Hash>
+        <Hash algorithm="SHA256">fe3649a0259774a584b62170c6b28ff48faa6f69fa30be9bbebe5f16526a6f72</Hash>
+      </Cryptography>
+      <Display lang="en"><![CDATA[ PDK Catalog for Optiplex OptiPlex AIO 7420]]></Display>
+    </ManifestInformation>
+  </GroupManifest>
+</ManifestIndex>

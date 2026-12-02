@@ -1,0 +1,941 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest baseLocation="downloads.dell.com" dateTime="2026-11-29T04:08:12-06:00" identifier="360b4da8-54e6-4ed0-9ab7-5fde00ad8677" releaseID="D0T8G" version="2026.11.29" xmlns="openmanage/cm/dm">
+  <SoftwareComponent schemaVersion="3.0" releaseID="W1RMW" releaseDate="June 04, 2021" vendorVersion="4.2.1" dellVersion="A00" packageType="LWXP" path="FOLDER07414802M/3/Dell-Command-Update-Application-for-Windows-10_W1RMW_WIN_4.2.1_A00_02.EXE" packageID="W1RMW" dateTime="2021-05-07T07:00:27-05:00" size="31377720" identifier="c5505903-d0a1-4d0e-acc8-b996299aebf5">
+    <Name>
+      <Display lang="en"><![CDATA[Dell Command | Update Application for Windows 10]]></Display>
+    </Name>
+    <ComponentType value="APAC">
+      <Display lang="en"><![CDATA[Application]]></Display>
+    </ComponentType>
+    <Description>
+      <Display lang="en"><![CDATA[This Universal Windows Platform (UWP) package contains the Dell Command Update for systems running the Windows 10 build 14393 (Redstone 1) or later. Dell Command Update is a stand-alone application for client systems, that provides updates for system software that is released by Dell. This application simplifies the BIOS, firmware, driver, and application update experience for Dell client hardware.]]></Display>
+    </Description>
+    <Category value="SM">
+      <Display lang="en"><![CDATA[Systems Management]]></Display>
+    </Category>
+    <SupportedDevices>
+      <Device componentID="107174" embedded="false">
+        <Display><![CDATA[Dell Command | Update]]></Display>
+      </Device>
+    </SupportedDevices>
+    <SupportedSystems>
+      <Brand key="53" prefix="XPSNOTEBOOK">
+        <Display lang="en"><![CDATA[XPS Notebook]]></Display>
+        <Model systemID="0C87">
+          <Display lang="en"><![CDATA[XPS 13 9340]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="W21H4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W10H2" osVendor="Microsoft" osArch="x86" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 32-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="IOT01" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W21P4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W10P2" osVendor="Microsoft" osArch="x86" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 32-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W10H4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W10P4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="IOTL3" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="WEL16" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <ImportantInfo URL="https://www.dell.com/support/home/us/en/19/Drivers/DriversDetails?driverId=W1RMW">
+      <Display lang="en"><![CDATA[NA]]></Display>
+    </ImportantInfo>
+    <Criticality value="1">
+      <Display lang="en"><![CDATA[Recommended]]></Display>
+    </Criticality>
+    <Cryptography>
+      <Hash algorithm="MD5">f564e7d5bae7c7c50c29e40cd79566cc</Hash>
+      <Hash algorithm="SHA256">5de3acd5078ea7039413874226f95e57309123d3e88660b6ff9d0c7a7ef3c50b</Hash>
+      <Hash algorithm="SHA1">623ecc813b6ca1f9fb4b547bb187d85793735789</Hash>
+    </Cryptography>
+    <SharedModules>
+      <SharedModule moduleID="107714" />
+    </SharedModules>
+  </SoftwareComponent>
+  <SoftwareComponent schemaVersion="3.0" releaseID="7366F" releaseDate="October 17, 2022" vendorVersion="6.3.9600.2330" dellVersion="A21" packageType="LWXP" path="FOLDER08974766M/6/Realtek-USB-Audio-DCH-Driver_7366F_WIN_6.3.9600.2330_A21_05.EXE" packageID="7366F" dateTime="2022-07-25T14:12:44-05:00" size="27678456" identifier="df5dc089-1ebd-4e3a-99f0-0c09b9909e22" baseBuildNumber="0">
+    <Name>
+      <Display lang="en"><![CDATA[Realtek USB Audio DCH Driver]]></Display>
+    </Name>
+    <ComponentType value="DRVR">
+      <Display lang="en"><![CDATA[Driver]]></Display>
+    </ComponentType>
+    <Description>
+      <Display lang="en"><![CDATA[This package contains the DCH driver for the Realtek ALC3263 USB audio codec. Audio driver is the software that helps your operating system to communicate with audio devices such as internal sound cards, speakers, headsets, and microphone.]]></Display>
+    </Description>
+    <Category value="DK">
+      <Display lang="en"><![CDATA[Docks/Stands]]></Display>
+    </Category>
+    <SupportedDCHDevices>
+      <Device componentID="103620" guid="21ec455c-2f0f-4d30-b46b-00cdbfa6a5e2" infType="base" componentType="DRVR" version="6.3.9600.2330">
+        <Generic>USB\VID_0BDA&amp;PID_4001&amp;REV_0001&amp;MI_00</Generic>
+        <Generic>USB\VID_0BDA&amp;PID_4008&amp;REV_0001&amp;MI_00</Generic>
+        <Generic>USB\VID_0BDA&amp;PID_400E&amp;REV_0001&amp;MI_00</Generic>
+        <Generic>USB\VID_0BDA&amp;PID_4014&amp;REV_0001&amp;MI_00</Generic>
+        <Generic>USB\VID_0BDA&amp;PID_4016&amp;REV_0001&amp;MI_00</Generic>
+        <Generic>USB\VID_0BDA&amp;PID_402D&amp;REV_0001&amp;MI_00</Generic>
+        <Generic>USB\VID_0BDA&amp;PID_402E&amp;REV_0001&amp;MI_00</Generic>
+        <Generic>USB\VID_0BDA&amp;PID_4C63&amp;REV_0001&amp;MI_00</Generic>
+      </Device>
+    </SupportedDCHDevices>
+    <SupportedSystems>
+      <Brand key="53" prefix="XPSNOTEBOOK">
+        <Display lang="en"><![CDATA[XPS Notebook]]></Display>
+        <Model systemID="0C87">
+          <Display lang="en"><![CDATA[XPS 13 9340]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="W21H4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W21P4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W10H4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W10P4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="IOTL4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-bit LTSC2021]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="IOTL3" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <ImportantInfo URL="https://www.dell.com/support/home/us/en/19/Drivers/DriversDetails?driverId=7366F">
+      <Display lang="en"><![CDATA[NA]]></Display>
+    </ImportantInfo>
+    <Criticality value="1">
+      <Display lang="en"><![CDATA[Recommended]]></Display>
+    </Criticality>
+    <Cryptography>
+      <Hash algorithm="MD5">de59946587e36eb2a1c2630c774bb3a5</Hash>
+      <Hash algorithm="SHA256">b7cd218a544bf75bd5e560707acddd7584794d9036c206634c24d44a3f1f4bbb</Hash>
+      <Hash algorithm="SHA1">a477f1998f8102d4131d32992802ce6451af81eb</Hash>
+    </Cryptography>
+    <AppliesTo>
+      <DeviceInformation>Realtek USB Audio</DeviceInformation>
+    </AppliesTo>
+    <DeviceGroup>
+      <OperatingSystem osCode="Windows10" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0" buildNumber="0">
+        <Display lang="en"><![CDATA[Windows 10 x64-Bit]]></Display>
+      </OperatingSystem>
+      <Device>21ec455c-2f0f-4d30-b46b-00cdbfa6a5e2</Device>
+    </DeviceGroup>
+  </SoftwareComponent>
+  <SoftwareComponent schemaVersion="3.0" releaseID="0VGV6" releaseDate="October 27, 2023" vendorVersion="1.0.14.20" dellVersion="A04" packageType="LWXP" path="FOLDER10650939M/2/Dell-Universal-Dock-UD22-Firmware-Update-Utility_0VGV6_WIN_1.0.14.20_A04_01.EXE" packageID="0VGV6" dateTime="2023-08-16T05:26:51-05:00" size="89484360" identifier="fc87a020-b9b2-44f8-a6eb-88f6e22fcaaf">
+    <Name>
+      <Display lang="en"><![CDATA[Dell Universal Dock UD22 Firmware Update Utility]]></Display>
+    </Name>
+    <ComponentType value="FRMW">
+      <Display lang="en"><![CDATA[Firmware]]></Display>
+    </ComponentType>
+    <Description>
+      <Display lang="en"><![CDATA[This package contains the firmware update for Dell Universal Dock UD22. The dock firmware update package contains utility and firmware for updating the dock components. This update addresses the Dell Security Advisories (DSA). A security advisory is a statement when a security vulnerability impacts a product, and a remedy is available for the vulnerability.]]></Display>
+    </Description>
+    <Category value="DK">
+      <Display lang="en"><![CDATA[Docks/Stands]]></Display>
+    </Category>
+    <SupportedDevices>
+      <Device componentID="111910" embedded="false">
+        <Display><![CDATA[Dell Universal Dock (UD22) Firmware Update Utility]]></Display>
+      </Device>
+    </SupportedDevices>
+    <SupportedSystems>
+      <Brand key="53" prefix="XPSNOTEBOOK">
+        <Display lang="en"><![CDATA[XPS Notebook]]></Display>
+        <Model systemID="0C87">
+          <Display lang="en"><![CDATA[XPS 13 9340]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="W21P4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W10P2" osVendor="Microsoft" osArch="x86" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 32-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W10P4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <ImportantInfo URL="https://www.dell.com/support/home/us/en/19/Drivers/DriversDetails?driverId=0VGV6">
+      <Display lang="en"><![CDATA[NA]]></Display>
+    </ImportantInfo>
+    <Criticality value="2">
+      <Display lang="en"><![CDATA[Urgent]]></Display>
+    </Criticality>
+    <Cryptography>
+      <Hash algorithm="MD5">320e7ed7f8214b2ba8618a84f41b7aab</Hash>
+      <Hash algorithm="SHA256">245715c5980e4b345b5cadfe62acf7920518ce645ab678d9a654568fcd4c924f</Hash>
+      <Hash algorithm="SHA1">4cde943cc18f6d8b1d4b85525ba1762fda6bc3ed</Hash>
+    </Cryptography>
+  </SoftwareComponent>
+  <SoftwareComponent schemaVersion="3.0" releaseID="HRXRJ" releaseDate="February 19, 2024" vendorVersion="4.10.3.310" dellVersion="A00" packageType="LW64" path="FOLDER10862629M/1/Goodix-Fingerprint-Sensor-Driver_HRXRJ_WIN64_4.10.3.310_A00.EXE" packageID="HRXRJ" dateTime="2023-03-16T05:12:10-05:00" size="26601256" identifier="49908a4f-8d6a-46b3-9d2f-26cac1d0851b" baseBuildNumber="0">
+    <Name>
+      <Display lang="en"><![CDATA[Goodix Fingerprint Sensor Driver]]></Display>
+    </Name>
+    <ComponentType value="DRVR">
+      <Display lang="en"><![CDATA[Driver]]></Display>
+    </ComponentType>
+    <Description>
+      <Display lang="en"><![CDATA[This package contains the Goodix Fingerprint Sensor driver. The fingerprint sensor driver allows you to scan your fingerprint and authenticate your identity to access the system.]]></Display>
+    </Description>
+    <Category value="SY">
+      <Display lang="en"><![CDATA[Security]]></Display>
+    </Category>
+    <SupportedDCHDevices>
+      <Device componentID="110243" guid="657170c4-7d29-49d9-b188-666da2d22f72" infType="base" componentType="DRVR" version="3.4.310.310">
+        <Generic>USB\VID_27C6&amp;PID_6304</Generic>
+      </Device>
+      <Device componentID="110243" guid="a1f3d87b-5292-4877-9273-2cbe9715134a" infType="base" componentType="DRVR" version="3.4.340.310">
+        <Generic>USB\VID_27C6&amp;PID_634C</Generic>
+      </Device>
+      <Device componentID="110243" guid="bd9295ab-7d8f-4fd9-81d7-d41ca14dcb80" infType="base" componentType="DRVR" version="3.4.380.310">
+        <Generic>USB\VID_27C6&amp;PID_633C</Generic>
+      </Device>
+      <Device componentID="110243" guid="d2923f05-9fc9-4139-afa9-79c6cc44e6bb" infType="base" componentType="DRVR" version="3.4.38.260">
+        <Generic>USB\VID_27C6&amp;PID_63BC</Generic>
+      </Device>
+    </SupportedDCHDevices>
+    <SupportedSystems>
+      <Brand key="53" prefix="XPSNOTEBOOK">
+        <Display lang="en"><![CDATA[XPS Notebook]]></Display>
+        <Model systemID="0C87">
+          <Display lang="en"><![CDATA[XPS 13 9340]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="W21H4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W21P4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W10H4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W10P4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W11S5" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11 SE]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="IOTL4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-bit LTSC2021]]></Display>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <ImportantInfo URL="https://www.dell.com/support/home/us/en/19/Drivers/DriversDetails?driverId=HRXRJ">
+      <Display lang="en"><![CDATA[NA]]></Display>
+    </ImportantInfo>
+    <Criticality value="2">
+      <Display lang="en"><![CDATA[Urgent]]></Display>
+    </Criticality>
+    <Cryptography>
+      <Hash algorithm="MD5">3d314e74e042803adb66fdfde7f75be3</Hash>
+      <Hash algorithm="SHA256">03f211ebe6631ae3e85a60c2d6f49f4d647a56d202e2f8e1df5bad6c91021229</Hash>
+      <Hash algorithm="SHA1">83b100768a88fb4bbc7b24cf99bbb7681eb65868</Hash>
+    </Cryptography>
+    <AppliesTo>
+      <DeviceInformation>Fingerprint Sensor Driver</DeviceInformation>
+    </AppliesTo>
+    <DeviceGroup>
+      <OperatingSystem osCode="Windows10.0" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0" buildNumber="0">
+        <Display lang="en"><![CDATA[Windows 10 x64-Bit]]></Display>
+      </OperatingSystem>
+      <Device>657170c4-7d29-49d9-b188-666da2d22f72</Device>
+      <Device>a1f3d87b-5292-4877-9273-2cbe9715134a</Device>
+      <Device>bd9295ab-7d8f-4fd9-81d7-d41ca14dcb80</Device>
+      <Device>d2923f05-9fc9-4139-afa9-79c6cc44e6bb</Device>
+    </DeviceGroup>
+  </SoftwareComponent>
+  <SoftwareComponent schemaVersion="3.0" releaseID="N1RJR" releaseDate="June 07, 2024" vendorVersion="31.0.101.5382" dellVersion="A03" packageType="LW64" path="FOLDER11582115M/2/Intel-Graphics-Arc-Graphics-Driver-and-Intel-Graphics_N1RJR_WIN64_31.0.101.5382_A03.EXE" packageID="N1RJR" dateTime="2024-04-25T07:10:43-05:00" size="1074655184" identifier="6adbb990-5e17-4bec-854e-51e7c87781a2" baseBuildNumber="0">
+    <Name>
+      <Display lang="en"><![CDATA[Intel Graphics/Arc Graphics Driver and Intel Graphics Command Center Application]]></Display>
+    </Name>
+    <ComponentType value="DRVR">
+      <Display lang="en"><![CDATA[Driver]]></Display>
+    </ComponentType>
+    <Description>
+      <Display lang="en"><![CDATA[This package contains the Intel graphics and Arc graphics driver for the 14th generation Intel processors and the Intel Graphics Command Center application. A graphics or video driver is the software that enables communication between the graphics card and the operating system, games, and applications. Intel Graphics Command Center application allows you to interact with the system through graphical elements such as Windows, icons, and buttons.]]></Display>
+    </Description>
+    <Category value="VI">
+      <Display lang="en"><![CDATA[Video]]></Display>
+    </Category>
+    <SupportedDCHDevices>
+      <Device componentID="103292" guid="00c552c9-1731-42eb-919a-b118f81172f1" infType="component" componentType="DRVR" version="31.0.101.5382">
+        <Generic>SWC\101.5382_VEN8086_GFXUI_App_Yangra</Generic>
+        <Generic>SWC\101.5382_VEN8086_GFXUI_Yangra</Generic>
+      </Device>
+      <Device componentID="103292" guid="4d662856-fb37-45af-930b-02cf0514c305" infType="extension" componentType="DRVR" id="{f1b15347-1495-4211-a8fa-6436a5a272d6}" version="31.0.101.5382" />
+      <Device componentID="103292" guid="57f7ff94-4b51-46d5-970a-4a6f51d10079" infType="component" componentType="DRVR" version="31.0.101.5382">
+        <Generic>SWC\101.5382_VEN8086_IGCC</Generic>
+        <Generic>SWC\101.5382_VEN8086_IGCC_Service</Generic>
+      </Device>
+      <Device componentID="103292" guid="5b956e11-dc40-4595-bb1f-9ad417863824" infType="base" componentType="DRVR" version="31.0.101.5382">
+        <PCIInfo deviceID="A78A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4682" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7A0" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="9A60" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4C90" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="468B" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4680" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A78B" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7AA" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A788" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7AB" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7A8" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="9A49" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A782" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7DD5" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7DD5" vendorID="8086" subDeviceID="0C87" subVendorID="1028" />
+        <PCIInfo deviceID="7D40" vendorID="8086" subDeviceID="0C87" subVendorID="1028" />
+        <PCIInfo deviceID="46A8" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A780" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46A6" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A720" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7D45" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A721" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7AD" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46C3" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46D2" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4692" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46A3" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="9A40" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4C8B" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7D40" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46D0" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4688" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="9A70" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7D45" vendorID="8086" subDeviceID="0C87" subVendorID="1028" />
+        <PCIInfo deviceID="46B3" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7AC" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4C8A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7A9" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4690" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7A1" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4628" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7D55" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46AA" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46D1" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7D55" vendorID="8086" subDeviceID="0C87" subVendorID="1028" />
+        <PCIInfo deviceID="468A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4693" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="462A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="9A68" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4626" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="9A78" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103292" guid="642c4ea6-47a8-453c-9b06-51199f662827" infType="base" componentType="DRVR" version="31.0.101.5382">
+        <PCIInfo deviceID="490E" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103292" guid="a900ee3d-d866-4766-88fd-5bcca7677bcc" infType="base" componentType="DRVR" version="31.0.101.5382">
+        <PCIInfo deviceID="490F" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4FA1" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4FA4" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4910" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4FA0" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103292" guid="be3cd79c-1705-4142-b24b-1d70f11a59ff" infType="base" componentType="DRVR" version="31.0.101.5382">
+        <PCIInfo deviceID="281C" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2818" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2815" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="281D" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2819" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2812" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="281F" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2812" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2819" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="2816" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2814" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="281D" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="2816" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="281C" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="281F" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="2818" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="2814" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2815" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103292" guid="f9c8eaa3-3768-4cd9-8fcb-cbd5c47082f6" infType="extension" componentType="DRVR" id="{69CB4EDD-BAFE-4F9A-9135-C1F284D6860D}" version="31.0.101.5382" />
+      <Device componentID="103292" guid="15a7a3dd-e26e-4aff-93e6-90a73c7ea4bf" infType="extension" componentType="DRVR" id="{69CB4EDD-BAFE-4F9A-9135-C1F284D6860D}" version="31.0.101.5382" />
+      <Device componentID="103292" guid="2b22333a-e2e9-44cf-ae28-9d2462dc1ccb" infType="base" componentType="DRVR" version="31.0.101.5382">
+        <PCIInfo deviceID="A78A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7D40" vendorID="8086" subDeviceID="0C87" subVendorID="1028" />
+        <PCIInfo deviceID="4682" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7A0" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="9A60" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4C90" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="468B" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7D45" vendorID="8086" subDeviceID="0C87" subVendorID="1028" />
+        <PCIInfo deviceID="4680" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A78B" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7AA" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A788" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7AB" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7A8" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="9A49" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A782" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7DD5" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46A8" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A780" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46A6" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A720" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7D45" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A721" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7AD" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46C3" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46D2" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4692" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46A3" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="9A40" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4C8B" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7D40" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46D0" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4688" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7DD5" vendorID="8086" subDeviceID="0C87" subVendorID="1028" />
+        <PCIInfo deviceID="9A70" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46B3" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7AC" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4C8A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7A9" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4690" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A7A1" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4628" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7D55" vendorID="8086" subDeviceID="0C87" subVendorID="1028" />
+        <PCIInfo deviceID="7D55" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46AA" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="46D1" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="468A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4693" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="462A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="9A68" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4626" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="9A78" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103292" guid="4c9699f7-f730-46a8-859a-1b1544118c06" infType="base" componentType="DRVR" version="31.0.101.5382">
+        <PCIInfo deviceID="490E" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103292" guid="52ec0363-afd9-4b21-a2a5-4f077e8aff3c" infType="base" componentType="DRVR" version="31.0.101.5382">
+        <PCIInfo deviceID="281C" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2818" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2815" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="281D" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2819" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2812" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="281F" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2812" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2819" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="2816" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2814" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="281D" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="2816" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="281C" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="281F" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="2818" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="2814" vendorID="8086" subDeviceID="0101" subVendorID="8086" />
+        <PCIInfo deviceID="2815" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103292" guid="cc9d6f9f-60b3-4a8c-907b-420f2a1a256a" infType="component" componentType="DRVR" version="31.0.101.5382">
+        <Generic>SWC\101.5382_VEN8086_IGCC</Generic>
+        <Generic>SWC\101.5382_VEN8086_IGCC_Service</Generic>
+      </Device>
+      <Device componentID="103292" guid="d77a7648-b26f-4c99-a158-102c0b648762" infType="extension" componentType="DRVR" id="{f1b15347-1495-4211-a8fa-6436a5a272d6}" version="31.0.101.5382" />
+      <Device componentID="103292" guid="f08dfb47-f48d-44e5-b4db-f418ae671136" infType="base" componentType="DRVR" version="31.0.101.5382">
+        <PCIInfo deviceID="490F" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4FA1" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4FA4" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4910" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="4FA0" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103292" guid="ff1b6a39-5eb1-4510-95db-70b42ce7385d" infType="component" componentType="DRVR" version="31.0.101.5382">
+        <Generic>SWC\101.5382_VEN8086_GFXUI_App_Yangra</Generic>
+        <Generic>SWC\101.5382_VEN8086_GFXUI_Yangra</Generic>
+      </Device>
+    </SupportedDCHDevices>
+    <SupportedSystems>
+      <Brand key="53" prefix="XPSNOTEBOOK">
+        <Display lang="en"><![CDATA[XPS Notebook]]></Display>
+        <Model systemID="0C87">
+          <Display lang="en"><![CDATA[XPS 13 9340]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="W21H4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W21P4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W10H4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W10P4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="IOTL3" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-Bit]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="EXCAL" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 10 64-bit- Excalibur]]></Display>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <ImportantInfo URL="https://www.dell.com/support/home/us/en/19/Drivers/DriversDetails?driverId=N1RJR">
+      <Display lang="en"><![CDATA[NA]]></Display>
+    </ImportantInfo>
+    <Criticality value="1">
+      <Display lang="en"><![CDATA[Recommended]]></Display>
+    </Criticality>
+    <Cryptography>
+      <Hash algorithm="MD5">7d7841de252845e1bfd7183b76e109a1</Hash>
+      <Hash algorithm="SHA256">d5471a1216456aaf5b1df6d326922f792de9960fab3f6bc36595eeebebfa23b6</Hash>
+      <Hash algorithm="SHA1">daa8bb8405ebe75ed367c94b7236cc66a1779eae</Hash>
+    </Cryptography>
+    <AppliesTo>
+      <DeviceInformation>Intel UHD Grapchis</DeviceInformation>
+    </AppliesTo>
+    <DeviceGroup>
+      <OperatingSystem osCode="Windows10.0" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0" buildNumber="0">
+        <Display lang="en"><![CDATA[Windows 10 x64-Bit]]></Display>
+      </OperatingSystem>
+      <Device>00c552c9-1731-42eb-919a-b118f81172f1</Device>
+      <Device>4d662856-fb37-45af-930b-02cf0514c305</Device>
+      <Device>57f7ff94-4b51-46d5-970a-4a6f51d10079</Device>
+      <Device>5b956e11-dc40-4595-bb1f-9ad417863824</Device>
+      <Device>642c4ea6-47a8-453c-9b06-51199f662827</Device>
+      <Device>a900ee3d-d866-4766-88fd-5bcca7677bcc</Device>
+      <Device>be3cd79c-1705-4142-b24b-1d70f11a59ff</Device>
+      <Device>f9c8eaa3-3768-4cd9-8fcb-cbd5c47082f6</Device>
+      <Device>15a7a3dd-e26e-4aff-93e6-90a73c7ea4bf</Device>
+      <Device>2b22333a-e2e9-44cf-ae28-9d2462dc1ccb</Device>
+      <Device>4c9699f7-f730-46a8-859a-1b1544118c06</Device>
+      <Device>52ec0363-afd9-4b21-a2a5-4f077e8aff3c</Device>
+      <Device>cc9d6f9f-60b3-4a8c-907b-420f2a1a256a</Device>
+      <Device>d77a7648-b26f-4c99-a158-102c0b648762</Device>
+      <Device>f08dfb47-f48d-44e5-b4db-f418ae671136</Device>
+      <Device>ff1b6a39-5eb1-4510-95db-70b42ce7385d</Device>
+      <Device>00c552c9-1731-42eb-919a-b118f81172f1</Device>
+      <Device>4d662856-fb37-45af-930b-02cf0514c305</Device>
+      <Device>57f7ff94-4b51-46d5-970a-4a6f51d10079</Device>
+      <Device>5b956e11-dc40-4595-bb1f-9ad417863824</Device>
+      <Device>642c4ea6-47a8-453c-9b06-51199f662827</Device>
+      <Device>a900ee3d-d866-4766-88fd-5bcca7677bcc</Device>
+      <Device>be3cd79c-1705-4142-b24b-1d70f11a59ff</Device>
+      <Device>f9c8eaa3-3768-4cd9-8fcb-cbd5c47082f6</Device>
+      <Device>15a7a3dd-e26e-4aff-93e6-90a73c7ea4bf</Device>
+      <Device>2b22333a-e2e9-44cf-ae28-9d2462dc1ccb</Device>
+      <Device>4c9699f7-f730-46a8-859a-1b1544118c06</Device>
+      <Device>52ec0363-afd9-4b21-a2a5-4f077e8aff3c</Device>
+      <Device>cc9d6f9f-60b3-4a8c-907b-420f2a1a256a</Device>
+      <Device>d77a7648-b26f-4c99-a158-102c0b648762</Device>
+      <Device>f08dfb47-f48d-44e5-b4db-f418ae671136</Device>
+      <Device>ff1b6a39-5eb1-4510-95db-70b42ce7385d</Device>
+    </DeviceGroup>
+  </SoftwareComponent>
+  <SoftwareComponent schemaVersion="3.0" releaseID="D8XNH" releaseDate="December 18, 2024" vendorVersion="1.12.0" dellVersion="1.12.0" packageType="LWXP" path="FOLDER12359549M/1/XPS_9340_1.12.0.exe" packageID="D8XNH" dateTime="2024-11-05T01:36:20-06:00" size="27432064" identifier="a5c13b6e-fd7c-4290-8319-868d5c9a199d">
+    <Name>
+      <Display lang="en"><![CDATA[Dell XPS 9340 System BIOS]]></Display>
+    </Name>
+    <ComponentType value="BIOS">
+      <Display lang="en"><![CDATA[BIOS]]></Display>
+    </ComponentType>
+    <Description>
+      <Display lang="en"><![CDATA[This package contains the Dell system BIOS update. BIOS is a firmware package that is embedded on a small memory chip on the system board. It controls the keyboard, monitor, disk drives, and other devices.]]></Display>
+    </Description>
+    <Category value="BI">
+      <Display lang="en"><![CDATA[BIOS]]></Display>
+    </Category>
+    <SupportedDevices>
+      <Device componentID="159" embedded="false">
+        <Display><![CDATA[XPS 13 9340]]></Display>
+      </Device>
+    </SupportedDevices>
+    <SupportedSystems>
+      <Brand key="53" prefix="XPSNOTEBOOK">
+        <Display lang="en"><![CDATA[XPS Notebook]]></Display>
+        <Model systemID="0C87">
+          <Display lang="en"><![CDATA[XPS 13 9340]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="https://www.dell.com/support/home/us/en/19/Drivers/DriversDetails?driverId=D8XNH">
+      <Display lang="en"><![CDATA[NA]]></Display>
+    </ImportantInfo>
+    <Criticality value="1">
+      <Display lang="en"><![CDATA[Recommended]]></Display>
+    </Criticality>
+    <Cryptography>
+      <Hash algorithm="MD5">5b9ccaa5e9fa17e787ec04dc2c5813c9</Hash>
+      <Hash algorithm="SHA256">59c67910da5932058432f03e8140e1da5e1e110e92048f7e14e245ee9c1ed9ef</Hash>
+      <Hash algorithm="SHA1">0cbb29f79e8946466e644d234fce6a95e05399aa</Hash>
+    </Cryptography>
+  </SoftwareComponent>
+  <SoftwareComponent schemaVersion="3.0" releaseID="FH0FP" releaseDate="March 17, 2026" vendorVersion="4.10.3.380" dellVersion="A07" packageType="LW64" path="FOLDER14071248M/2/Goodix-Fingerprint-Sensor-Driver_FH0FP_WIN64_4.10.3.380_A07.EXE" packageID="FH0FP" dateTime="2025-11-17T05:14:57-06:00" size="12200760" identifier="aa13df95-622b-4dd8-918a-0c4f04d804e8" baseBuildNumber="16299">
+    <Name>
+      <Display lang="en"><![CDATA[Goodix Fingerprint Sensor Driver]]></Display>
+    </Name>
+    <ComponentType value="DRVR">
+      <Display lang="en"><![CDATA[Driver]]></Display>
+    </ComponentType>
+    <Description>
+      <Display lang="en"><![CDATA[This package contains the Goodix Fingerprint Sensor driver. The fingerprint sensor driver allows you to scan your fingerprint and authenticate your identity to access the system.]]></Display>
+    </Description>
+    <Category value="SY">
+      <Display lang="en"><![CDATA[Security]]></Display>
+    </Category>
+    <SupportedDCHDevices>
+      <Device componentID="110243" guid="06e19ac7-de5f-4fd5-8b5d-271e2c29294f" infType="base" componentType="DRVR" version="3.4.310.370">
+        <Generic>USB\VID_27C6&amp;PID_6304</Generic>
+      </Device>
+      <Device componentID="110243" guid="41bbf681-6595-406f-a873-ba43342ae7d6" infType="base" componentType="DRVR" version="3.4.380.370">
+        <Generic>USB\VID_27C6&amp;PID_633C</Generic>
+      </Device>
+      <Device componentID="110243" guid="b8c3d321-5ab3-4a8a-b9bd-029db9a674a1" infType="base" componentType="DRVR" version="3.4.380.370">
+        <Generic>USB\VID_27C6&amp;PID_633C</Generic>
+      </Device>
+      <Device componentID="110243" guid="f266bf32-0c57-431f-8852-d5feaed7a9eb" infType="base" componentType="DRVR" version="3.4.310.370">
+        <Generic>USB\VID_27C6&amp;PID_6304</Generic>
+      </Device>
+    </SupportedDCHDevices>
+    <SupportedSystems>
+      <Brand key="53" prefix="XPSNOTEBOOK">
+        <Display lang="en"><![CDATA[XPS Notebook]]></Display>
+        <Model systemID="0C87">
+          <Display lang="en"><![CDATA[XPS 13 9340]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="W21H4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W21P4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W11S5" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11 SE]]></Display>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <ImportantInfo URL="https://www.dell.com/support/home/us/en/19/Drivers/DriversDetails?driverId=FH0FP">
+      <Display lang="en"><![CDATA[NA]]></Display>
+    </ImportantInfo>
+    <Criticality value="1">
+      <Display lang="en"><![CDATA[Recommended]]></Display>
+    </Criticality>
+    <Cryptography>
+      <Hash algorithm="MD5">6c135ba47ce749b928e8c704ebbc9fcc</Hash>
+      <Hash algorithm="SHA256">05ce6fefc17e96de4dfef342b386ce99c73717431f5e625409f9656cb8b143f3</Hash>
+      <Hash algorithm="SHA1">d80b4c5d63843f3ec2808c6360a604216dfb2120</Hash>
+    </Cryptography>
+    <AppliesTo>
+      <DeviceInformation>Fingerprint Sensor Driver</DeviceInformation>
+    </AppliesTo>
+    <DeviceGroup>
+      <OperatingSystem osCode="Windows10.0" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0" buildNumber="16299">
+        <Display lang="en"><![CDATA[Windows 10 x64-Bit]]></Display>
+      </OperatingSystem>
+      <Device>06e19ac7-de5f-4fd5-8b5d-271e2c29294f</Device>
+      <Device>41bbf681-6595-406f-a873-ba43342ae7d6</Device>
+      <Device>b8c3d321-5ab3-4a8a-b9bd-029db9a674a1</Device>
+      <Device>f266bf32-0c57-431f-8852-d5feaed7a9eb</Device>
+    </DeviceGroup>
+    <DeviceGroup>
+      <OperatingSystem osCode="Windows10.0" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0" buildNumber="22621">
+        <Display lang="en"><![CDATA[Windows 10 x64-Bit]]></Display>
+      </OperatingSystem>
+      <Device>06e19ac7-de5f-4fd5-8b5d-271e2c29294f</Device>
+      <Device>41bbf681-6595-406f-a873-ba43342ae7d6</Device>
+      <Device>b8c3d321-5ab3-4a8a-b9bd-029db9a674a1</Device>
+      <Device>f266bf32-0c57-431f-8852-d5feaed7a9eb</Device>
+    </DeviceGroup>
+  </SoftwareComponent>
+  <SoftwareComponent schemaVersion="3.0" releaseID="DHPVC" releaseDate="February 05, 2026" vendorVersion="30.100.2531.33" dellVersion="A02" packageType="LW64" path="FOLDER14085994M/2/Intel-Serial-IO-Driver_DHPVC_WIN64_30.100.2531.33_A02_01.EXE" packageID="DHPVC" dateTime="2025-12-21T09:53:31-06:00" size="10614992" identifier="eff2388e-4c46-424b-b552-3e4ea9eed5db" baseBuildNumber="17763">
+    <Name>
+      <Display lang="en"><![CDATA[Intel Serial IO Driver]]></Display>
+    </Name>
+    <ComponentType value="DRVR">
+      <Display lang="en"><![CDATA[Driver]]></Display>
+    </ComponentType>
+    <Description>
+      <Display lang="en"><![CDATA[This package contains the Intel Serial IO driver. Intel serial IO driver enables the communication and the transfer of data between connected devices and the system.]]></Display>
+    </Description>
+    <Category value="CS">
+      <Display lang="en"><![CDATA[Chipset]]></Display>
+    </Category>
+    <SupportedDCHDevices>
+      <Device componentID="103954" guid="1e24be4a-49ae-4dc0-9656-699147cc0b4b" infType="base" componentType="DRVR" version="30.100.2529.2">
+        <PCIInfo deviceID="7F79" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="262d1dba-3fe1-4895-9c11-60eb8c4e9152" infType="base" componentType="DRVR" version="30.100.2524.32">
+        <PCIInfo deviceID="A87C" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A877" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="2bb67c44-6306-44f8-a424-b20baeb897a6" infType="base" componentType="DRVR" version="30.100.2531.31">
+        <Generic>ACPI\INTC1055</Generic>
+        <Generic>ACPI\INTC1056</Generic>
+        <Generic>ACPI\INTC1085</Generic>
+      </Device>
+      <Device componentID="103954" guid="2c4b88b2-0801-4c98-9211-53029955a5cc" infType="base" componentType="DRVR" version="30.100.2527.40">
+        <PCIInfo deviceID="7726" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7725" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7E26" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7E25" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7E52" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7752" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="43aa44dc-5088-4602-b0be-e39cbf03fb0f" infType="base" componentType="DRVR" version="30.100.2524.32">
+        <PCIInfo deviceID="A846" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A827" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A830" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="531267b3-d76c-4d2e-ab1e-cd66cb984a8c" infType="base" componentType="DRVR" version="30.100.2529.2">
+        <PCIInfo deviceID="7F7A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7F4F" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7F4C" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7F4E" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7F4D" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7F7B" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="650101f7-689a-4423-83c1-b464d3c00b0c" infType="base" componentType="DRVR" version="30.100.2531.31">
+        <PCIInfo deviceID="51AA" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51DF" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7A2B" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51AB" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7AAB" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7AFB" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7A79" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7A7B" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51FB" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51DE" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51FD" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7AF9" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51FE" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7A2A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7AAA" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="6ed582ef-5312-4be6-9c17-78b3049ed195" infType="base" componentType="DRVR" version="30.100.2529.2">
+        <PCIInfo deviceID="7F5E" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7F2A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7F5F" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7F2B" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="7d0d43d5-8ffd-48ac-9fa6-6eaf5376e410" infType="base" componentType="DRVR" version="30.100.2531.31">
+        <PCIInfo deviceID="7A29" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7AA9" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7AFE" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51DB" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7ADC" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51A9" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51DC" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7A5C" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51A8" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51DD" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51DA" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7A7E" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51C7" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7AA8" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7A28" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="82753531-be05-4afe-ac43-9b28667c01a8" infType="base" componentType="DRVR" version="30.100.2527.40">
+        <PCIInfo deviceID="7E7C" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="777C" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="87f244b8-9b63-4def-b02b-a390fda19bab" infType="base" componentType="DRVR" version="30.100.2527.40">
+        <PCIInfo deviceID="7727" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7746" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7E27" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7730" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7E30" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7E98" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="88cfa933-b505-4863-91a0-910eb1f0c6e3" infType="base" componentType="DRVR" version="30.100.2529.2">
+        <PCIInfo deviceID="7F29" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7F28" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7F5D" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7F5C" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="915198c2-b63c-4457-b63a-281cbca7d7eb" infType="base" componentType="DRVR" version="30.100.2524.32">
+        <PCIInfo deviceID="A826" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A825" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A852" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="9177af17-a830-4f12-ba3a-155ce196b3b7" infType="base" componentType="DRVR" version="30.100.2524.32">
+        <PCIInfo deviceID="A850" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A851" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A878" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A87A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A87B" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="A879" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="a8422c57-1f7f-4c44-84ea-da7bd4131051" infType="base" componentType="DRVR" version="30.100.2527.40">
+        <Generic>ACPI\INTC105E</Generic>
+        <Generic>ACPI\INTC1083</Generic>
+      </Device>
+      <Device componentID="103954" guid="b03bd64c-3a43-471e-99bf-1c370de85089" infType="base" componentType="DRVR" version="30.100.2531.33">
+        <Generic>ACPI\INTC1057</Generic>
+      </Device>
+      <Device componentID="103954" guid="b4e3216e-b504-4550-ae8c-b1b6cd718476" infType="base" componentType="DRVR" version="30.100.2524.32">
+        <Generic>ACPI\INTC105F</Generic>
+      </Device>
+      <Device componentID="103954" guid="cfe9b158-f73f-4158-a94e-af2b3b29b24a" infType="base" componentType="DRVR" version="30.100.2531.33">
+        <PCIInfo deviceID="54C7" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54DB" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54A9" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54DC" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54DA" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54A8" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54DD" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="dce324d8-771a-4108-a951-665718a0903e" infType="base" componentType="DRVR" version="30.100.2531.31">
+        <PCIInfo deviceID="7A4E" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51EA" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51C5" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7A4F" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7AFC" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51EB" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7A4C" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7A4D" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7ACC" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7ACE" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7AFD" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7A7D" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51E8" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51E9" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7ACF" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51D8" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51D9" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="51C6" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7A7C" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7ACD" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="e8689f39-f574-4877-8b33-6b52c7df64a6" infType="base" componentType="DRVR" version="30.100.2531.33">
+        <PCIInfo deviceID="54E8" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54E9" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54EA" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54C5" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54C6" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54D9" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54D8" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54EB" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="e94aac84-b2cc-471e-b87b-1fd8a96b4107" infType="base" componentType="DRVR" version="30.100.2527.40">
+        <PCIInfo deviceID="7E78" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7750" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7E50" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7E51" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="777B" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7E7A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7751" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7779" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7E79" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="777A" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7E7B" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="7778" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+      <Device componentID="103954" guid="e96c73d0-fed6-4721-bf68-4d353217caec" infType="base" componentType="DRVR" version="30.100.2529.2">
+        <Generic>ACPI\INTC1082</Generic>
+        <Generic>ACPI\INTC1084</Generic>
+      </Device>
+      <Device componentID="103954" guid="f52ad9dc-c4fc-422d-941e-36c6369c84f2" infType="base" componentType="DRVR" version="30.100.2531.33">
+        <PCIInfo deviceID="54AB" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54DE" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54AA" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54FD" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54FE" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54FB" vendorID="8086" subDeviceID="" subVendorID="" />
+        <PCIInfo deviceID="54DF" vendorID="8086" subDeviceID="" subVendorID="" />
+      </Device>
+    </SupportedDCHDevices>
+    <SupportedSystems>
+      <Brand key="53" prefix="XPSNOTEBOOK">
+        <Display lang="en"><![CDATA[XPS Notebook]]></Display>
+        <Model systemID="0C87">
+          <Display lang="en"><![CDATA[XPS 13 9340]]></Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="W21H4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W21P4" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="IOTL5" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11 64-bit LTSC2024]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W11TM" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11 IOT]]></Display>
+      </OperatingSystem>
+      <OperatingSystem osCode="W11S5" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"><![CDATA[Windows 11 SE]]></Display>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <ImportantInfo URL="https://www.dell.com/support/home/us/en/19/Drivers/DriversDetails?driverId=DHPVC">
+      <Display lang="en"><![CDATA[NA]]></Display>
+    </ImportantInfo>
+    <Criticality value="1">
+      <Display lang="en"><![CDATA[Recommended]]></Display>
+    </Criticality>
+    <Cryptography>
+      <Hash algorithm="MD5">27f6e7724cc6466d51f06a5477434e13</Hash>
+      <Hash algorithm="SHA256">c861a975fc977891101e97161139f5ed7b8a13acc9ff727feba61948c51ea94b</Hash>
+      <Hash algorithm="SHA1">00e9ef986f1f24efbe12d2b0d1432213fc0a5cea</Hash>
+    </Cryptography>
+    <AppliesTo>
+      <DeviceInformation>Intel Serial IO</DeviceInformation>
+    </AppliesTo>
+    <DeviceGroup>
+      <OperatingSystem osCode="Windows10.0" osVendor="Microsoft" osArch="x64" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0" buildNumber="17763">
+        <Display lang="en"><![CDATA[Windows 10 x64-Bit]]></Display>
+      </OperatingSystem>
+      <Device>1e24be4a-49ae-4dc0-9656-699147cc0b4b</Device>
+      <Device>262d1dba-3fe1-4895-9c11-60eb8c4e9152</Device>
+      <Device>2bb67c44-6306-44f8-a424-b20baeb897a6</Device>
+      <Device>2c4b88b2-0801-4c98-9211-53029955a5cc</Device>
+      <Device>43aa44dc-5088-4602-b0be-e39cbf03fb0f</Device>
+      <Device>531267b3-d76c-4d2e-ab1e-cd66cb984a8c</Device>
+      <Device>650101f7-689a-4423-83c1-b464d3c00b0c</Device>
+      <Device>6ed582ef-5312-4be6-9c17-78b3049ed195</Device>
+      <Device>7d0d43d5-8ffd-48ac-9fa6-6eaf5376e410</Device>
+      <Device>82753531-be05-4afe-ac43-9b28667c01a8</Device>
+      <Device>87f244b8-9b63-4def-b02b-a390fda19bab</Device>
+      <Device>88cfa933-b505-4863-91a0-910eb1f0c6e3</Device>
+      <Device>915198c2-b63c-4457-b63a-281cbca7d7eb</Device>
+      <Device>9177af17-a830-4f12-ba3a-155ce196b3b7</Device>
+      <Device>a8422c57-1f7f-4c44-84ea-da7bd4131051</Device>
+      <Device>b03bd64c-3a43-471e-99bf-1c370de85089</Device>
+      <Device>b4e3216e-b504-4550-ae8c-b1b6cd718476</Device>
+      <Device>cfe9b158-f73f-4158-a94e-af2b3b29b24a</Device>
+      <Device>dce324d8-771a-4108-a951-665718a0903e</Device>
+      <Device>e8689f39-f574-4877-8b33-6b52c7df64a6</Device>
+      <Device>e94aac84-b2cc-471e-b87b-1fd8a96b4107</Device>
+      <Device>e96c73d0-fed6-4721-bf68-4d353217caec</Device>
+      <Device>f52ad9dc-c4fc-422d-941e-36c6369c84f2</Device>
+    </DeviceGroup>
+  </SoftwareComponent>
+  <Prerequisites />
+</Manifest>
