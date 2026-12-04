@@ -5,9 +5,13 @@ namespace Dydus.Core.Hardware;
 /// </summary>
 public static class ProblemCodes
 {
+    public const uint RestartRequired = 14;
+
     public const uint Disabled = 22;
 
     public const uint FailedInstall = 28;
+
+    public const uint DisabledInFirmware = 29;
 
     private static readonly Dictionary<uint, string> _descriptions = new()
     {

@@ -1,0 +1,195 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using Windows.Win32;
+using Windows.Win32.Devices.DeviceAndDriverInstallation;
+using Windows.Win32.Foundation;
+
+namespace Dydus.Windows;
+
+/// <summary>Result of one action on a device. <see cref="Error"/> is set when the action failed.</summary>
+public sealed record DeviceActionResult(bool Succeeded, bool RebootRequired, string? Error)
+{
+    internal static DeviceActionResult Done(bool reboot) => new(true, reboot, null);
+
+    internal static DeviceActionResult Fail(string message) => new(false, false, message);
+}
+
+/// <summary>
+/// Fixes for a device that reports a problem: restart it, enable it, or uninstall it and let Windows find it again.
+/// Needs an elevated, 64-bit process. None of these downloads or picks a driver: Windows chooses from the drivers
+/// already in its driver store.
+/// </summary>
+public static unsafe class DeviceActions
+{
+    /// <summary>
+    /// How long to wait for Windows to finish the device installs an action started. A driver install from the
+    /// driver store takes seconds; the limit only keeps a stuck install from blocking the caller forever.
+    /// </summary>
+    private static readonly TimeSpan _installWait = TimeSpan.FromSeconds(60);
+
+    /// <summary>
+    /// Stops and starts the device (<c>DIF_PROPERTYCHANGE</c> with <c>DICS_PROPCHANGE</c>). WHY not DICS_STOP +
+    /// DICS_START or CM_Disable/CM_Enable: the SP_PROPCHANGE_PARAMS docs say components should use DICS_PROPCHANGE
+    /// for this, and it goes through the class installer like Device Manager does.
+    /// </summary>
+    public static DeviceActionResult Restart(string instanceId) =>
+        ChangeState(instanceId, SETUP_DI_STATE_CHANGE.DICS_PROPCHANGE, SETUP_DI_PROPERTY_CHANGE_SCOPE.DICS_FLAG_CONFIGSPECIFIC);
+
+    /// <summary>
+    /// Enables a disabled device in every hardware profile (<c>DICS_ENABLE</c> + <c>DICS_FLAG_GLOBAL</c>), the way
+    /// Device Manager's "Enable device" does.
+    /// </summary>
+    public static DeviceActionResult Enable(string instanceId) =>
+        ChangeState(instanceId, SETUP_DI_STATE_CHANGE.DICS_ENABLE, SETUP_DI_PROPERTY_CHANGE_SCOPE.DICS_FLAG_GLOBAL);
+
+    /// <summary>
+    /// Uninstalls the device (<c>DiUninstallDevice</c>, flags 0: the driver package stays in the driver store) and
+    /// asks its parent bus to enumerate its children again (<c>CM_Reenumerate_DevNode</c>), so Windows finds the
+    /// device as new and installs the best driver it has for it, like "Uninstall device" + "Scan for hardware
+    /// changes" in Device Manager. When the device is not back after that, the whole tree is enumerated again.
+    /// Root-enumerated devices must not get here: no bus reports them, so they would not come back.
+    /// </summary>
+    public static DeviceActionResult Reinstall(string instanceId)
+    {
+        using var opened = Open(instanceId, out var hdi, out var device, out var failure);
+        if (opened is null)
+        {
+            return failure!;
+        }
+
+        // The parent is read before the device is gone; a DEVINST handle stays valid while its node is in the tree.
+        var parentResult = PInvoke.CM_Get_Parent(out uint parent, device.DevInst, 0);
+        if (parentResult != CONFIGRET.CR_SUCCESS)
+        {
+            return DeviceActionResult.Fail($"CM_Get_Parent failed ({parentResult})");
+        }
+
+        // WHY a NeedReboot pointer: with a null pointer DiUninstallDevice shows Windows' own restart dialog.
+        BOOL reboot = false;
+        if (!PInvoke.DiUninstallDevice(HWND.Null, hdi, &device, 0, &reboot))
+        {
+            return LastError("DiUninstallDevice");
+        }
+
+        // WHY no CM_REENUMERATE_RETRY_INSTALLATION: the docs say to use it with extreme caution; a removed device
+        // is reported as new and installed without it.
+        var reenumerated = PInvoke.CM_Reenumerate_DevNode(parent, CM_REENUMERATE_FLAGS.CM_REENUMERATE_SYNCHRONOUS);
+        WaitForInstalls();
+        if (!IsPresent(instanceId) && LocateRoot() is { } root)
+        {
+            reenumerated = PInvoke.CM_Reenumerate_DevNode(root, CM_REENUMERATE_FLAGS.CM_REENUMERATE_SYNCHRONOUS);
+            WaitForInstalls();
+        }
+
+        return reenumerated == CONFIGRET.CR_SUCCESS || IsPresent(instanceId)
+            ? DeviceActionResult.Done(reboot)
+            : DeviceActionResult.Fail($"the device was uninstalled, but CM_Reenumerate_DevNode failed ({reenumerated}). Use \"Scan for hardware changes\" in Device Manager or restart Windows.");
+    }
+
+    private static DeviceActionResult ChangeState(string instanceId, SETUP_DI_STATE_CHANGE change, SETUP_DI_PROPERTY_CHANGE_SCOPE scope)
+    {
+        using var opened = Open(instanceId, out var hdi, out var device, out var failure);
+        if (opened is null)
+        {
+            return failure!;
+        }
+
+        var parameters = new SP_PROPCHANGE_PARAMS
+        {
+            ClassInstallHeader = new SP_CLASSINSTALL_HEADER
+            {
+                cbSize = (uint)sizeof(SP_CLASSINSTALL_HEADER),
+                InstallFunction = DI_FUNCTION.DIF_PROPERTYCHANGE,
+            },
+            StateChange = change,
+            Scope = scope,
+
+            // 0 = the current hardware profile.
+            HwProfile = 0,
+        };
+
+        // The header's cbSize is the header's size; the size argument is the whole buffer (SetupDiSetClassInstallParams docs).
+        if (!PInvoke.SetupDiSetClassInstallParams(hdi, &device, &parameters.ClassInstallHeader, (uint)sizeof(SP_PROPCHANGE_PARAMS)))
+        {
+            return LastError("SetupDiSetClassInstallParams");
+        }
+
+        if (!PInvoke.SetupDiCallClassInstaller(DI_FUNCTION.DIF_PROPERTYCHANGE, hdi, &device))
+        {
+            return LastError("SetupDiCallClassInstaller");
+        }
+
+        WaitForInstalls();
+
+        // The SetupDiCallClassInstaller docs: after success, DI_NEEDREBOOT or DI_NEEDRESTART in the install params
+        // means Windows has to restart to finish (e.g. the device could not be stopped because it is in use).
+        var install = new SP_DEVINSTALL_PARAMS_W { cbSize = (uint)Marshal.SizeOf<SP_DEVINSTALL_PARAMS_W>() };
+        bool reboot = PInvoke.SetupDiGetDeviceInstallParams(hdi, &device, ref install)
+            && (install.Flags & (SETUP_DI_DEVICE_INSTALL_FLAGS.DI_NEEDREBOOT | SETUP_DI_DEVICE_INSTALL_FLAGS.DI_NEEDRESTART)) != 0;
+        return DeviceActionResult.Done(reboot);
+    }
+
+    /// <summary>Opens one device in a new device information set. Null (and <paramref name="failure"/>) when it can't.</summary>
+    private static SetupDiDestroyDeviceInfoListSafeHandle? Open(string instanceId, out HDEVINFO hdi, out SP_DEVINFO_DATA device, out DeviceActionResult? failure)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(instanceId);
+
+        // Same reason as the scanner: the SetupAPI structs are generated for the 64-bit layout.
+        if (!Environment.Is64BitProcess)
+        {
+            throw new PlatformNotSupportedException("DYDUŚ must run as a 64-bit process.");
+        }
+
+        hdi = default;
+        device = new SP_DEVINFO_DATA { cbSize = (uint)sizeof(SP_DEVINFO_DATA) };
+        var set = PInvoke.SetupDiCreateDeviceInfoList((Guid?)null, HWND.Null);
+        if (set.IsInvalid)
+        {
+            failure = LastError("SetupDiCreateDeviceInfoList");
+            set.Dispose();
+            return null;
+        }
+
+        if (!PInvoke.SetupDiOpenDeviceInfo(set, instanceId, HWND.Null, 0, ref device))
+        {
+            var error = (WIN32_ERROR)Marshal.GetLastPInvokeError();
+            failure = error == WIN32_ERROR.ERROR_NO_SUCH_DEVINST
+                ? DeviceActionResult.Fail("the device is not there any more")
+                : DeviceActionResult.Fail($"SetupDiOpenDeviceInfo failed: {Describe(error)}");
+            set.Dispose();
+            return null;
+        }
+
+        hdi = (HDEVINFO)set.DangerousGetHandle();
+        failure = null;
+        return set;
+    }
+
+    /// <summary>
+    /// Waits until Windows has no device installs pending (<c>CM_WaitNoPendingInstallEvents</c>), up to a minute.
+    /// WHY: re-enumeration returns before the new device's driver is installed, so the device's status read right
+    /// after would still be the one from before the install.
+    /// The header maps CM_WaitNoPendingInstallEvents to CMP_WaitNoPendingInstallEvents, the name setupapi.dll exports.
+    /// The result is not needed: after a timeout or a failure the caller reads the device's status as it is then.
+    /// </summary>
+    private static void WaitForInstalls() => _ = PInvoke.CMP_WaitNoPendingInstallEvents((uint)_installWait.TotalMilliseconds);
+
+    private static bool IsPresent(string instanceId)
+    {
+        fixed (char* id = instanceId)
+        {
+            return PInvoke.CM_Locate_DevNode(out _, id, CM_LOCATE_DEVNODE_FLAGS.CM_LOCATE_DEVNODE_NORMAL) == CONFIGRET.CR_SUCCESS;
+        }
+    }
+
+    /// <summary>The root of the device tree (a null device ID, per the CM_Locate_DevNode docs).</summary>
+    private static uint? LocateRoot() =>
+        PInvoke.CM_Locate_DevNode(out uint root, (char*)null, CM_LOCATE_DEVNODE_FLAGS.CM_LOCATE_DEVNODE_NORMAL) == CONFIGRET.CR_SUCCESS
+            ? root
+            : null;
+
+    private static DeviceActionResult LastError(string call) =>
+        DeviceActionResult.Fail($"{call} failed: {Describe((WIN32_ERROR)Marshal.GetLastPInvokeError())}");
+
+    private static string Describe(WIN32_ERROR error) => $"{new Win32Exception((int)error).Message} (0x{(uint)error:X8})";
+}

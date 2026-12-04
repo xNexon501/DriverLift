@@ -43,6 +43,11 @@
                         <FontIcon Glyph="&#xE81C;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem x:Name="ToolsItem" x:Uid="Nav_Tools">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE90F;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem x:Name="AboutItem" x:Uid="Nav_About">
@@ -57,6 +62,7 @@
                 <local:DriversPage x:Name="DriversView" />
                 <local:GpuPage x:Name="GpuView" Visibility="Collapsed" />
                 <local:HistoryPage x:Name="HistoryView" Visibility="Collapsed" />
+                <local:ToolsPage x:Name="ToolsView" Visibility="Collapsed" />
                 <local:SettingsPage x:Name="SettingsView" Visibility="Collapsed" />
                 <local:AboutPage x:Name="AboutView" Visibility="Collapsed" />
             </Grid>

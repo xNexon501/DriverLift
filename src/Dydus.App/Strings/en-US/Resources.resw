@@ -820,4 +820,121 @@
   <data name="About_Sound" xml:space="preserve">
     <value>Sound</value>
   </data>
+  <data name="Nav_Tools.Content" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="Tools_Title.Text" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="Tools_ProblemsTitle.Text" xml:space="preserve">
+    <value>Devices with problems</value>
+  </data>
+  <data name="Tools_ProblemsBody.Text" xml:space="preserve">
+    <value>Devices that Device Manager shows with an error code. Nothing is downloaded here: a fix restarts the device, turns it on, or lets Windows install it again with a driver it already has.</value>
+  </data>
+  <data name="Tools_Refresh.Content" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Tools_Empty.Text" xml:space="preserve">
+    <value>No device reports a problem.</value>
+  </data>
+  <data name="Tools_Hidden" xml:space="preserve">
+    <value>{0} (hidden)</value>
+  </data>
+  <data name="Tools_HintFirmware" xml:space="preserve">
+    <value>Turned off in the firmware (BIOS/UEFI) settings. Only the firmware setup can turn it on.</value>
+  </data>
+  <data name="Tools_HintDriver" xml:space="preserve">
+    <value>A newer driver may fix this: check for updates on the Drivers tab.</value>
+  </data>
+  <data name="Tools_HintNoReinstall" xml:space="preserve">
+    <value>DYDUŚ does not reinstall this device: Windows would not find it again (a software device), or it is a storage controller.</value>
+  </data>
+  <data name="Tools_Enable.Content" xml:space="preserve">
+    <value>Enable</value>
+  </data>
+  <data name="Tools_Restart.Content" xml:space="preserve">
+    <value>Restart device</value>
+  </data>
+  <data name="Tools_Reinstall.Content" xml:space="preserve">
+    <value>Reinstall driver</value>
+  </data>
+  <data name="Tools_RestartWindows.Content" xml:space="preserve">
+    <value>Restart Windows</value>
+  </data>
+  <data name="Tools_ConfirmEnableTitle" xml:space="preserve">
+    <value>Enable the device?</value>
+  </data>
+  <data name="Tools_ConfirmEnableBody" xml:space="preserve">
+    <value>{0} is turned on again. It may have been turned off on purpose.</value>
+  </data>
+  <data name="Tools_ConfirmEnableButton" xml:space="preserve">
+    <value>Enable</value>
+  </data>
+  <data name="Tools_ConfirmRestartTitle" xml:space="preserve">
+    <value>Restart the device?</value>
+  </data>
+  <data name="Tools_ConfirmRestartBody" xml:space="preserve">
+    <value>{0} is stopped and started again with the same driver. It stops working for a moment.</value>
+  </data>
+  <data name="Tools_ConfirmRestartButton" xml:space="preserve">
+    <value>Restart device</value>
+  </data>
+  <data name="Tools_ConfirmReinstallTitle" xml:space="preserve">
+    <value>Reinstall the driver?</value>
+  </data>
+  <data name="Tools_ConfirmReinstallBody" xml:space="preserve">
+    <value>{0} is uninstalled, then Windows finds it again and installs the best driver it already has. The device stops working for a moment; this can take up to a minute.</value>
+  </data>
+  <data name="Tools_ConfirmReinstallButton" xml:space="preserve">
+    <value>Reinstall</value>
+  </data>
+  <data name="Tools_ConfirmRestartWindowsTitle" xml:space="preserve">
+    <value>Restart Windows?</value>
+  </data>
+  <data name="Tools_ConfirmRestartWindowsBody" xml:space="preserve">
+    <value>Windows needs to restart before {0} works. Save your work in other apps first.</value>
+  </data>
+  <data name="Tools_ConfirmRestartWindowsButton" xml:space="preserve">
+    <value>Restart now</value>
+  </data>
+  <data name="Tools_Enabling" xml:space="preserve">
+    <value>Enabling {0}...</value>
+  </data>
+  <data name="Tools_Restarting" xml:space="preserve">
+    <value>Restarting {0}...</value>
+  </data>
+  <data name="Tools_Reinstalling" xml:space="preserve">
+    <value>Reinstalling {0}. This can take up to a minute...</value>
+  </data>
+  <data name="Tools_Works" xml:space="preserve">
+    <value>Fixed</value>
+  </data>
+  <data name="Tools_WorksBody" xml:space="preserve">
+    <value>{0} works now.</value>
+  </data>
+  <data name="Tools_StillProblem" xml:space="preserve">
+    <value>Still not working</value>
+  </data>
+  <data name="Tools_StillProblemBody" xml:space="preserve">
+    <value>{0} still reports a problem: {1}</value>
+  </data>
+  <data name="Tools_RestartToFinish" xml:space="preserve">
+    <value>Restart Windows to finish</value>
+  </data>
+  <data name="Tools_RestartToFinishBody" xml:space="preserve">
+    <value>The change to {0} takes effect after Windows restarts.</value>
+  </data>
+  <data name="Tools_NotBack" xml:space="preserve">
+    <value>The device is not back yet</value>
+  </data>
+  <data name="Tools_NotBackBody" xml:space="preserve">
+    <value>{0} was uninstalled and Windows has not found it again yet. Windows finds it again when it restarts.</value>
+  </data>
+  <data name="Tools_Failed" xml:space="preserve">
+    <value>The fix did not work</value>
+  </data>
+  <data name="Tools_ReadFailed" xml:space="preserve">
+    <value>The devices could not be read: {0}</value>
+  </data>
 </root>

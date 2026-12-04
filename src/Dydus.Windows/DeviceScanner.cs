@@ -62,6 +62,48 @@ public static class DeviceScanner
         return devices;
     }
 
+    /// <summary>
+    /// Reads one device again, e.g. after an action on it. Null when it is not present (not in the device tree).
+    /// </summary>
+    public static unsafe Device? Find(string instanceId)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(instanceId);
+        if (!Environment.Is64BitProcess)
+        {
+            throw new PlatformNotSupportedException("DYDUŚ must run as a 64-bit process.");
+        }
+
+        CONFIGRET located;
+        fixed (char* id = instanceId)
+        {
+            // CM_LOCATE_DEVNODE_NORMAL finds the device only when it is in the device tree, like DIGCF_PRESENT.
+            located = PInvoke.CM_Locate_DevNode(out _, id, CM_LOCATE_DEVNODE_FLAGS.CM_LOCATE_DEVNODE_NORMAL);
+        }
+
+        if (located != CONFIGRET.CR_SUCCESS)
+        {
+            return null;
+        }
+
+        using var set = PInvoke.SetupDiCreateDeviceInfoList((Guid?)null, HWND.Null);
+        if (set.IsInvalid)
+        {
+            throw new Win32Exception(Marshal.GetLastPInvokeError(), "SetupDiCreateDeviceInfoList failed.");
+        }
+
+        var data = new SP_DEVINFO_DATA { cbSize = (uint)Marshal.SizeOf<SP_DEVINFO_DATA>() };
+        if (!PInvoke.SetupDiOpenDeviceInfo(set, instanceId, HWND.Null, 0, ref data))
+        {
+            // ERROR_NO_SUCH_DEVINST: gone between the two calls.
+            var error = (WIN32_ERROR)Marshal.GetLastPInvokeError();
+            return error == WIN32_ERROR.ERROR_NO_SUCH_DEVINST
+                ? null
+                : throw new Win32Exception((int)error, "SetupDiOpenDeviceInfo failed.");
+        }
+
+        return ReadDevice(set, data, []);
+    }
+
     private static Device ReadDevice(SafeHandle set, SP_DEVINFO_DATA data, Dictionary<Guid, ClassInfo> classes)
     {
         string? Text(DEVPROPKEY key) =>

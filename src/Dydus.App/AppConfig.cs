@@ -69,6 +69,7 @@ internal static class Activity
 {
     private static bool _updating;
     private static bool _restoring;
+    private static bool _fixing;
 
     /// <summary>Raised on the UI thread when <see cref="Busy"/> may have changed.</summary>
     public static event EventHandler? Changed;
@@ -95,7 +96,18 @@ internal static class Activity
         }
     }
 
-    public static bool Busy => _updating || _restoring;
+    /// <summary>A device fix from the Tools tab is running (e.g. a device uninstalled and not found again yet).</summary>
+    public static bool Fixing
+    {
+        get => _fixing;
+        set
+        {
+            _fixing = value;
+            Changed?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
+    public static bool Busy => _updating || _restoring || _fixing;
 
     /// <summary>The user closed the window while busy: it closes once the run ends; no automatic restart then.</summary>
     public static bool CloseWhenDone { get; set; }

@@ -137,7 +137,7 @@ internal static class HistoryCommands
         return outcome.Succeeded ? 0 : 3;
     }
 
-    private static bool Confirm()
+    internal static bool Confirm()
     {
         if (Console.IsInputRedirected)
         {

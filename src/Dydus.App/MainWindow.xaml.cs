@@ -41,9 +41,11 @@ public sealed partial class MainWindow : Window
         bool history = !settings && ReferenceEquals(args.SelectedItem, HistoryItem);
         bool gpu = !settings && ReferenceEquals(args.SelectedItem, GpuItem);
         bool about = !settings && ReferenceEquals(args.SelectedItem, AboutItem);
-        DriversView.Visibility = !settings && !history && !gpu && !about ? Visibility.Visible : Visibility.Collapsed;
+        bool tools = !settings && ReferenceEquals(args.SelectedItem, ToolsItem);
+        DriversView.Visibility = !settings && !history && !gpu && !about && !tools ? Visibility.Visible : Visibility.Collapsed;
         GpuView.Visibility = gpu ? Visibility.Visible : Visibility.Collapsed;
         HistoryView.Visibility = history ? Visibility.Visible : Visibility.Collapsed;
+        ToolsView.Visibility = tools ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = settings ? Visibility.Visible : Visibility.Collapsed;
         AboutView.Visibility = about ? Visibility.Visible : Visibility.Collapsed;
         if (history)
@@ -57,6 +59,10 @@ public sealed partial class MainWindow : Window
         else if (about)
         {
             AboutView.Load();
+        }
+        else if (tools)
+        {
+            ToolsView.Load();
         }
     }
 
@@ -88,11 +94,12 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        if (Activity.Restoring)
+        if (Activity.Restoring || Activity.Fixing)
         {
-            // One install that can't be stopped halfway: wait for it, then close.
+            // One install or device fix that can't be stopped halfway: wait for it, then close.
             Activity.CloseWhenDone = true;
             HistoryView.ShowClosingNote();
+            ToolsView.ShowClosingNote();
             return;
         }
 

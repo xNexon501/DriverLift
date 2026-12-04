@@ -819,4 +819,121 @@
   <data name="About_Sound" xml:space="preserve">
     <value>Dźwięk</value>
   </data>
+  <data name="Nav_Tools.Content" xml:space="preserve">
+    <value>Narzędzia</value>
+  </data>
+  <data name="Tools_Title.Text" xml:space="preserve">
+    <value>Narzędzia</value>
+  </data>
+  <data name="Tools_ProblemsTitle.Text" xml:space="preserve">
+    <value>Urządzenia z problemami</value>
+  </data>
+  <data name="Tools_ProblemsBody.Text" xml:space="preserve">
+    <value>Urządzenia, które Menedżer urządzeń pokazuje z kodem błędu. Nic nie jest tu pobierane: naprawa uruchamia urządzenie ponownie, włącza je albo pozwala Windows zainstalować je od nowa ze sterownikiem, który już ma.</value>
+  </data>
+  <data name="Tools_Refresh.Content" xml:space="preserve">
+    <value>Odśwież</value>
+  </data>
+  <data name="Tools_Empty.Text" xml:space="preserve">
+    <value>Żadne urządzenie nie zgłasza problemu.</value>
+  </data>
+  <data name="Tools_Hidden" xml:space="preserve">
+    <value>{0} (ukryte)</value>
+  </data>
+  <data name="Tools_HintFirmware" xml:space="preserve">
+    <value>Wyłączone w ustawieniach firmware (BIOS/UEFI). Włączyć je można tylko tam.</value>
+  </data>
+  <data name="Tools_HintDriver" xml:space="preserve">
+    <value>Może pomóc nowszy sterownik: sprawdź aktualizacje w zakładce Sterowniki.</value>
+  </data>
+  <data name="Tools_HintNoReinstall" xml:space="preserve">
+    <value>DYDUŚ nie instaluje tego urządzenia ponownie: Windows nie znalazłby go z powrotem (urządzenie programowe) albo to kontroler dysków.</value>
+  </data>
+  <data name="Tools_Enable.Content" xml:space="preserve">
+    <value>Włącz</value>
+  </data>
+  <data name="Tools_Restart.Content" xml:space="preserve">
+    <value>Uruchom ponownie urządzenie</value>
+  </data>
+  <data name="Tools_Reinstall.Content" xml:space="preserve">
+    <value>Zainstaluj sterownik ponownie</value>
+  </data>
+  <data name="Tools_RestartWindows.Content" xml:space="preserve">
+    <value>Uruchom ponownie Windows</value>
+  </data>
+  <data name="Tools_ConfirmEnableTitle" xml:space="preserve">
+    <value>Włączyć urządzenie?</value>
+  </data>
+  <data name="Tools_ConfirmEnableBody" xml:space="preserve">
+    <value>Urządzenie {0} zostanie ponownie włączone. Mogło zostać wyłączone celowo.</value>
+  </data>
+  <data name="Tools_ConfirmEnableButton" xml:space="preserve">
+    <value>Włącz</value>
+  </data>
+  <data name="Tools_ConfirmRestartTitle" xml:space="preserve">
+    <value>Uruchomić ponownie urządzenie?</value>
+  </data>
+  <data name="Tools_ConfirmRestartBody" xml:space="preserve">
+    <value>Urządzenie {0} zostanie zatrzymane i uruchomione ponownie z tym samym sterownikiem. Na chwilę przestanie działać.</value>
+  </data>
+  <data name="Tools_ConfirmRestartButton" xml:space="preserve">
+    <value>Uruchom ponownie</value>
+  </data>
+  <data name="Tools_ConfirmReinstallTitle" xml:space="preserve">
+    <value>Zainstalować sterownik ponownie?</value>
+  </data>
+  <data name="Tools_ConfirmReinstallBody" xml:space="preserve">
+    <value>Urządzenie {0} zostanie odinstalowane, a potem Windows znajdzie je ponownie i zainstaluje najlepszy sterownik, jaki już ma. Urządzenie na chwilę przestanie działać; może to potrwać do minuty.</value>
+  </data>
+  <data name="Tools_ConfirmReinstallButton" xml:space="preserve">
+    <value>Zainstaluj ponownie</value>
+  </data>
+  <data name="Tools_ConfirmRestartWindowsTitle" xml:space="preserve">
+    <value>Uruchomić ponownie Windows?</value>
+  </data>
+  <data name="Tools_ConfirmRestartWindowsBody" xml:space="preserve">
+    <value>Urządzenie {0} zacznie działać po ponownym uruchomieniu Windows. Najpierw zapisz swoją pracę w innych aplikacjach.</value>
+  </data>
+  <data name="Tools_ConfirmRestartWindowsButton" xml:space="preserve">
+    <value>Uruchom ponownie teraz</value>
+  </data>
+  <data name="Tools_Enabling" xml:space="preserve">
+    <value>Włączanie: {0}...</value>
+  </data>
+  <data name="Tools_Restarting" xml:space="preserve">
+    <value>Ponowne uruchamianie: {0}...</value>
+  </data>
+  <data name="Tools_Reinstalling" xml:space="preserve">
+    <value>Ponowna instalacja: {0}. Może to potrwać do minuty...</value>
+  </data>
+  <data name="Tools_Works" xml:space="preserve">
+    <value>Naprawione</value>
+  </data>
+  <data name="Tools_WorksBody" xml:space="preserve">
+    <value>Urządzenie {0} działa.</value>
+  </data>
+  <data name="Tools_StillProblem" xml:space="preserve">
+    <value>Nadal nie działa</value>
+  </data>
+  <data name="Tools_StillProblemBody" xml:space="preserve">
+    <value>Urządzenie {0} nadal zgłasza problem: {1}</value>
+  </data>
+  <data name="Tools_RestartToFinish" xml:space="preserve">
+    <value>Uruchom ponownie Windows, aby dokończyć</value>
+  </data>
+  <data name="Tools_RestartToFinishBody" xml:space="preserve">
+    <value>Zmiana dla urządzenia {0} zadziała po ponownym uruchomieniu Windows.</value>
+  </data>
+  <data name="Tools_NotBack" xml:space="preserve">
+    <value>Urządzenie jeszcze nie wróciło</value>
+  </data>
+  <data name="Tools_NotBackBody" xml:space="preserve">
+    <value>Urządzenie {0} zostało odinstalowane, a Windows jeszcze go nie znalazł. Znajdzie je po ponownym uruchomieniu.</value>
+  </data>
+  <data name="Tools_Failed" xml:space="preserve">
+    <value>Naprawa się nie udała</value>
+  </data>
+  <data name="Tools_ReadFailed" xml:space="preserve">
+    <value>Nie udało się odczytać urządzeń: {0}</value>
+  </data>
 </root>
