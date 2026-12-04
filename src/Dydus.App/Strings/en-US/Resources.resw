@@ -16,7 +16,7 @@
     <value>Keep your drivers up to date</value>
   </data>
   <data name="Start_Body.Text" xml:space="preserve">
-    <value>DYDUŚ scans your hardware and looks for newer drivers from official sources only: Windows Update and the Microsoft Update Catalog. Every package is checked for a valid signature before anything is installed.</value>
+    <value>Drivers only from Microsoft, your PC maker and your graphics card maker. Every package's signature is checked before it is installed.</value>
   </data>
   <data name="Start_ScanButton.Content" xml:space="preserve">
     <value>Scan my PC</value>

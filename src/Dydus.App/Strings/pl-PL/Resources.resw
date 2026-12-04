@@ -16,7 +16,7 @@
     <value>Aktualne sterowniki z oficjalnych źródeł</value>
   </data>
   <data name="Start_Body.Text" xml:space="preserve">
-    <value>DYDUŚ skanuje sprzęt i szuka nowszych sterowników wyłącznie w oficjalnych źródłach: Windows Update i Microsoft Update Catalog. Przed instalacją każdy pakiet jest sprawdzany pod kątem poprawnego podpisu.</value>
+    <value>Sterowniki tylko od Microsoftu, producenta komputera i producenta karty graficznej. Przed instalacją sprawdzany jest podpis każdego pakietu.</value>
   </data>
   <data name="Start_ScanButton.Content" xml:space="preserve">
     <value>Skanuj mój komputer</value>
