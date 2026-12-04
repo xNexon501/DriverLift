@@ -119,7 +119,10 @@
                     <TextBlock x:Name="ResultsSummary" Style="{StaticResource SubtitleTextBlockStyle}" />
                     <TextBlock x:Name="ResultsDetail" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>
-                <Button Grid.Column="1" x:Uid="Results_ScanAgain" Click="OnScanClick" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Uid="Results_CheckDetails" Click="OnCheckDetailsClick" />
+                    <Button x:Uid="Results_ScanAgain" Click="OnScanClick" />
+                </StackPanel>
             </Grid>
 
             <StackPanel Grid.Row="1" Spacing="8">

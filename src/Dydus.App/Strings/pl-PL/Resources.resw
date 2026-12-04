@@ -714,4 +714,19 @@
   <data name="Step_AcerUnpack" xml:space="preserve">
     <value>Rozpakowywanie nowszych sterowników</value>
   </data>
+  <data name="Results_CheckDetails.Content" xml:space="preserve">
+    <value>Szczegóły sprawdzania</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Szczegóły sprawdzania</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>Kopiuj</value>
+  </data>
+  <data name="Dialog_Close" xml:space="preserve">
+    <value>Zamknij</value>
+  </data>
+  <data name="Details_CopyFailed" xml:space="preserve">
+    <value>Nie udało się skopiować szczegółów: {0}</value>
+  </data>
 </root>

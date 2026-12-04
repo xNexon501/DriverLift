@@ -1,6 +1,10 @@
+using System.Runtime.InteropServices;
 using Dydus.Engine;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Windows.ApplicationModel.DataTransfer;
 
 namespace Dydus.App;
 
@@ -72,6 +76,64 @@ public sealed partial class DriversPage
     /// thread, its lines keep their order with the progress events, which take the same queue.
     /// </summary>
     private Action<string> LogTo(CheckSteps view) => line => DispatcherQueue.TryEnqueue(() => view.Log(line));
+
+    /// <summary>
+    /// The end of a check in its log: the notes (a source that failed or has no catalog, offers left out) that have no
+    /// device row of their own, then the counts.
+    /// </summary>
+    private static void LogOutcome(CheckSteps view, CheckRun run)
+    {
+        foreach (string note in run.Notes)
+        {
+            view.Log($"Note: {note}");
+        }
+
+        LogSummary(view, run);
+    }
+
+    private static void LogSummary(CheckSteps view, CheckRun run)
+    {
+        int Count(DeviceStatus status) => run.Results.Count(r => r.Status == status);
+        int notChecked = Count(DeviceStatus.NotChecked);
+        view.Log($"Done: {run.Results.Count} devices, {Count(DeviceStatus.UpdateAvailable)} with an update, {Count(DeviceStatus.UpToDate)} up to date, "
+            + $"{Count(DeviceStatus.NotFound)} with no update offered, {Count(DeviceStatus.Error)} failed"
+            + (notChecked > 0 ? $", {notChecked} not checked in the Microsoft Update Catalog yet" : ""));
+    }
+
+    /// <summary>Shows the log of the check whose results are on screen, with a button that copies it.</summary>
+    private async void OnCheckDetailsClick(object sender, RoutedEventArgs e)
+    {
+        if (_results is not { } results || Dialogs.AnyOpen)
+        {
+            return;
+        }
+
+        string text = results.Log.LogText;
+        var content = new ScrollViewer
+        {
+            MaxHeight = 420,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollMode = ScrollMode.Auto,
+            Content = new TextBlock { Text = text, IsTextSelectionEnabled = true, FontFamily = new FontFamily("Consolas"), FontSize = 12 },
+        };
+        var dialog = Dialogs.Create(XamlRoot, Strings.Get("Details_Title"), content, primary: Strings.Get("Details_Copy"), secondary: null, close: Strings.Get("Dialog_Close"));
+        if (await Dialogs.ShowAsync(dialog) != ContentDialogResult.Primary)
+        {
+            return;
+        }
+
+        var package = new DataPackage();
+        package.SetText(text);
+        try
+        {
+            Clipboard.SetContent(package);
+        }
+        catch (Exception ex) when (ex is COMException or UnauthorizedAccessException)
+        {
+            // Another program may hold the clipboard open for a moment.
+            ShowRunError(Strings.Format("Details_CopyFailed", ex.Message));
+        }
+    }
 
     private void ShowCancelling()
     {

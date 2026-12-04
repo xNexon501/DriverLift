@@ -78,12 +78,16 @@ public sealed partial class DriversPage
                     ContinueProgress.Value = p.Done;
                 }
             });
-            var run = await Task.Run(() => UpdateChecker.ContinueAsync(results.Run, results.Platform, progress, log: null, cancel.Token), cancel.Token);
+            // WHY into the shown check's log: "Check details" then tells what each background round asked and found.
+            results.Log.Log($"Microsoft Update Catalog: checking the {_pendingCount} devices not checked yet");
+            var log = LogTo(results.Log);
+            var run = await Task.Run(() => UpdateChecker.ContinueAsync(results.Run, results.Platform, progress, log, cancel.Token), cancel.Token);
             if (!ReferenceEquals(_results, results))
             {
                 return;
             }
 
+            LogSummary(results.Log, run);
             _results = results with { Run = run };
             BuildList(Rows.Where(r => r.IsSelectable && r.Check is not null).ToDictionary(r => r.Check!.Device.InstanceId, r => r.IsSelected, StringComparer.OrdinalIgnoreCase));
             left = run.Results.Count(r => r.Status == DeviceStatus.NotChecked);

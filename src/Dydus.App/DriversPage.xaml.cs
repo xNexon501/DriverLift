@@ -55,7 +55,8 @@ public sealed partial class DriversPage : Page
     internal event EventHandler? OpenGpuTabRequested;
 
     /// <summary>What the last check found; the update plan is made from it.</summary>
-    private sealed record CheckResults(HardwareDump Dump, TargetPlatform Platform, CheckRun Run);
+    /// <param name="Log">The check's steps and details log, shown again by "Check details" on the results screen.</param>
+    private sealed record CheckResults(HardwareDump Dump, TargetPlatform Platform, CheckRun Run, CheckSteps Log);
 
     private async void OnScanClick(object sender, RoutedEventArgs e)
     {
@@ -86,7 +87,8 @@ public sealed partial class DriversPage : Page
                 () => UpdateChecker.CheckAsync(dump, platform, fromDump: false, graphicsCheckFollows: true, HistoryFile.TryOpen(out _)?.Current, progress, log, cancel.Token),
                 cancel.Token);
             steps.View.Finish();
-            ShowResults(dump, platform, run);
+            LogOutcome(steps.View, run);
+            ShowResults(dump, platform, run, steps.View);
 
             // WHY after the driver check, with its devices: one click on "Scan my PC" also checks the graphics cards
             // (their vendors' packages), and the result waits on the Graphics card tab.
@@ -134,12 +136,15 @@ public sealed partial class DriversPage : Page
             var history = HistoryFile.TryOpen(out _)?.Current;
             var pack = await Task.Run(() => AcerPacks.CheckAsync(found, results.Dump, results.Platform, history, progress, log, cancel.Token), cancel.Token);
             steps.View.Finish();
+            LogOutcome(steps.View, pack.Run);
             DiscardAcerPack();
             _acerPack = pack;
-            ShowResults(results.Dump, results.Platform, pack.Run);
+            ShowResults(results.Dump, results.Platform, pack.Run, steps.View);
         }
         catch (OperationCanceledException)
         {
+            // WHY in the shown check's log: its results stay on screen, so "Check details" shows that log.
+            results.Log.Log("Acer driver pack check cancelled");
             Show(ResultsPanel);
             ScheduleContinue(results.Run.Results.Count(r => r.Status == DeviceStatus.NotChecked));
         }
@@ -147,6 +152,7 @@ public sealed partial class DriversPage : Page
         {
             // WHY every exception: an async void handler must not let one escape (download, MD5, unpacking, disk).
             ShowRunError(Strings.Format("Error_AcerPack", ex.Message));
+            results.Log.Log($"Acer driver pack check failed: {ex.Message}");
             Show(ResultsPanel);
             ScheduleContinue(results.Run.Results.Count(r => r.Status == DeviceStatus.NotChecked));
         }
@@ -196,9 +202,9 @@ public sealed partial class DriversPage : Page
         _cancel?.Cancel();
     }
 
-    private void ShowResults(HardwareDump dump, TargetPlatform platform, CheckRun run)
+    private void ShowResults(HardwareDump dump, TargetPlatform platform, CheckRun run, CheckSteps log)
     {
-        _results = new CheckResults(dump, platform, run);
+        _results = new CheckResults(dump, platform, run, log);
         BuildList(keepSelection: null);
 
         if (run.WuaFailed)

@@ -715,4 +715,19 @@
   <data name="Step_AcerUnpack" xml:space="preserve">
     <value>Unpacking the newer drivers</value>
   </data>
+  <data name="Results_CheckDetails.Content" xml:space="preserve">
+    <value>Check details</value>
+  </data>
+  <data name="Details_Title" xml:space="preserve">
+    <value>Check details</value>
+  </data>
+  <data name="Details_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Dialog_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Details_CopyFailed" xml:space="preserve">
+    <value>The details could not be copied: {0}</value>
+  </data>
 </root>
