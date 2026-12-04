@@ -40,6 +40,20 @@ public class ScanSmokeTests
     }
 
     [Fact]
+    public void MachineInfo_ReportsProcessorsAndMemory()
+    {
+        var machine = MachineInfoReader.Read();
+
+        // Threads are counted from the processor groups' masks; the CPU count .NET sees can only be lower (affinity).
+        Assert.NotNull(machine.Cores);
+        Assert.InRange(machine.LogicalProcessors!.Value, Math.Max(machine.Cores.Value, Environment.ProcessorCount), 4096);
+        Assert.True(machine.UsableMemoryBytes > 256UL * 1024 * 1024);
+
+        // Installed RAM is missing only on machines with broken SMBIOS tables; when present it is at least the usable RAM.
+        Assert.True(machine.InstalledMemoryBytes is null || machine.InstalledMemoryBytes >= machine.UsableMemoryBytes);
+    }
+
+    [Fact]
     public void OnlyTheRestorePointListUsesWmi()
     {
         // Hard rule: hardware data comes from SetupAPI/CfgMgr32, never WMI. The one allowed WMI use is listing

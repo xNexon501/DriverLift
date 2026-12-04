@@ -18,6 +18,8 @@ public static class ProductInfo
 
     public const string Tagline = "Open-source driver updater for Windows. No ads, no tracking.";
 
+    public const string RepositoryUrl = "https://github.com/xNexon501/dydus";
+
     /// <summary>
     /// Version from <c>AssemblyInformationalVersion</c>, without the "+commit" suffix the SDK appends
     /// when building from a git repository.
