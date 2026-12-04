@@ -6,11 +6,13 @@ using DriverLift.Core;
 using DriverLift.Core.Drivers;
 using DriverLift.Core.Gpu;
 using DriverLift.Core.Hardware;
+using DriverLift.Core.History;
 using DriverLift.Core.Inf;
 using DriverLift.Core.Settings;
 using DriverLift.Engine;
 using DriverLift.Sources.MicrosoftCatalog;
 using DriverLift.Sources.WindowsUpdate;
+using DriverLift.Windows;
 
 namespace DriverLift.Cli;
 
@@ -76,7 +78,9 @@ internal static class CheckCommand
         CheckRun run;
         try
         {
-            run = await CheckAsync(dump, platform, fromDump: dumpPath is not null, Log(verbose), cancel.Token).ConfigureAwait(false);
+            // WHY only elevated: the history folder is admin-only; without it maker packages refused earlier are listed again.
+            var history = dumpPath is null && Elevation.IsElevated() ? HistoryFile.TryOpen(out _)?.Current : null;
+            run = await CheckAsync(dump, platform, fromDump: dumpPath is not null, history, Log(verbose), cancel.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -112,8 +116,9 @@ internal static class CheckCommand
         : null;
 
     /// <summary>The engine's check with its progress on stderr, shared by <c>check</c> and <c>update</c>.</summary>
-    internal static Task<CheckRun> CheckAsync(HardwareDump dump, TargetPlatform platform, bool fromDump, Action<string>? log, CancellationToken ct) =>
-        UpdateChecker.CheckAsync(dump, platform, fromDump, graphicsCheckFollows: false, new SyncProgress<CheckEvent>(PrintProgress), log, ct);
+    internal static Task<CheckRun> CheckAsync(
+        HardwareDump dump, TargetPlatform platform, bool fromDump, InstallHistory? history, Action<string>? log, CancellationToken ct) =>
+        UpdateChecker.CheckAsync(dump, platform, fromDump, graphicsCheckFollows: false, history, new SyncProgress<CheckEvent>(PrintProgress), log, ct);
 
     private static void PrintProgress(CheckEvent e)
     {

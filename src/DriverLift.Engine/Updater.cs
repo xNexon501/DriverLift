@@ -214,7 +214,7 @@ public static class Updater
         if (item.Best!.Candidate is { Download: not null } oem)
         {
             // The PC maker's catalog named the file and its hash itself; nothing to look up.
-            return new Lookup(item.Best, Guid.Empty, $"{oem.Source} {oem.Id}");
+            return new Lookup(item.Best, Guid.Empty, MakerRefusal.HistorySource(oem));
         }
 
         var (offer, updateId) = await CatalogPackageAsync(catalog, item, platform, ct).ConfigureAwait(false);

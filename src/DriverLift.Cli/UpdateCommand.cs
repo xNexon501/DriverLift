@@ -109,7 +109,7 @@ internal static class UpdateCommand
             return 2;
         }
 
-        var check = await CheckCommand.CheckAsync(dump, platform, fromDump: false, options.Log, ct).ConfigureAwait(false);
+        var check = await CheckCommand.CheckAsync(dump, platform, fromDump: false, history.Current, options.Log, ct).ConfigureAwait(false);
         bool incomplete = PrintCheckGaps(check);
         var plan = UpdatePlanner.Plan(check, dump.Devices, options.DeviceIds, settings);
         foreach (string id in plan.UnknownIds)

@@ -2,6 +2,7 @@ using DriverLift.Core;
 using DriverLift.Core.Drivers;
 using DriverLift.Core.Gpu;
 using DriverLift.Core.Hardware;
+using DriverLift.Core.History;
 using DriverLift.Core.Inf;
 using DriverLift.Sources;
 using DriverLift.Sources.MicrosoftCatalog;
@@ -85,9 +86,19 @@ public static class UpdateChecker
 
     /// <param name="fromDump">The dump is a saved one from another PC: Windows Update can only check this PC, so it is skipped.</param>
     /// <param name="graphicsCheckFollows">The GPU check runs right after ("Scan my PC"): catalog requests are kept for its Intel GPUs.</param>
+    /// <param name="history">The install history, to leave out maker packages an earlier attempt showed are not installed
+    /// on a device as it is now (see <see cref="MakerRefusal"/>); null when it can't be read (not elevated) or the dump
+    /// is from another PC.</param>
     /// <param name="log">Per-request diagnostics (catalog requests), or null.</param>
     public static async Task<CheckRun> CheckAsync(
-        HardwareDump dump, TargetPlatform platform, bool fromDump, bool graphicsCheckFollows, IProgress<CheckEvent>? progress, Action<string>? log, CancellationToken ct)
+        HardwareDump dump,
+        TargetPlatform platform,
+        bool fromDump,
+        bool graphicsCheckFollows,
+        InstallHistory? history,
+        IProgress<CheckEvent>? progress,
+        Action<string>? log,
+        CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(dump);
         // WHY GPUs are not looked up at all: they are never offered an INF driver (it would get out of step with the
@@ -115,7 +126,7 @@ public static class UpdateChecker
 
         // WHY before the catalog: the maker's catalog costs two requests for all devices, and every device it already
         // has an update for is left out of the catalog's small budget.
-        await AskOemCatalogAsync(dump.System, dump.Devices, devices, platform, candidates, notes, progress, log, ct).ConfigureAwait(false);
+        await AskOemCatalogAsync(dump.System, dump.Devices, devices, platform, fromDump ? null : history, candidates, notes, progress, log, ct).ConfigureAwait(false);
 
         // WHY a reserve: "Scan my PC" checks the graphics cards right after this, and an Intel GPU is looked up in the
         // catalog too. Without it the Drivers check would often use up the whole budget first.
@@ -177,6 +188,7 @@ public static class UpdateChecker
         IReadOnlyList<Device> allDevices,
         List<Device> devices,
         TargetPlatform platform,
+        InstallHistory? history,
         Dictionary<Device, List<DriverCandidate>> candidates,
         List<string> notes,
         IProgress<CheckEvent>? progress,
@@ -217,7 +229,22 @@ public static class UpdateChecker
         foreach (var device in devices)
         {
             var ids = DriverRanker.UsableIds(device);
-            candidates[device].AddRange(catalog.Candidates.Where(c => c.HardwareIds.Any(id => ids.Contains(id, StringComparer.OrdinalIgnoreCase))));
+            var skipped = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var candidate in catalog.Candidates.Where(c => c.HardwareIds.Any(id => ids.Contains(id, StringComparer.OrdinalIgnoreCase))))
+            {
+                if (history is not null && MakerRefusal.Find(history.Entries, device, candidate) is { } earlier)
+                {
+                    // One note per package and device, even when the package lists the device more than once.
+                    if (skipped.Add(earlier.Source))
+                    {
+                        notes.Add($"{earlier.Source} for {device.DisplayName} not offered again: an earlier attempt kept the current driver {earlier.Old.Version} ({earlier.Message ?? "no reason recorded"}).");
+                    }
+
+                    continue;
+                }
+
+                candidates[device].Add(candidate);
+            }
         }
     }
 
