@@ -1,9 +1,14 @@
 using DriverLift.Core.Drivers;
+using DriverLift.Core.Hardware;
 using DriverLift.Core.History;
 using DriverLift.Core.Inf;
 using DriverLift.Core.Settings;
 using DriverLift.Engine;
+using DriverLift.Sources;
+using DriverLift.Sources.Download;
+using DriverLift.Sources.Oem;
 using DriverLift.Windows;
+using DriverLift.Windows.Trust;
 
 namespace DriverLift.Cli;
 
@@ -15,8 +20,10 @@ internal static class UpdateCommand
 {
     public const string LockHeldMessage = "Error: another 'driverlift update' or 'driverlift rollback' is running.";
 
-    public static async Task<int> RunAsync(string[] options)
+    /// <param name="acerPack"><c>driverlift acer</c>: the offers come from Acer's driver pack for this model instead of the check.</param>
+    public static async Task<int> RunAsync(string[] options, bool acerPack = false)
     {
+        string command = acerPack ? "acer" : "update";
         var deviceIds = new List<string>();
         bool yes = false, skipRestorePoint = false, json = false, verbose = false;
         for (int i = 0; i < options.Length; i++)
@@ -46,7 +53,7 @@ internal static class UpdateCommand
 
         if (!Elevation.IsElevated())
         {
-            Console.Error.WriteLine("Error: 'driverlift update' installs drivers and needs an administrator terminal (Run as administrator).");
+            Console.Error.WriteLine($"Error: 'driverlift {command}' installs drivers and needs an administrator terminal (Run as administrator).");
             return 4;
         }
 
@@ -88,7 +95,9 @@ internal static class UpdateCommand
         try
         {
             var run = new RunOptions(deviceIds.Count > 0 ? deviceIds : null, yes, skipRestorePoint, json, CheckCommand.Log(verbose));
-            return await UpdateAsync(run, history, settings, cancel.Token).ConfigureAwait(false);
+            return acerPack
+                ? await AcerAsync(run, history, settings, cancel.Token).ConfigureAwait(false)
+                : await UpdateAsync(run, history, settings, cancel.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -110,6 +119,105 @@ internal static class UpdateCommand
         }
 
         var check = await CheckCommand.CheckAsync(dump, platform, fromDump: false, history.Current, options.Log, ct).ConfigureAwait(false);
+        return await PlanAndInstallAsync(check, dump, platform, null, options, history, settings, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// <c>driverlift acer</c>: Acer's driver pack for this model instead of the check. The pack is downloaded and
+    /// checked first, then the same plan, question and install as <c>update</c>, from the unpacked pack.
+    /// </summary>
+    private static async Task<int> AcerAsync(RunOptions options, HistoryFile history, AppSettings settings, CancellationToken ct)
+    {
+        var dump = UpdateChecker.TakeDump();
+        if (TargetPlatform.FromSystemInfo(dump.System) is not { } platform)
+        {
+            Console.Error.WriteLine($"Error: unsupported architecture '{dump.System.Architecture}'.");
+            return 2;
+        }
+
+        AcerPack? found;
+        try
+        {
+            found = await AcerPacks.FindAsync(dump.System, platform, options.Log, ct).ConfigureAwait(false);
+        }
+        catch (SourceException ex)
+        {
+            Console.Error.WriteLine($"Error: Acer's catalog could not be read: {ex.Message}");
+            return 3;
+        }
+
+        if (found is null)
+        {
+            Console.WriteLine(OemMachine.From(dump.System)?.Vendor == OemVendor.Acer
+                ? $"Acer lists no driver pack for this model ({dump.System.SystemProductName}) on this Windows version."
+                : "This PC is not an Acer model, so there is no Acer driver pack for it.");
+            return 0;
+        }
+
+        Console.Error.WriteLine($"Acer's driver pack for the {found.Model}: {found.FileName}, {found.Date:yyyy-MM-dd}, made for Windows {found.Release}.");
+        AcerPackCheck pack;
+        try
+        {
+            pack = await AcerPacks.CheckAsync(found, dump, platform, history.Current, new SyncProgress<AcerPackEvent>(AcerProgress()), options.Log, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is PackageDownloadException or PackageVerificationException)
+        {
+            Console.Error.WriteLine($"Error: Acer's driver pack can't be used: {ex.Message}");
+            return 3;
+        }
+
+        try
+        {
+            return await PlanAndInstallAsync(pack.Run, dump, platform, pack, options, history, settings, ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            pack.Dispose();
+            if (pack.DeleteError is { } error)
+            {
+                Console.Error.WriteLine($"Warning: {error}");
+            }
+        }
+    }
+
+    private static Action<AcerPackEvent> AcerProgress()
+    {
+        long shownTenth = -1;
+        return e =>
+        {
+            switch (e)
+            {
+                case AcerPackDownloadProgressed d when d.Progress.TotalBytes is > 0 and { } total:
+                    // One line per 10 %: the pack is about 2 GB.
+                    long tenth = d.Progress.Bytes * 10 / total;
+                    if (tenth != shownTenth)
+                    {
+                        shownTenth = tenth;
+                        Console.Error.WriteLine($"Downloading the pack: {d.Progress.Bytes >> 20} of {total >> 20} MB");
+                    }
+
+                    break;
+                case AcerPackReading:
+                    Console.Error.WriteLine("Reading the drivers in the pack...");
+                    break;
+                case AcerPackUnpacking:
+                    Console.Error.WriteLine("Unpacking the drivers that are newer...");
+                    break;
+            }
+        };
+    }
+
+    /// <param name="pack">Set for <c>driverlift acer</c>: install from this pack.</param>
+    private static async Task<int> PlanAndInstallAsync(
+        CheckRun check,
+        HardwareDump dump,
+        TargetPlatform platform,
+        AcerPackCheck? pack,
+        RunOptions options,
+        HistoryFile history,
+        AppSettings settings,
+        CancellationToken ct)
+    {
         bool incomplete = PrintCheckGaps(check);
         var plan = UpdatePlanner.Plan(check, dump.Devices, options.DeviceIds, settings);
         foreach (string id in plan.UnknownIds)
@@ -142,8 +250,11 @@ internal static class UpdateCommand
             return 0;
         }
 
-        var outcome = await Updater.RunAsync(
-            plan.Items, platform, history, new UpdateOptions(options.SkipRestorePoint), new SyncProgress<UpdateEvent>(PrintProgress), options.Log, ct).ConfigureAwait(false);
+        var updateOptions = new UpdateOptions(options.SkipRestorePoint);
+        var events = new SyncProgress<UpdateEvent>(PrintProgress);
+        var outcome = pack is null
+            ? await Updater.RunAsync(plan.Items, platform, history, updateOptions, events, options.Log, ct).ConfigureAwait(false)
+            : await Updater.RunAsync(plan.Items, pack, platform, history, updateOptions, events, options.Log, ct).ConfigureAwait(false);
         switch (outcome.Stop)
         {
             case UpdateStop.NoRestorePoint:

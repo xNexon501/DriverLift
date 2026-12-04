@@ -16,6 +16,7 @@ try
         ["export-dump", .. var rest] => Commands.ExportDump(rest),
         ["check", .. var rest] => await CheckCommand.RunAsync(rest),
         ["update", .. var rest] => await UpdateCommand.RunAsync(rest),
+        ["acer", .. var rest] => await UpdateCommand.RunAsync(rest, acerPack: true),
         ["gpu", .. var rest] => await GpuCommand.RunAsync(rest),
         ["history", .. var rest] => HistoryCommands.History(rest),
         ["rollback", .. var rest] => HistoryCommands.Rollback(rest),
@@ -54,6 +55,10 @@ static int PrintUsage(TextWriter writer, int exitCode)
     writer.WriteLine("      Check, show the plan, ask, then download, verify and install the updates. Needs an");
     writer.WriteLine("      administrator terminal. Creates one restore point and backs up every replaced driver.");
     writer.WriteLine("      Storage controllers are only updated when named with --device.");
+    writer.WriteLine("  driverlift acer [--device <instance-id>]... [--yes] [--skip-restore-point] [--json] [--verbose]");
+    writer.WriteLine("      Like update, with Acer's driver pack for this model (TravelMate): downloads the whole");
+    writer.WriteLine("      pack (about 2 GB), offers the drivers in it that are newer, and installs the chosen ones.");
+    writer.WriteLine("      Nothing in the pack is run; only drivers signed by Microsoft (WHQL) are installed.");
     writer.WriteLine("  driverlift gpu [--channel <name>]... [--verbose]");
     writer.WriteLine("      List the NVIDIA, AMD and Intel graphics cards and the vendor's newest driver for each.");
     writer.WriteLine("      Channels: game-ready (default) or studio for NVIDIA, recommended (default) or optional");

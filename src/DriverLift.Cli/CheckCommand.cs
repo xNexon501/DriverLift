@@ -214,6 +214,11 @@ internal static class CheckCommand
             Console.WriteLine($"Note: {note}");
         }
 
+        if (run.AcerPack is not null)
+        {
+            Console.WriteLine("Note: 'driverlift acer' (administrator terminal) checks Acer's driver pack and offers the drivers in it that are newer.");
+        }
+
         if (gpus.Count > 0)
         {
             Console.WriteLine($"Graphics cards are updated only with their vendor's package, see 'driverlift gpu': {string.Join(", ", gpus.Select(g => g.Device.DisplayName))}.");
