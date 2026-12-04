@@ -115,7 +115,7 @@ public static class UpdateChecker
 
         // WHY before the catalog: the maker's catalog costs two requests for all devices, and every device it already
         // has an update for is left out of the catalog's small budget.
-        await AskOemCatalogAsync(dump.System, devices, platform, candidates, notes, progress, log, ct).ConfigureAwait(false);
+        await AskOemCatalogAsync(dump.System, dump.Devices, devices, platform, candidates, notes, progress, log, ct).ConfigureAwait(false);
 
         // WHY a reserve: "Scan my PC" checks the graphics cards right after this, and an Intel GPU is looked up in the
         // catalog too. Without it the Drivers check would often use up the whole budget first.
@@ -167,11 +167,14 @@ public static class UpdateChecker
     }
 
     /// <summary>
-    /// The PC maker's catalog for this model (Dell and HP so far). A failure is a note, not a device error: the other sources
+    /// The PC maker's catalog for this model (Dell, HP, Lenovo). A failure is a note, not a device error: the other sources
     /// still checked every device.
     /// </summary>
+    /// <param name="allDevices">Every device of the dump, also those not checked here (GPUs): Lenovo's conditions ask
+    /// whether a device is present at all.</param>
     private static async Task AskOemCatalogAsync(
         SystemInfo system,
+        IReadOnlyList<Device> allDevices,
         List<Device> devices,
         TargetPlatform platform,
         Dictionary<Device, List<DriverCandidate>> candidates,
@@ -189,7 +192,7 @@ public static class UpdateChecker
         OemCatalog? catalog;
         try
         {
-            var deviceIds = devices.SelectMany(d => d.HardwareIds).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var deviceIds = allDevices.SelectMany(d => d.HardwareIds).ToHashSet(StringComparer.OrdinalIgnoreCase);
             catalog = await OemCatalogs.LoadAsync(system, platform, deviceIds, log, ct).ConfigureAwait(false);
         }
         catch (SourceException ex)
@@ -204,6 +207,11 @@ public static class UpdateChecker
         {
             notes.Add($"{source} lists no driver catalog for this model.");
             return;
+        }
+
+        if (catalog.Note is { } note)
+        {
+            notes.Add(note);
         }
 
         foreach (var device in devices)

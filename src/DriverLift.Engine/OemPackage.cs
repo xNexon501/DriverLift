@@ -103,8 +103,8 @@ internal static class OemPackage
     /// into <c>C:\Windows\TempInst\is-*.tmp</c> instead, which only administrators can write to.)
     /// </para>
     /// <para>
-    /// WHY not cancellable: stopping an unpacker halfway gains nothing (it writes only into our work folder); Stop is
-    /// honoured right after it.
+    /// WHY not cancellable: unpacking takes seconds; Stop is honoured right after it. At the timeout the unpacker is
+    /// killed (it writes only into our work folder).
     /// </para>
     /// </summary>
     /// <exception cref="PackageVerificationException">The package didn't unpack (exit code, timeout) or left something we don't accept.</exception>
@@ -118,14 +118,14 @@ internal static class OemPackage
         }
 
         string temp = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(root)!, "temp")).FullName;
-        var run = InstallerProcess.Run(
+        var run = InstallerProcess.RunUnpacker(
             Path.GetFullPath(installerPath),
             ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", $"/DIR={root}", "/EXTRACT=YES"],
             temp,
             _unpackTimeout);
         if (run.TimedOut)
         {
-            throw new PackageVerificationException($"{name} was still unpacking after {_unpackTimeout.TotalMinutes:0} minutes; it was left running.");
+            throw new PackageVerificationException($"{name} was still unpacking after {_unpackTimeout.TotalMinutes:0} minutes and was stopped.");
         }
 
         if (run.ExitCode != 0)

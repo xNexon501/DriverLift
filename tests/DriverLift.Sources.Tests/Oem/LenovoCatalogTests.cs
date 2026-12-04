@@ -205,6 +205,23 @@ public class LenovoCatalogTests
         Assert.Empty(Candidates(descriptor));
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("pkg.exe /VERYSILENT /DIR=%PACKAGEPATH%")] // no /EXTRACT: a plain setup would install itself
+    [InlineData("pkg.exe /VERYSILENT /DIR=%PACKAGEPATH% /EXTRACT=\"YES\" /unp")]
+    [InlineData("other.exe /VERYSILENT /DIR=%PACKAGEPATH% /EXTRACT=\"YES\"")]
+    [InlineData("pkg.exe /s /e /f %PACKAGEPATH%")]
+    public void Candidates_NotLenovosExtractor_None(string? extract)
+    {
+        Assert.Empty(CandidatesOf(Descriptor(extract: extract)));
+    }
+
+    [Fact]
+    public void Candidates_ExtractorSwitchesInAnyOrderOrCase_Accepted()
+    {
+        Assert.Single(CandidatesOf(Descriptor(extract: "PKG.EXE /extract=\"yes\" /VERYSILENT  /DIR=%PACKAGEPATH%")));
+    }
+
     [Fact]
     public void Candidates_ExeOffTheDescriptorFolder_None()
     {
@@ -222,8 +239,11 @@ public class LenovoCatalogTests
         Assert.Single(CandidatesOf(Descriptor(dependencies: nested)));
     }
 
-    private static string Descriptor(string file = "<Name>pkg.exe</Name>", string dependencies = "") => $"""
+    private const string LenovoExtract = "pkg.exe /VERYSILENT /DIR=%PACKAGEPATH% /EXTRACT=\"YES\"";
+
+    private static string Descriptor(string file = "<Name>pkg.exe</Name>", string dependencies = "", string? extract = LenovoExtract) => $"""
         <Package id="pkg01w" version="1.0">
+          {(extract is null ? "" : $"<ExtractCommand>{System.Security.SecurityElement.Escape(extract)}</ExtractCommand>")}
           <Title><Desc id="EN">Test driver</Desc></Title>
           <ReleaseDate>2026-01-02</ReleaseDate>
           <PackageType type="2" />

@@ -45,14 +45,31 @@ public static class InstallerProcess
     }
 
     /// <summary>
-    /// <see cref="RunAsync"/>, waiting on the calling thread: for short runs inside a step that is synchronous
-    /// itself (unpacking a package). Same rules: no shell, <c>TEMP</c> redirected, never killed.
+    /// <see cref="RunAsync"/>, waiting on the calling thread, for a vendor EXE that only unpacks into a throwaway folder.
+    /// Same rules (no shell, <c>TEMP</c> redirected), except that at the timeout the process and its children are
+    /// killed. WHY: stopping an unpacker halfway harms nothing, while one left running elevated would keep writing into
+    /// a work folder that is about to be deleted, and outlive DriverLift.
     /// </summary>
-    public static InstallerRun Run(string exePath, IReadOnlyList<string> arguments, string tempDirectory, TimeSpan timeout)
+    public static InstallerRun RunUnpacker(string exePath, IReadOnlyList<string> arguments, string tempDirectory, TimeSpan timeout)
     {
         var clock = Stopwatch.StartNew();
         using var process = Start(exePath, arguments, tempDirectory);
-        return process.WaitForExit(timeout) ? new InstallerRun(process.ExitCode, clock.Elapsed) : new InstallerRun(null, clock.Elapsed);
+        if (process.WaitForExit(timeout))
+        {
+            return new InstallerRun(process.ExitCode, clock.Elapsed);
+        }
+
+        try
+        {
+            process.Kill(entireProcessTree: true);
+            process.WaitForExit(TimeSpan.FromSeconds(30));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or AggregateException)
+        {
+            // Already gone, or a child couldn't be stopped: the caller reports the timeout either way.
+        }
+
+        return new InstallerRun(null, clock.Elapsed);
     }
 
     private static Process Start(string exePath, IReadOnlyList<string> arguments, string tempDirectory)

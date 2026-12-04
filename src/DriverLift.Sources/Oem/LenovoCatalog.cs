@@ -257,7 +257,14 @@ public static class LenovoCatalog
 
     /// <summary>
     /// The package EXE: <c>Files/Installer/File</c> with a plain <c>.exe</c> name in the descriptor's folder and its
-    /// SHA-256 (Lenovo calls the field <c>CRC</c>; it is SHA-256, checked against downloaded packages).
+    /// SHA-256 (Lenovo calls the field <c>CRC</c>; it is SHA-256, checked against downloaded packages). Null unless the
+    /// descriptor's <c>ExtractCommand</c> is exactly <c>&lt;name&gt; /VERYSILENT /DIR=%PACKAGEPATH% /EXTRACT="YES"</c>.
+    /// <para>
+    /// WHY: DriverLift runs the package (elevated) only to unpack it, with those switches. That form says it is Lenovo's
+    /// modified Inno Setup, which unpacks with <c>/EXTRACT=YES</c>. A package made another way (another packager, a
+    /// plain setup, stock Inno Setup without <c>/EXTRACT</c>) could ignore the switch and silently install itself,
+    /// so it is not offered. The command line itself is never run.
+    /// </para>
     /// </summary>
     private static PackageDownload? Download(XElement root, Uri descriptor)
     {
@@ -270,13 +277,23 @@ public static class LenovoCatalog
         string name = ((string?)files[0].Element("Name"))?.Trim() ?? "";
         string hex = ((string?)files[0].Element("CRC"))?.Trim() ?? "";
         if (name.Length is 0 or > 64 || !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
-            || !name.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.') || name.StartsWith('.') || !IsSha256(hex))
+            || !name.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.') || name.StartsWith('.') || !IsSha256(hex)
+            || !IsLenovoExtractor((string?)root.Element("ExtractCommand"), name))
         {
             return null;
         }
 
         return new PackageDownload(new Uri(descriptor, name), name, Convert.FromHexString(hex), null);
     }
+
+    private static bool IsLenovoExtractor(string? command, string name)
+    {
+        string[] tokens = command?.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? [];
+        return tokens.Length == 4 && tokens[0].Equals(name, StringComparison.OrdinalIgnoreCase)
+            && tokens.Skip(1).Order(StringComparer.OrdinalIgnoreCase).SequenceEqual(_extractSwitches, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static readonly string[] _extractSwitches = ["/DIR=%PACKAGEPATH%", "/EXTRACT=\"YES\"", "/VERYSILENT"];
 
     private static string? Title(XElement root)
     {

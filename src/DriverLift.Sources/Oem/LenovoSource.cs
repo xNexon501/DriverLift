@@ -5,6 +5,9 @@ using DriverLift.Sources.Gpu;
 
 namespace DriverLift.Sources.Oem;
 
+/// <summary>What a Lenovo catalog gave: the candidates, and how many descriptors had to be skipped.</summary>
+public sealed record LenovoLoad(IReadOnlyList<DriverCandidate> Candidates, int Descriptors, int SkippedDescriptors);
+
 /// <summary>Fetches a Lenovo model's catalog and its package descriptors (<see cref="LenovoCatalog"/>).</summary>
 public static class LenovoSource
 {
@@ -15,13 +18,13 @@ public static class LenovoSource
     /// The driver candidates of the model's catalog, or null when Lenovo has no catalog for the machine type on this
     /// Windows version (404). A descriptor that can't be fetched or doesn't match the catalog's SHA-256 (Lenovo's guide
     /// notes the catalog and the files can be briefly out of step while the catalog is refreshed) is skipped and
-    /// logged; only when every descriptor fails is the whole catalog a failure.
+    /// counted and logged; only when every descriptor fails is the whole catalog a failure.
     /// </summary>
     /// <param name="biosVersion">The SMBIOS BIOS version, for the descriptors' BIOS conditions; null when unknown.</param>
     /// <param name="deviceIds">The hardware IDs of the scanned devices.</param>
     /// <param name="handler">For tests; null = a real HTTPS connection.</param>
     /// <exception cref="SourceException">The catalog couldn't be fetched or read, or no descriptor could.</exception>
-    public static async Task<IReadOnlyList<DriverCandidate>?> LoadAsync(
+    public static async Task<LenovoLoad?> LoadAsync(
         string machineType,
         TargetPlatform platform,
         string? biosVersion,
@@ -75,6 +78,6 @@ public static class LenovoSource
             throw new SourceException($"None of the {packages.Count} Lenovo package descriptors could be read.");
         }
 
-        return [.. results.Where(r => r is not null).SelectMany(r => r!)];
+        return new LenovoLoad([.. results.Where(r => r is not null).SelectMany(r => r!)], packages.Count, results.Count(r => r is null));
     }
 }

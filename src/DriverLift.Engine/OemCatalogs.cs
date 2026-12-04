@@ -11,7 +11,8 @@ namespace DriverLift.Engine;
 
 /// <summary>The driver packages the PC maker lists for this model, as candidates for the ranker.</summary>
 /// <param name="Model">The maker's name for the model, e.g. "XPS 13 9340".</param>
-public sealed record OemCatalog(string Source, string Model, IReadOnlyList<DriverCandidate> Candidates);
+/// <param name="Note">Something the user should know about an otherwise usable catalog (e.g. entries left out).</param>
+public sealed record OemCatalog(string Source, string Model, IReadOnlyList<DriverCandidate> Candidates, string? Note = null);
 
 /// <summary>
 /// The PC makers' own driver catalogs (Dell, HP, Lenovo): which maker and model this PC is, fetching and checking
@@ -177,10 +178,15 @@ public static class OemCatalogs
         CancellationToken ct)
     {
         void Log(string message) => log?.Invoke($"{LenovoCatalog.SourceName}: {message}");
+
+        // WHY one deadline over all requests: a catalog means ~50 descriptor requests, each with its own 30 s timeout
+        // and one retry; a server that stalls them must not hold the check for many minutes.
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(_catalogTimeout);
         try
         {
-            var candidates = await LenovoSource.LoadAsync(machineType, platform, system.BiosVersion, deviceIds, log, ct).ConfigureAwait(false);
-            if (candidates is null)
+            var load = await LenovoSource.LoadAsync(machineType, platform, system.BiosVersion, deviceIds, log, deadline.Token).ConfigureAwait(false);
+            if (load is null)
             {
                 Log($"no catalog for machine type {machineType} on this Windows version");
                 return null;
@@ -189,8 +195,14 @@ public static class OemCatalogs
             // WHY the SMBIOS family: Lenovo's product name is the machine type and model number ("20XWCTO1WW"); the
             // family carries the name people know ("ThinkPad X1 Carbon Gen 9").
             string model = system.SystemFamily is { Length: > 0 } family ? family : $"machine type {machineType}";
-            Log($"{candidates.Count} driver entries for {model}");
-            return new OemCatalog(LenovoCatalog.SourceName, model, candidates);
+            Log($"{load.Candidates.Count} driver entries for {model}");
+            string? note = load.SkippedDescriptors == 0 ? null
+                : $"{LenovoCatalog.SourceName}: {load.SkippedDescriptors} of {load.Descriptors} package descriptions couldn't be read or didn't match Lenovo's catalog, so their drivers were not checked. Try again later.";
+            return new OemCatalog(LenovoCatalog.SourceName, model, load.Candidates, note);
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested && !ct.IsCancellationRequested)
+        {
+            throw new SourceException($"Lenovo's catalog took longer than {_catalogTimeout.TotalMinutes:0} minutes.");
         }
         catch (Exception ex) when (ex is not (SourceException or OperationCanceledException))
         {
