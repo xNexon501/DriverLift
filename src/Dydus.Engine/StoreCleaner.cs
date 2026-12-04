@@ -1,0 +1,161 @@
+using Dydus.Core.DriverPackages;
+using Dydus.Core.Inf;
+using Dydus.Windows;
+
+namespace Dydus.Engine;
+
+/// <summary>What the driver store holds that may go. <see cref="Unread"/> are packages that could not be read.</summary>
+public sealed record CleanupList(IReadOnlyList<CleanupCandidate> Candidates, IReadOnlyList<UnreadPackage> Unread, int PackageCount);
+
+public enum PackageRemovalResult
+{
+    Removed,
+
+    /// <summary>Windows kept the package because a device uses it.</summary>
+    InUse,
+
+    /// <summary>The package is no longer a candidate (the store or the devices changed since the list was read). Nothing was changed.</summary>
+    Changed,
+
+    Failed,
+}
+
+public sealed record PackageRemoval(CleanupCandidate Candidate, PackageRemovalResult Result, string? Message);
+
+/// <param name="RestartWindows">A device that was not connected was uninstalled, and Windows has to restart to finish that.</param>
+public sealed record CleanupOutcome(
+    IReadOnlyList<PackageRemoval> Removals,
+    UpdateStop Stop,
+    RestorePointResult? RestorePointResult = null,
+    string? RestorePointError = null,
+    bool RestartWindows = false);
+
+/// <summary>
+/// Finds and removes old third-party driver packages from the driver store. Finding is a local read (no network,
+/// no admin rights). Removing needs an elevated process, <see cref="RestorePoint.InitializeComSecurity"/> called
+/// before any COM use, and the <see cref="RunLock"/> held by the caller: a package must not be removed while a run
+/// installs drivers. No history entry: a removed package has nothing to roll back to.
+/// </summary>
+public static class StoreCleaner
+{
+    /// <summary>Reads the store and every device Windows knows (connected or not) and lists what may go.</summary>
+    public static CleanupList Find()
+    {
+        var platform = TargetPlatform.FromSystemInfo(SystemInfoReader.Read())
+            ?? throw new PlatformNotSupportedException("This Windows architecture is not supported.");
+        var packages = DriverStore.ReadPackages(out var unread);
+        var (present, notPresent) = DeviceScanner.ScanWithNotPresent();
+        return new CleanupList(StoreCleanup.Find(packages, present, notPresent, platform), unread, packages.Count);
+    }
+
+    /// <summary>
+    /// Removes the chosen packages, one by one, after one restore point. Each one is checked against a fresh read
+    /// first (the list may be minutes old); for a package used only by devices that are not connected, those devices
+    /// are uninstalled first. Cancelling stops before the next package.
+    /// </summary>
+    public static async Task<CleanupOutcome> RemoveAsync(IReadOnlyList<CleanupCandidate> chosen, UpdateOptions options, IProgress<UpdateEvent>? progress, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(chosen);
+        ArgumentNullException.ThrowIfNull(options);
+        if (chosen.Count == 0)
+        {
+            return new CleanupOutcome([], UpdateStop.Completed);
+        }
+
+        var fresh = await Task.Run(Find, ct).ConfigureAwait(false);
+        var removals = new List<PackageRemoval>();
+        var still = new List<(CleanupCandidate Chosen, CleanupCandidate Now)>();
+        foreach (var candidate in chosen)
+        {
+            if (fresh.Candidates.FirstOrDefault(c => c.SameAs(candidate)) is { } now)
+            {
+                still.Add((candidate, now));
+            }
+            else
+            {
+                removals.Add(new PackageRemoval(candidate, PackageRemovalResult.Changed, "the package or its devices changed since the list was read."));
+            }
+        }
+
+        if (still.Count == 0)
+        {
+            return new CleanupOutcome(removals, UpdateStop.Completed);
+        }
+
+        // WHY Task.CompletedTask: unlike an update, nothing is downloaded first, so the question about a System
+        // Restore that is off may come at once.
+        var restore = RunRestorePoint.BeginAsync(options, "remove old driver packages", Task.CompletedTask, progress, ct);
+        bool restart = false;
+        var stop = UpdateStop.Completed;
+        try
+        {
+            var step = await restore.ConfigureAwait(false);
+            if (step.Stop is { } stopped)
+            {
+                return new CleanupOutcome(removals, stopped, step.Result, step.Error);
+            }
+
+            foreach (var (candidate, now) in still)
+            {
+                if (ct.IsCancellationRequested)
+                {
+                    stop = UpdateStop.Cancelled;
+                    break;
+                }
+
+                progress?.Report(new PackageRemovalStarted(candidate));
+                var (removal, needsRestart) = await Task.Run(() => RemoveOne(now), CancellationToken.None).ConfigureAwait(false);
+                removals.Add(removal with { Candidate = candidate });
+                restart |= needsRestart;
+            }
+        }
+        finally
+        {
+            if (!await RunRestorePoint.EndAsync(restore).ConfigureAwait(false))
+            {
+                progress?.Report(new RestorePointNotClosed());
+            }
+        }
+
+        return new CleanupOutcome(removals, stop, RestartWindows: restart);
+    }
+
+    /// <summary>Removes one package that is still a candidate. Never throws for Windows errors: they become the result.</summary>
+    private static (PackageRemoval Removal, bool RestartWindows) RemoveOne(CleanupCandidate candidate)
+    {
+        string name = candidate.Package.PublishedName;
+        bool restart = false;
+        try
+        {
+            foreach (var device in candidate.NotConnectedDevices)
+            {
+                var uninstalled = DeviceActions.UninstallNotPresent(device.InstanceId);
+                if (!uninstalled.Succeeded)
+                {
+                    return (new PackageRemoval(candidate, PackageRemovalResult.Failed, $"the device that is not connected ({device.DisplayName}) could not be uninstalled: {uninstalled.Error}"), restart);
+                }
+
+                restart |= uninstalled.RebootRequired;
+            }
+
+            if (DriverStore.Remove(name, out string? error))
+            {
+                return (new PackageRemoval(candidate, PackageRemovalResult.Removed, null), restart);
+            }
+
+            var (present, notPresent) = DeviceScanner.ScanWithNotPresent();
+            var user = present.Concat(notPresent).FirstOrDefault(d =>
+                string.Equals(Path.GetFileName(d.Driver?.InfPath), name, StringComparison.OrdinalIgnoreCase));
+            return user is not null
+                ? (new PackageRemoval(candidate, PackageRemovalResult.InUse, $"used by {user.DisplayName}"), restart)
+                : (new PackageRemoval(candidate, PackageRemovalResult.Failed, error ?? "Windows kept the package."), restart);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException)
+        {
+            return (new PackageRemoval(candidate, PackageRemovalResult.Failed, ex.Message), restart);
+        }
+    }
+}
+
+/// <summary>A package is being removed.</summary>
+public sealed record PackageRemovalStarted(CleanupCandidate Candidate) : UpdateEvent;

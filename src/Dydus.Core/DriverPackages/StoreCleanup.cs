@@ -1,0 +1,261 @@
+using Dydus.Core.Drivers;
+using Dydus.Core.Hardware;
+using Dydus.Core.Inf;
+
+namespace Dydus.Core.DriverPackages;
+
+/// <summary>One third-party driver package in the driver store, as Windows published it.</summary>
+public sealed record StorePackage
+{
+    /// <summary>The name Windows gave the package's INF in its INF folder, e.g. <c>oem42.inf</c>.</summary>
+    public required string PublishedName { get; init; }
+
+    /// <summary>The INF's own file name, as in the package's driver store folder, e.g. <c>iaLPSS2_I2C.inf</c>.</summary>
+    public required string OriginalName { get; init; }
+
+    public required DriverInf Inf { get; init; }
+
+    /// <summary>Bytes in the package's driver store folder. Null when the folder could not be read.</summary>
+    public long? Size { get; init; }
+}
+
+public enum CleanupReason
+{
+    /// <summary>No device uses the package, and the store holds a newer version of it.</summary>
+    OlderVersion,
+
+    /// <summary>Only devices that are not connected use the package. They are uninstalled before it is removed.</summary>
+    NotConnectedOnly,
+}
+
+/// <summary>
+/// A package that may be removed. <see cref="Newer"/> is the newest version in the store (for
+/// <see cref="CleanupReason.OlderVersion"/>); <see cref="NotConnectedDevices"/> are the devices that use it (for
+/// <see cref="CleanupReason.NotConnectedOnly"/>).
+/// </summary>
+public sealed record CleanupCandidate(
+    StorePackage Package,
+    CleanupReason Reason,
+    StorePackage? Newer,
+    IReadOnlyList<Device> NotConnectedDevices)
+{
+    /// <summary>
+    /// The same package with the same reason: what a removal checks against a fresh read, because the list may be
+    /// minutes old and Windows reuses <c>oem&lt;N&gt;.inf</c> names after a package is removed.
+    /// </summary>
+    public bool SameAs(CleanupCandidate other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return Reason == other.Reason
+            && string.Equals(Package.PublishedName, other.Package.PublishedName, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(Package.OriginalName, other.Package.OriginalName, StringComparison.OrdinalIgnoreCase)
+            && Package.Inf.DriverVersion == other.Package.Inf.DriverVersion
+            && Package.Inf.DriverDate == other.Package.Inf.DriverDate;
+    }
+}
+
+/// <summary>
+/// Which third-party driver packages in the driver store can go. Pure logic: reading the store and removing
+/// packages is in the Windows project. Only packages Windows will not miss are listed: an older version no device
+/// uses, and (when asked for) a package used only by devices that are not connected.
+/// </summary>
+public static class StoreCleanup
+{
+    /// <summary>Class GUID of extension INFs (Microsoft Learn, "Using an Extension INF File").</summary>
+    public static readonly Guid ExtensionClass = new("e2f84ce7-8efa-411c-aa69-97454ca4cb57");
+
+    /// <summary>
+    /// Classes whose packages are never removed, besides the boot-critical ones. Printer: print queues use these
+    /// packages, not devices, so "no device uses it" says nothing. NetService, NetTrans, NetClient: network
+    /// components bound to adapters, not installed on a device either. GUIDs from Microsoft Learn,
+    /// "System-Defined Device Setup Classes Available to Vendors".
+    /// </summary>
+    private static readonly Dictionary<Guid, string> _keptClasses = new()
+    {
+        [new("4d36e979-e325-11ce-bfc1-08002be10318")] = "Printer",
+        [new("4d36e974-e325-11ce-bfc1-08002be10318")] = "NetService",
+        [new("4d36e975-e325-11ce-bfc1-08002be10318")] = "NetTrans",
+        [new("4d36e973-e325-11ce-bfc1-08002be10318")] = "NetClient",
+        [new("4d36e97b-e325-11ce-bfc1-08002be10318")] = "SCSIAdapter",
+        [new("4d36e96a-e325-11ce-bfc1-08002be10318")] = "HDC",
+    };
+
+    /// <summary>
+    /// Every package that may be removed, in name order. <paramref name="present"/> and <paramref name="notPresent"/>
+    /// are all devices Windows knows, connected or not (a device that is not connected keeps its driver and comes
+    /// back with it). Candidates with <see cref="CleanupReason.NotConnectedOnly"/> are always listed: the caller
+    /// shows or hides them.
+    /// </summary>
+    public static IReadOnlyList<CleanupCandidate> Find(
+        IReadOnlyList<StorePackage> packages,
+        IReadOnlyCollection<Device> present,
+        IReadOnlyCollection<Device> notPresent,
+        TargetPlatform platform)
+    {
+        ArgumentNullException.ThrowIfNull(packages);
+        ArgumentNullException.ThrowIfNull(present);
+        ArgumentNullException.ThrowIfNull(notPresent);
+        ArgumentNullException.ThrowIfNull(platform);
+
+        var usedByPresent = UsedPackages(present);
+        var notPresentUsers = notPresent
+            .Where(d => d.Driver?.InfPath is not null)
+            .ToLookup(d => Path.GetFileName(d.Driver!.InfPath!), StringComparer.OrdinalIgnoreCase);
+        var allDevices = present.Concat(notPresent).ToList();
+        var removable = packages.Where(MayRemove).ToList();
+        var result = new List<CleanupCandidate>();
+        foreach (var package in removable)
+        {
+            if (usedByPresent.Contains(package.PublishedName))
+            {
+                continue;
+            }
+
+            if (notPresentUsers[package.PublishedName].ToList() is { Count: > 0 } devices)
+            {
+                result.Add(new CleanupCandidate(package, CleanupReason.NotConnectedOnly, null, devices));
+                continue;
+            }
+
+            var newest = package.Inf.ExtensionId is not null
+                ? NewestExtensionCovering(package, removable, allDevices, platform)
+                : NewestVersionOf(package, removable);
+            if (newest is not null)
+            {
+                result.Add(new CleanupCandidate(package, CleanupReason.OlderVersion, newest, []));
+            }
+        }
+
+        return [.. result
+            .OrderBy(c => c.Package.OriginalName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(c => c.Package.Inf.DriverVersion)];
+    }
+
+    /// <summary>Bytes of the given candidates' store folders (unknown sizes count as 0).</summary>
+    public static long TotalSize(IEnumerable<CleanupCandidate> candidates)
+    {
+        ArgumentNullException.ThrowIfNull(candidates);
+        return candidates.Sum(c => c.Package.Size ?? 0);
+    }
+
+    /// <summary>Bytes as "840 KB", "12.5 MB" or "1.2 GB" (1024-based, like File Explorer).</summary>
+    public static string FormatSize(long bytes, IFormatProvider culture) => bytes switch
+    {
+        < 1024 * 1024 => string.Format(culture, "{0:0} KB", Math.Ceiling(bytes / 1024.0)),
+        < 1024L * 1024 * 1024 => string.Format(culture, "{0:0.0} MB", bytes / (1024.0 * 1024.0)),
+        _ => string.Format(culture, "{0:0.0} GB", bytes / (1024.0 * 1024.0 * 1024.0)),
+    };
+
+    /// <summary>
+    /// Whether the package may be a candidate at all. Never: a package of a kept class (see <see cref="_keptClasses"/>
+    /// and <see cref="DriverRanker.BootCriticalClasses"/>) or without any class, without a parsable
+    /// <c>DriverVer</c> (newer can't be proven), or without device IDs in its models (it installs no device, e.g. a
+    /// software component: "no device uses it" proves nothing).
+    /// </summary>
+    internal static bool MayRemove(StorePackage package)
+    {
+        var inf = package.Inf;
+        if (inf.ClassGuid is null && string.IsNullOrWhiteSpace(inf.Class))
+        {
+            return false;
+        }
+
+        // WHY the GUID or the name: either one naming a kept class keeps the package, so a missing or odd line in
+        // the INF can't make it removable.
+        bool kept = (inf.ClassGuid is { } guid && (_keptClasses.ContainsKey(guid) || DriverRanker.BootCriticalClasses.Contains(guid)))
+            || (inf.Class is { } name && _keptClasses.Values.Any(v => v.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase)));
+        return !kept
+            && inf.DriverVersion is not null
+            && inf.DriverDate is not null
+            && inf.AllDeviceIds().Count > 0;
+    }
+
+    /// <summary>
+    /// The newest other package with the same original INF name, provider and class that is newer than
+    /// <paramref name="package"/> (version first, then date), or null. WHY all three: two vendors can ship an INF
+    /// with the same file name, and only the same vendor's newer package replaces the old one.
+    /// </summary>
+    private static StorePackage? NewestVersionOf(StorePackage package, IReadOnlyList<StorePackage> packages)
+    {
+        if (string.IsNullOrWhiteSpace(package.Inf.Provider))
+        {
+            return null;
+        }
+
+        return packages
+            .Where(p => p.Inf.ExtensionId is null
+                && string.Equals(p.OriginalName, package.OriginalName, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(p.Inf.Provider?.Trim(), package.Inf.Provider.Trim(), StringComparison.OrdinalIgnoreCase)
+                && SameClass(p.Inf, package.Inf)
+                && CompareVersionThenDate(p.Inf, package.Inf) > 0)
+            .OrderByDescending(p => p.Inf.DriverVersion)
+            .ThenByDescending(p => p.Inf.DriverDate)
+            .FirstOrDefault();
+    }
+
+    /// <summary>
+    /// For an extension INF: the newest package with the same <c>ExtensionId</c> when, for every device the older one
+    /// matches, a newer one with that ID matches too; else null. WHY: no device property says which extension INFs
+    /// Windows applied. Microsoft Learn ("Using an Extension INF File"): among the extension INFs with one
+    /// ExtensionId that match a device, PnP installs only the one with the highest DriverVer, date first, then
+    /// version. So when a newer one matches every such device, the older one is applied to none.
+    /// </summary>
+    private static StorePackage? NewestExtensionCovering(
+        StorePackage package,
+        IReadOnlyList<StorePackage> packages,
+        IReadOnlyList<Device> devices,
+        TargetPlatform platform)
+    {
+        var newer = packages
+            .Where(p => p.Inf.ExtensionId == package.Inf.ExtensionId && CompareDateThenVersion(p.Inf, package.Inf) > 0)
+            .Select(p => (Package: p, Ids: ModelIds(p.Inf, platform)))
+            .ToList();
+        if (newer.Count == 0)
+        {
+            return null;
+        }
+
+        var olderIds = ModelIds(package.Inf, platform);
+        foreach (var device in devices)
+        {
+            var deviceIds = device.HardwareIds.Concat(device.CompatibleIds).ToList();
+            if (deviceIds.Any(olderIds.Contains) && !newer.Any(n => deviceIds.Any(n.Ids.Contains)))
+            {
+                return null;
+            }
+        }
+
+        return newer
+            .Select(n => n.Package)
+            .OrderByDescending(p => p.Inf.DriverDate)
+            .ThenByDescending(p => p.Inf.DriverVersion)
+            .First();
+    }
+
+    /// <summary>The hardware and compatible IDs of the models sections Windows would use on this platform.</summary>
+    private static HashSet<string> ModelIds(DriverInf inf, TargetPlatform platform) =>
+        new(inf.GetModels(platform).SelectMany(m => m.DeviceIds), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Published INF names (<c>oem&lt;N&gt;.inf</c>) that are the driver of at least one of the devices.</summary>
+    private static HashSet<string> UsedPackages(IEnumerable<Device> devices) =>
+        new(
+            devices.Where(d => d.Driver?.InfPath is not null).Select(d => Path.GetFileName(d.Driver!.InfPath!)),
+            StringComparer.OrdinalIgnoreCase);
+
+    private static bool SameClass(DriverInf a, DriverInf b) =>
+        a.ClassGuid is { } ga && b.ClassGuid is { } gb
+            ? ga == gb
+            : string.Equals(a.Class?.Trim(), b.Class?.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private static int CompareVersionThenDate(DriverInf a, DriverInf b)
+    {
+        int byVersion = a.DriverVersion!.Value.CompareTo(b.DriverVersion!.Value);
+        return byVersion != 0 ? byVersion : a.DriverDate!.Value.CompareTo(b.DriverDate!.Value);
+    }
+
+    private static int CompareDateThenVersion(DriverInf a, DriverInf b)
+    {
+        int byDate = a.DriverDate!.Value.CompareTo(b.DriverDate!.Value);
+        return byDate != 0 ? byDate : a.DriverVersion!.Value.CompareTo(b.DriverVersion!.Value);
+    }
+}

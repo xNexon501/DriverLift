@@ -21,7 +21,24 @@ public static class DeviceScanner
 
     internal sealed record ClassInfo(string? Description, bool NoDisplayClass);
 
-    public static IReadOnlyList<Device> Scan()
+    public static IReadOnlyList<Device> Scan() =>
+        Enumerate(SETUP_DI_GET_CLASS_DEVS_FLAGS.DIGCF_ALLCLASSES | SETUP_DI_GET_CLASS_DEVS_FLAGS.DIGCF_PRESENT);
+
+    /// <summary>
+    /// The present devices and the ones Windows knows that are not connected now (Device Manager's "Show hidden
+    /// devices" lists them greyed out). They keep their driver, which Windows uses again when they come back.
+    /// WHY two enumerations: <c>DIGCF_PRESENT</c> is the documented way to tell them apart. All devices are read
+    /// first, so a device plugged in between the two reads counts as present.
+    /// </summary>
+    public static (IReadOnlyList<Device> Present, IReadOnlyList<Device> NotPresent) ScanWithNotPresent()
+    {
+        var all = Enumerate(SETUP_DI_GET_CLASS_DEVS_FLAGS.DIGCF_ALLCLASSES);
+        var present = Scan();
+        var presentIds = new HashSet<string>(present.Select(d => d.InstanceId), StringComparer.OrdinalIgnoreCase);
+        return (present, [.. all.Where(d => !presentIds.Contains(d.InstanceId))]);
+    }
+
+    private static List<Device> Enumerate(SETUP_DI_GET_CLASS_DEVS_FLAGS flags)
     {
         // WHY: the interop structs are generated for the 64-bit layout (see the csproj). SP_DEVINFO_DATA is
         // packed differently in 32-bit SetupAPI, so a 32-bit process would read garbage.
@@ -30,11 +47,7 @@ public static class DeviceScanner
             throw new PlatformNotSupportedException("DYDUŚ must run as a 64-bit process.");
         }
 
-        using var set = PInvoke.SetupDiGetClassDevs(
-            (Guid?)null,
-            null,
-            HWND.Null,
-            SETUP_DI_GET_CLASS_DEVS_FLAGS.DIGCF_ALLCLASSES | SETUP_DI_GET_CLASS_DEVS_FLAGS.DIGCF_PRESENT);
+        using var set = PInvoke.SetupDiGetClassDevs((Guid?)null, null, HWND.Null, flags);
         if (set.IsInvalid)
         {
             throw new Win32Exception(Marshal.GetLastPInvokeError(), "SetupDiGetClassDevs failed.");

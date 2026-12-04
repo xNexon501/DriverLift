@@ -21,6 +21,7 @@ try
         ["history", .. var rest] => HistoryCommands.History(rest),
         ["rollback", .. var rest] => HistoryCommands.Rollback(rest),
         ["fix", .. var rest] => FixCommand.Run(rest),
+        ["cleanup", .. var rest] => await CleanupCommand.RunAsync(rest),
         _ => PrintUsage(Console.Error, 1),
     };
 }
@@ -76,6 +77,12 @@ static int PrintUsage(TextWriter writer, int exitCode)
     writer.WriteLine("  dydus fix <instance-id> restart|reinstall|enable [--yes]");
     writer.WriteLine("      Restart the device, uninstall it and let Windows find it again with the best driver it");
     writer.WriteLine("      already has, or enable a disabled device (administrator terminal). Nothing is downloaded.");
+    writer.WriteLine("  dydus cleanup [--not-connected]");
+    writer.WriteLine("      List old third-party driver packages in the driver store: older versions no device uses.");
+    writer.WriteLine("      --not-connected also lists packages used only by devices that are not connected.");
+    writer.WriteLine("  dydus cleanup --remove [--not-connected] [--yes] [--skip-restore-point]");
+    writer.WriteLine("      Remove the listed packages after a restore point (administrator terminal). Devices that");
+    writer.WriteLine("      are not connected are uninstalled first. Windows refuses a package a device still uses.");
     writer.WriteLine("  dydus --version");
     return exitCode;
 }

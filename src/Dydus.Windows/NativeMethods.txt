@@ -109,3 +109,4 @@ DiUninstallDevice
 CM_Get_Parent
 CM_Reenumerate_DevNode
 CMP_WaitNoPendingInstallEvents
+SetupUninstallOEMInf

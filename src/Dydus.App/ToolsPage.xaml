@@ -29,47 +29,89 @@
                 </StackPanel>
             </Grid>
         </DataTemplate>
+        <DataTemplate x:Key="CleanupRowTemplate" x:DataType="local:CleanupRow">
+            <Grid Margin="0,0,0,4" Padding="16,12" ColumnSpacing="12" CornerRadius="{StaticResource ControlCornerRadius}"
+                  Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <CheckBox IsChecked="{x:Bind Selected, Mode=TwoWay}" Click="OnCleanupRowClick" MinWidth="0" VerticalAlignment="Center"
+                          AutomationProperties.Name="{x:Bind Name}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind Reason}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+                    <TextBlock Text="{x:Bind Details}" Style="{StaticResource CaptionTextBlockStyle}" IsTextSelectionEnabled="True"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{x:Bind Size}" VerticalAlignment="Center" Style="{StaticResource BodyTextBlockStyle}" />
+            </Grid>
+        </DataTemplate>
     </Page.Resources>
 
-    <Grid Padding="32,24" RowSpacing="12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+    <ScrollViewer>
+        <StackPanel Padding="32,24,48,24" Spacing="12">
+            <TextBlock x:Uid="Tools_Title" Style="{StaticResource TitleTextBlockStyle}" />
 
-        <TextBlock x:Uid="Tools_Title" Style="{StaticResource TitleTextBlockStyle}" />
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="Tools_ProblemsTitle" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock x:Uid="Tools_ProblemsBody" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+                <Button x:Name="RefreshButton" Grid.Column="1" x:Uid="Tools_Refresh" VerticalAlignment="Center" Click="OnRefreshClick" />
+            </Grid>
 
-        <Grid Grid.Row="1" ColumnSpacing="16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Spacing="4">
-                <TextBlock x:Uid="Tools_ProblemsTitle" Style="{StaticResource SubtitleTextBlockStyle}" />
-                <TextBlock x:Uid="Tools_ProblemsBody" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            </StackPanel>
-            <Button x:Name="RefreshButton" Grid.Column="1" x:Uid="Tools_Refresh" VerticalAlignment="Center" Click="OnRefreshClick" />
-        </Grid>
-
-        <StackPanel Grid.Row="2">
-            <StackPanel x:Name="BusyPanel" Orientation="Horizontal" Spacing="12" Visibility="Collapsed" Margin="0,0,0,12">
+            <StackPanel x:Name="BusyPanel" Orientation="Horizontal" Spacing="12" Visibility="Collapsed">
                 <ProgressRing IsActive="True" Width="20" Height="20" />
                 <TextBlock x:Name="BusyText" VerticalAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
-            <InfoBar x:Name="ResultBar" IsOpen="False" IsClosable="True" Margin="0,0,0,12">
+            <InfoBar x:Name="ResultBar" IsOpen="False" IsClosable="True">
                 <InfoBar.ActionButton>
                     <Button x:Name="RestartButton" x:Uid="Update_RestartNow" Click="OnRestartClick" Visibility="Collapsed" />
                 </InfoBar.ActionButton>
             </InfoBar>
-        </StackPanel>
 
-        <TextBlock x:Name="EmptyText" Grid.Row="3" x:Uid="Tools_Empty" HorizontalAlignment="Center" VerticalAlignment="Center"
-                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
-        <ScrollViewer Grid.Row="3">
-            <ItemsControl x:Name="ProblemList" ItemTemplate="{StaticResource ProblemRowTemplate}" Margin="0,0,16,0" />
-        </ScrollViewer>
-    </Grid>
+            <TextBlock x:Name="EmptyText" x:Uid="Tools_Empty" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
+            <ItemsControl x:Name="ProblemList" ItemTemplate="{StaticResource ProblemRowTemplate}" />
+
+            <Grid ColumnSpacing="16" Margin="0,24,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="Cleanup_Title" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock x:Uid="Cleanup_Body" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+                <Button x:Name="FindButton" Grid.Column="1" x:Uid="Cleanup_Find" VerticalAlignment="Center" Click="OnFindClick" />
+            </Grid>
+
+            <CheckBox x:Name="NotConnectedBox" x:Uid="Cleanup_NotConnected" Click="OnNotConnectedClick" />
+
+            <StackPanel x:Name="CleanupBusyPanel" Orientation="Horizontal" Spacing="12" Visibility="Collapsed">
+                <ProgressRing IsActive="True" Width="20" Height="20" />
+                <TextBlock x:Name="CleanupBusyText" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </StackPanel>
+            <InfoBar x:Name="CleanupResultBar" IsOpen="False" IsClosable="True" />
+
+            <TextBlock x:Name="CleanupEmptyText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
+            <ItemsControl x:Name="CleanupList" ItemTemplate="{StaticResource CleanupRowTemplate}" />
+
+            <Grid x:Name="CleanupFooter" ColumnSpacing="16" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="CleanupTotalText" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Button x:Name="RemoveButton" Grid.Column="1" x:Uid="Cleanup_Remove" Style="{StaticResource AccentButtonStyle}" Click="OnRemoveClick" />
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
 </Page>

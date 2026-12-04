@@ -35,6 +35,12 @@ public sealed class DriverInf
 
     public Guid? ClassGuid { get; private init; }
 
+    /// <summary>
+    /// <c>ExtensionId</c> of an extension INF (<c>Class = Extension</c>): the GUID shared by every version of one
+    /// extension. Null for any other INF.
+    /// </summary>
+    public Guid? ExtensionId { get; private init; }
+
     public DateOnly? DriverDate { get; private init; }
 
     public DriverVersion? DriverVersion { get; private init; }
@@ -64,6 +70,7 @@ public sealed class DriverInf
             Provider = Get(file, "Version", "Provider"),
             Class = Get(file, "Version", "Class"),
             ClassGuid = Guid.TryParse(Get(file, "Version", "ClassGuid"), out var guid) ? guid : null,
+            ExtensionId = Guid.TryParse(Get(file, "Version", "ExtensionId"), out var extension) ? extension : null,
             DriverDate = ParseDate(driverVer),
             DriverVersion = Drivers.DriverVersion.ParseOrNull(driverVersion),
             Manufacturers = ReadManufacturers(file),

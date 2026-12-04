@@ -945,4 +945,100 @@
   <data name="Tools_HintNoFix" xml:space="preserve">
     <value>Tu nie ma czego naprawiać: Windows ustawia ten kod na chwilę albo celowo (np. przy debugowaniu jądra lub przez zasady zabezpieczeń). Menedżer urządzeń wyjaśnia ten kod.</value>
   </data>
+  <data name="Cleanup_Title.Text" xml:space="preserve">
+    <value>Stare pakiety sterowników</value>
+  </data>
+  <data name="Cleanup_Body.Text" xml:space="preserve">
+    <value>Windows trzyma każdą wersję sterownika, jaką kiedykolwiek zainstalował. DYDUŚ pokazuje starsze wersje, których nie używa żadne urządzenie, żeby można było zwolnić miejsce. Nic nie jest odczytywane, dopóki nie klikniesz Znajdź, i nic nie jest pobierane.</value>
+  </data>
+  <data name="Cleanup_Find.Content" xml:space="preserve">
+    <value>Znajdź</value>
+  </data>
+  <data name="Cleanup_NotConnected.Content" xml:space="preserve">
+    <value>Także pakiety używane tylko przez urządzenia, które nie są podłączone</value>
+  </data>
+  <data name="Cleanup_Remove.Content" xml:space="preserve">
+    <value>Usuń zaznaczone</value>
+  </data>
+  <data name="Cleanup_ReasonOlder" xml:space="preserve">
+    <value>Starsza wersja: w magazynie sterowników jest wersja {0}.</value>
+  </data>
+  <data name="Cleanup_ReasonNotConnected" xml:space="preserve">
+    <value>Tylko dla urządzenia, które nie jest podłączone: {0}</value>
+  </data>
+  <data name="Cleanup_SizeUnknown" xml:space="preserve">
+    <value>rozmiar nieznany</value>
+  </data>
+  <data name="Cleanup_Finding" xml:space="preserve">
+    <value>Odczytywanie magazynu sterowników...</value>
+  </data>
+  <data name="Cleanup_ReadFailed" xml:space="preserve">
+    <value>Nie udało się odczytać magazynu sterowników: {0}</value>
+  </data>
+  <data name="Cleanup_UnreadTitle" xml:space="preserve">
+    <value>Nie udało się odczytać niektórych pakietów</value>
+  </data>
+  <data name="Cleanup_Unread" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Cleanup_Empty" xml:space="preserve">
+    <value>Brak starych pakietów sterowników. Pakiety innych firm w magazynie sterowników: {0}.</value>
+  </data>
+  <data name="Cleanup_EmptyHidden" xml:space="preserve">
+    <value>Pakiety używane tylko przez niepodłączone urządzenia: {0} (widoczne po zaznaczeniu opcji powyżej).</value>
+  </data>
+  <data name="Cleanup_Total" xml:space="preserve">
+    <value>Zaznaczone pakiety: {0}, {1}</value>
+  </data>
+  <data name="Cleanup_Removing" xml:space="preserve">
+    <value>Usuwanie starych pakietów sterowników...</value>
+  </data>
+  <data name="Cleanup_RemovingOne" xml:space="preserve">
+    <value>Usuwanie {0}...</value>
+  </data>
+  <data name="Cleanup_Failed" xml:space="preserve">
+    <value>Pakiety nie zostały usunięte</value>
+  </data>
+  <data name="Cleanup_ConfirmTitle" xml:space="preserve">
+    <value>Usunąć zaznaczone pakiety sterowników ({0})?</value>
+  </data>
+  <data name="Cleanup_ConfirmBody" xml:space="preserve">
+    <value>Zwolni to {0}. Najpierw zostanie utworzony punkt przywracania. Opcja "Przywróć sterownik" w Menedżerze urządzeń nie wróci do usuniętej wersji; sterowniki zastąpione przez DYDUŚ zostają w jego własnej kopii zapasowej (karta Historia). Windows odmówi usunięcia pakietu, którego urządzenie nadal używa.</value>
+  </data>
+  <data name="Cleanup_ConfirmNotConnected" xml:space="preserve">
+    <value>Niepodłączone urządzenia zostaną najpierw odinstalowane. Gdy któreś zostanie znów podłączone, Windows zainstaluje najlepszy sterownik, jaki wtedy ma, albo poszuka go w Windows Update.</value>
+  </data>
+  <data name="Cleanup_ConfirmButton" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="Cleanup_NoRestorePoint" xml:space="preserve">
+    <value>Nie udało się utworzyć punktu przywracania ({0}), więc nic nie zostało usunięte.</value>
+  </data>
+  <data name="Cleanup_NothingRemoved" xml:space="preserve">
+    <value>Nic nie zostało usunięte</value>
+  </data>
+  <data name="Cleanup_Cancelled" xml:space="preserve">
+    <value>Usuwanie zostało anulowane, zanim usunięto jakikolwiek pakiet.</value>
+  </data>
+  <data name="Cleanup_RemovedBody" xml:space="preserve">
+    <value>Usunięte pakiety: {0}, zwolniono {1}.</value>
+  </data>
+  <data name="Cleanup_InUse" xml:space="preserve">
+    <value>{0}: Windows go zostawił, używa go urządzenie ({1}).</value>
+  </data>
+  <data name="Cleanup_Changed" xml:space="preserve">
+    <value>{0}: nie usunięto, zmienił się od odczytania listy.</value>
+  </data>
+  <data name="Cleanup_FailedOne" xml:space="preserve">
+    <value>{0}: błąd ({1}).</value>
+  </data>
+  <data name="Cleanup_RestartWindows" xml:space="preserve">
+    <value>Uruchom ponownie Windows, aby dokończyć odinstalowanie niepodłączonych urządzeń.</value>
+  </data>
+  <data name="Cleanup_Removed" xml:space="preserve">
+    <value>Usunięto</value>
+  </data>
+  <data name="Cleanup_PartlyRemoved" xml:space="preserve">
+    <value>Nie wszystko zostało usunięte</value>
+  </data>
 </root>

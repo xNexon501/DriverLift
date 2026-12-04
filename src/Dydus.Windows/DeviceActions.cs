@@ -100,6 +100,32 @@ public static unsafe class DeviceActions
             : DeviceActionResult.Fail($"the device was uninstalled, but CM_Reenumerate_DevNode failed ({reenumerated}). Use \"Scan for hardware changes\" in Device Manager or restart Windows.");
     }
 
+    /// <summary>
+    /// Uninstalls a device that is not connected (<c>DiUninstallDevice</c>, flags 0), like "Uninstall device" on a
+    /// greyed-out entry in Device Manager, so that the package it was installed with can be removed from the driver
+    /// store. Refused for a device that is present: that one is in use. When it is connected again, Windows finds it
+    /// as a new device and installs the best driver it then has.
+    /// </summary>
+    public static DeviceActionResult UninstallNotPresent(string instanceId)
+    {
+        using var opened = Open(instanceId, out var hdi, out var device, out var failure);
+        if (opened is null)
+        {
+            return failure!;
+        }
+
+        if (IsPresent(instanceId))
+        {
+            return DeviceActionResult.Fail("the device is connected now");
+        }
+
+        // WHY a NeedReboot pointer: with a null pointer DiUninstallDevice shows Windows' own restart dialog.
+        BOOL reboot = false;
+        return PInvoke.DiUninstallDevice(HWND.Null, hdi, &device, 0, &reboot)
+            ? DeviceActionResult.Done(reboot)
+            : LastError("DiUninstallDevice");
+    }
+
     private static DeviceActionResult ChangeState(string instanceId, SETUP_DI_STATE_CHANGE change, SETUP_DI_PROPERTY_CHANGE_SCOPE scope)
     {
         using var opened = Open(instanceId, out var hdi, out var device, out var failure);

@@ -6,15 +6,17 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace Dydus.App;
 
-/// <summary>The Tools tab: devices that report a problem, and the fixes for each.</summary>
+/// <summary>The Tools tab: devices that report a problem with the fixes for each, and old driver packages.</summary>
 public sealed partial class ToolsPage : Page
 {
     private bool _busy;
     private bool _loading;
+    private TextBlock _busyText;
 
     public ToolsPage()
     {
         InitializeComponent();
+        _busyText = BusyText;
     }
 
     /// <summary>
@@ -88,7 +90,7 @@ public sealed partial class ToolsPage : Page
         }
 
         ResultBar.IsOpen = false;
-        using var runLock = TakeLock();
+        using var runLock = TakeLock((severity, title, message) => ShowResult(severity, title, message));
         if (runLock is null)
         {
             return;
@@ -176,8 +178,11 @@ public sealed partial class ToolsPage : Page
     private void OnRestartClick(object sender, RoutedEventArgs e) =>
         RunDialogs.Restart(message => ShowResult(InfoBarSeverity.Error, Strings.Get("Error_Title"), message));
 
-    /// <summary>The run lock, or null after showing why not (another run holds it, or the work folder can't be trusted).</summary>
-    private FileStream? TakeLock()
+    /// <summary>
+    /// The run lock, or null after showing why not with <paramref name="show"/> (another run holds it, or the work
+    /// folder can't be trusted).
+    /// </summary>
+    private static FileStream? TakeLock(Action<InfoBarSeverity, string, string> show)
     {
         try
         {
@@ -186,12 +191,12 @@ public sealed partial class ToolsPage : Page
                 return runLock;
             }
 
-            ShowResult(InfoBarSeverity.Error, Strings.Get("Error_Title"), Strings.Get("Error_LockHeld"));
+            show(InfoBarSeverity.Error, Strings.Get("Error_Title"), Strings.Get("Error_LockHeld"));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // WHY caught here: this runs in a UI event handler, where an exception would end the app.
-            ShowResult(InfoBarSeverity.Error, Strings.Get("Error_Title"), ex.Message);
+            show(InfoBarSeverity.Error, Strings.Get("Error_Title"), ex.Message);
         }
 
         return null;
@@ -206,22 +211,30 @@ public sealed partial class ToolsPage : Page
     /// <summary>The window was closed during a fix: say it will close when the fix ends.</summary>
     internal void ShowClosingNote()
     {
-        if (_busy && !BusyText.Text.EndsWith(Strings.Get("Restore_ClosingNote"), StringComparison.Ordinal))
+        if (_busy && !_busyText.Text.EndsWith(Strings.Get("Restore_ClosingNote"), StringComparison.Ordinal))
         {
-            BusyText.Text += " " + Strings.Get("Restore_ClosingNote");
+            _busyText.Text += " " + Strings.Get("Restore_ClosingNote");
         }
     }
 
-    private void SetBusy(bool busy, string text)
+    /// <param name="cleanup">The text goes next to the old driver packages instead of the devices with problems.</param>
+    private void SetBusy(bool busy, string text, bool cleanup = false)
     {
         _busy = busy;
         Activity.Fixing = busy;
-        BusyText.Text = text;
-        BusyPanel.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        _busyText = cleanup ? CleanupBusyText : BusyText;
+        _busyText.Text = text;
+        BusyPanel.Visibility = busy && !cleanup ? Visibility.Visible : Visibility.Collapsed;
+        CleanupBusyPanel.Visibility = busy && cleanup ? Visibility.Visible : Visibility.Collapsed;
 
-        // WHY disable the list: one fix at a time, and the rows are read again when it ends.
+        // WHY disable both lists: one fix or removal at a time (both change devices), and the rows are read again
+        // when it ends.
         ProblemList.IsEnabled = !busy;
         RefreshButton.IsEnabled = !busy;
+        CleanupList.IsEnabled = !busy;
+        FindButton.IsEnabled = !busy;
+        NotConnectedBox.IsEnabled = !busy;
+        UpdateCleanupTotal();
         if (busy && Activity.CloseWhenDone)
         {
             ShowClosingNote();

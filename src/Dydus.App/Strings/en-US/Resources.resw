@@ -946,4 +946,100 @@
   <data name="Tools_HintNoFix" xml:space="preserve">
     <value>Nothing to fix here: Windows sets this code for a short time or on purpose (for example for kernel debugging or a security policy). Device Manager explains the code.</value>
   </data>
+  <data name="Cleanup_Title.Text" xml:space="preserve">
+    <value>Old driver packages</value>
+  </data>
+  <data name="Cleanup_Body.Text" xml:space="preserve">
+    <value>Windows keeps every driver version it ever installed. DYDUŚ lists the older versions no device uses, so you can free the space. Nothing is read until you click Find, and nothing is downloaded.</value>
+  </data>
+  <data name="Cleanup_Find.Content" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="Cleanup_NotConnected.Content" xml:space="preserve">
+    <value>Also packages used only by devices that are not connected</value>
+  </data>
+  <data name="Cleanup_Remove.Content" xml:space="preserve">
+    <value>Remove selected</value>
+  </data>
+  <data name="Cleanup_ReasonOlder" xml:space="preserve">
+    <value>Older version: version {0} is in the driver store.</value>
+  </data>
+  <data name="Cleanup_ReasonNotConnected" xml:space="preserve">
+    <value>Only for a device that is not connected: {0}</value>
+  </data>
+  <data name="Cleanup_SizeUnknown" xml:space="preserve">
+    <value>size unknown</value>
+  </data>
+  <data name="Cleanup_Finding" xml:space="preserve">
+    <value>Reading the driver store...</value>
+  </data>
+  <data name="Cleanup_ReadFailed" xml:space="preserve">
+    <value>The driver store could not be read: {0}</value>
+  </data>
+  <data name="Cleanup_UnreadTitle" xml:space="preserve">
+    <value>Some packages could not be read</value>
+  </data>
+  <data name="Cleanup_Unread" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Cleanup_Empty" xml:space="preserve">
+    <value>No old driver packages. Third-party packages in the driver store: {0}.</value>
+  </data>
+  <data name="Cleanup_EmptyHidden" xml:space="preserve">
+    <value>Packages used only by devices that are not connected: {0} (shown with the option above).</value>
+  </data>
+  <data name="Cleanup_Total" xml:space="preserve">
+    <value>Selected packages: {0}, {1}</value>
+  </data>
+  <data name="Cleanup_Removing" xml:space="preserve">
+    <value>Removing old driver packages...</value>
+  </data>
+  <data name="Cleanup_RemovingOne" xml:space="preserve">
+    <value>Removing {0}...</value>
+  </data>
+  <data name="Cleanup_Failed" xml:space="preserve">
+    <value>The packages were not removed</value>
+  </data>
+  <data name="Cleanup_ConfirmTitle" xml:space="preserve">
+    <value>Remove the selected driver packages ({0})?</value>
+  </data>
+  <data name="Cleanup_ConfirmBody" xml:space="preserve">
+    <value>This frees {0}. A restore point is created first. Device Manager's "Roll back driver" can't go back to a removed version; drivers DYDUŚ replaced stay in its own backup (History tab). Windows refuses to remove a package a device still uses.</value>
+  </data>
+  <data name="Cleanup_ConfirmNotConnected" xml:space="preserve">
+    <value>Devices that are not connected are uninstalled first. When one is connected again, Windows installs the best driver it then has, or looks for one on Windows Update.</value>
+  </data>
+  <data name="Cleanup_ConfirmButton" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Cleanup_NoRestorePoint" xml:space="preserve">
+    <value>No restore point could be created ({0}), so nothing was removed.</value>
+  </data>
+  <data name="Cleanup_NothingRemoved" xml:space="preserve">
+    <value>Nothing removed</value>
+  </data>
+  <data name="Cleanup_Cancelled" xml:space="preserve">
+    <value>The removal was cancelled before any package was removed.</value>
+  </data>
+  <data name="Cleanup_RemovedBody" xml:space="preserve">
+    <value>Removed packages: {0}, {1} freed.</value>
+  </data>
+  <data name="Cleanup_InUse" xml:space="preserve">
+    <value>{0}: Windows kept it, a device uses it ({1}).</value>
+  </data>
+  <data name="Cleanup_Changed" xml:space="preserve">
+    <value>{0}: not removed, it changed since the list was read.</value>
+  </data>
+  <data name="Cleanup_FailedOne" xml:space="preserve">
+    <value>{0}: failed ({1}).</value>
+  </data>
+  <data name="Cleanup_RestartWindows" xml:space="preserve">
+    <value>Restart Windows to finish uninstalling the devices that were not connected.</value>
+  </data>
+  <data name="Cleanup_Removed" xml:space="preserve">
+    <value>Removed</value>
+  </data>
+  <data name="Cleanup_PartlyRemoved" xml:space="preserve">
+    <value>Not everything was removed</value>
+  </data>
 </root>

@@ -96,7 +96,10 @@ internal static class Activity
         }
     }
 
-    /// <summary>A device fix from the Tools tab is running (e.g. a device uninstalled and not found again yet).</summary>
+    /// <summary>
+    /// A device fix or a driver package removal from the Tools tab is running (e.g. a device uninstalled and not found
+    /// again yet).
+    /// </summary>
     public static bool Fixing
     {
         get => _fixing;

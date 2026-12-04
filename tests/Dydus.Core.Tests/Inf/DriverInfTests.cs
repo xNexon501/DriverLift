@@ -52,6 +52,23 @@ public class DriverInfTests
         Assert.Equal(new Guid("4d36e972-e325-11ce-bfc1-08002be10318"), inf.ClassGuid);
         Assert.Equal(new DateOnly(2026, 4, 12), inf.DriverDate);
         Assert.Equal(new DriverVersion(24, 40, 0, 4), inf.DriverVersion);
+        Assert.Null(inf.ExtensionId);
+    }
+
+    [Fact]
+    public void FromFile_ReadsExtensionId()
+    {
+        var inf = DriverInf.FromFile(InfFile.Parse("""
+            [Version]
+            Signature   = "$WINDOWS NT$"
+            Class       = Extension
+            ClassGuid   = {e2f84ce7-8efa-411c-aa69-97454ca4cb57}
+            ExtensionId = {%ExtId%}
+            [Strings]
+            ExtId = "6d5a1b0e-2c3f-4a7b-9e8d-1f2a3b4c5d6e"
+            """));
+
+        Assert.Equal(new Guid("6d5a1b0e-2c3f-4a7b-9e8d-1f2a3b4c5d6e"), inf.ExtensionId);
     }
 
     [Fact]
