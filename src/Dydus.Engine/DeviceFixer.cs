@@ -24,8 +24,15 @@ public enum DeviceFixResult
     Failed,
 }
 
-/// <summary>What one fix did. <see cref="Device"/> is the device as read after the action (null when not present).</summary>
-public sealed record DeviceFixOutcome(DeviceFixResult Result, Device? Device, string? Message);
+/// <summary>
+/// What one fix did. <see cref="Device"/> is the device as read after the action (null when not present).
+/// <see cref="DriverBefore"/> is set when the device came back with a different driver than it had before a
+/// reinstall (Windows picks the driver, which can be another one than the user had, e.g. a generic one).
+/// </summary>
+public sealed record DeviceFixOutcome(DeviceFixResult Result, Device? Device, string? Message)
+{
+    public InstalledDriver? DriverBefore { get; init; }
+}
 
 /// <summary>
 /// Runs one <see cref="DeviceFix"/> on a device with a problem. The caller holds the <see cref="RunLock"/>, like
@@ -41,12 +48,15 @@ public static class DeviceFixer
     public static DeviceFixOutcome Run(string instanceId, DeviceFix fix)
     {
         ArgumentException.ThrowIfNullOrEmpty(instanceId);
-        if (DeviceScanner.Find(instanceId) is not { } before)
+
+        // WHY the whole tree and not only this device: whether it may be reinstalled depends on the devices below it.
+        var present = DeviceScanner.Scan();
+        if (present.FirstOrDefault(d => string.Equals(d.InstanceId, instanceId, StringComparison.OrdinalIgnoreCase)) is not { } before)
         {
             return new DeviceFixOutcome(DeviceFixResult.NotAllowed, null, "the device is not there any more.");
         }
 
-        if (fix == DeviceFix.RestartWindows || !DeviceFixes.For(before).Contains(fix))
+        if (fix == DeviceFix.RestartWindows || !DeviceFixes.For(before, present).Contains(fix))
         {
             return new DeviceFixOutcome(DeviceFixResult.NotAllowed, before, $"'{fix}' is not offered for this device ({before.StatusText}).");
         }
@@ -58,7 +68,27 @@ public static class DeviceFixer
             _ => DeviceActions.Reinstall(instanceId),
         };
         var after = DeviceScanner.Find(instanceId);
-        return Interpret(action, after, after is not null && DeviceRestart.Needed(after));
+        var outcome = Interpret(action, after, after is not null && DeviceRestart.Needed(after));
+        return DriverChanged(before.Driver, after?.Driver) ? outcome with { DriverBefore = before.Driver } : outcome;
+    }
+
+    /// <summary>
+    /// The device came back with another driver package, version or provider than before. A device that is not back
+    /// (or has no driver yet) is not a change: there is nothing to compare.
+    /// </summary>
+    internal static bool DriverChanged(InstalledDriver? before, InstalledDriver? after) =>
+        before is not null && after is not null
+        && (!string.Equals(before.InfPath, after.InfPath, StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(before.Version, after.Version, StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(before.Provider, after.Provider, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>e.g. "Realtek 6.0.9764.1 (oem12.inf)", for the CLI and the GUI.</summary>
+    public static string Describe(InstalledDriver driver)
+    {
+        ArgumentNullException.ThrowIfNull(driver);
+        string text = string.Join(" ", new[] { driver.Provider, driver.Version }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        string inf = Path.GetFileName(driver.InfPath ?? "");
+        return inf.Length == 0 ? text : $"{text} ({inf})".TrimStart();
     }
 
     /// <summary>

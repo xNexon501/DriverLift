@@ -289,6 +289,9 @@
   <data name="Error_Restart" xml:space="preserve">
     <value>Windows could not be restarted: {0}. Restart it from the Start menu.</value>
   </data>
+  <data name="Error_RestartBusy" xml:space="preserve">
+    <value>Windows was not restarted: a driver update, rollback or device fix is still running. Restart when it ends.</value>
+  </data>
   <data name="Result_Cancelled" xml:space="preserve">
     <value>Cancelled, not installed</value>
   </data>
@@ -830,7 +833,7 @@
     <value>Devices with problems</value>
   </data>
   <data name="Tools_ProblemsBody.Text" xml:space="preserve">
-    <value>Devices that Device Manager shows with an error code. Nothing is downloaded here: a fix restarts the device, turns it on, or lets Windows install it again with a driver it already has.</value>
+    <value>Devices that Device Manager shows with an error code. DYDUŚ downloads nothing here: a fix restarts the device, turns it on, or lets Windows install it again and pick its driver.</value>
   </data>
   <data name="Tools_Refresh.Content" xml:space="preserve">
     <value>Refresh</value>
@@ -848,7 +851,7 @@
     <value>A newer driver may fix this: check for updates on the Drivers tab.</value>
   </data>
   <data name="Tools_HintNoReinstall" xml:space="preserve">
-    <value>DYDUŚ does not reinstall this device: Windows would not find it again (a software device), or it is a storage controller.</value>
+    <value>DYDUŚ does not reinstall this device: Windows would not find it again (a software device), or it is a storage controller or has a disk behind it.</value>
   </data>
   <data name="Tools_Enable.Content" xml:space="preserve">
     <value>Enable</value>
@@ -884,7 +887,7 @@
     <value>Reinstall the driver?</value>
   </data>
   <data name="Tools_ConfirmReinstallBody" xml:space="preserve">
-    <value>{0} is uninstalled, then Windows finds it again and installs the best driver it already has. The device stops working for a moment; this can take up to a minute.</value>
+    <value>{0} is uninstalled, then Windows finds it again and picks its driver: usually the one it has now, but it can choose another. The device stops working for a moment; this can take up to a minute.</value>
   </data>
   <data name="Tools_ConfirmReinstallButton" xml:space="preserve">
     <value>Reinstall</value>
@@ -936,5 +939,11 @@
   </data>
   <data name="Tools_ReadFailed" xml:space="preserve">
     <value>The devices could not be read: {0}</value>
+  </data>
+  <data name="Tools_DriverChanged" xml:space="preserve">
+    <value>Windows chose a different driver: {0} (before: {1}).</value>
+  </data>
+  <data name="Tools_HintNoFix" xml:space="preserve">
+    <value>Nothing to fix here: Windows sets this code for a short time or on purpose (for example for kernel debugging or a security policy). Device Manager explains the code.</value>
   </data>
 </root>

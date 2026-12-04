@@ -119,11 +119,37 @@ internal static class RunDialogs
         }
     }
 
+    /// <summary>
+    /// Restarts Windows now, unless a driver install, rollback or device fix is running: in this window (another tab)
+    /// or in another DYDUŚ process (the CLI), which holds the run lock. WHY here and not at each button: every
+    /// restart button and the countdown come through here, and a restart in the middle of an install can leave a
+    /// device half updated.
+    /// </summary>
     public static void Restart(Action<string> showError)
     {
+        if (Activity.Busy || !RunLockFree())
+        {
+            showError(Strings.Get("Error_RestartBusy"));
+            return;
+        }
+
         if (SystemRestart.Restart() is { } error)
         {
             showError(Strings.Format("Error_Restart", error));
+        }
+    }
+
+    /// <summary>Whether no run holds the lock (taken and released at once). A lock that can't be checked counts as held.</summary>
+    private static bool RunLockFree()
+    {
+        try
+        {
+            using var runLock = RunLock.TryTake();
+            return runLock is not null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
         }
     }
 }

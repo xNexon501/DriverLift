@@ -64,13 +64,14 @@ internal static class FixCommand
             return 2;
         }
 
-        if (DeviceScanner.Find(id) is not { } device)
+        var present = DeviceScanner.Scan();
+        if (present.FirstOrDefault(d => string.Equals(d.InstanceId, id, StringComparison.OrdinalIgnoreCase)) is not { } device)
         {
             Console.Error.WriteLine($"Error: no present device '{id}'. 'dydus fix' lists the devices with problems.");
             return 1;
         }
 
-        var offered = DeviceFixes.For(device);
+        var offered = DeviceFixes.For(device, present);
         if (!offered.Contains(fix.Value))
         {
             Console.Error.WriteLine($"Error: '{actionName}' is not offered for {device.DisplayName} [{device.StatusText}]. "
@@ -81,7 +82,7 @@ internal static class FixCommand
         Console.WriteLine($"{Verb(fix.Value)} {device.DisplayName} [{device.StatusText}]");
         Console.WriteLine(fix switch
         {
-            DeviceFix.ReinstallDriver => "The device is uninstalled and found again; Windows installs the best driver it already has. It stops working for a moment.",
+            DeviceFix.ReinstallDriver => "The device is uninstalled and found again; Windows picks its driver again (usually the same one, but it can pick another). It stops working for a moment.",
             DeviceFix.RestartDevice => "The device stops working for a moment.",
             _ => "The device is turned on again. It may have been turned off on purpose.",
         });
@@ -101,6 +102,11 @@ internal static class FixCommand
             DeviceFixResult.NotAllowed => $"Nothing changed: {outcome.Message}",
             _ => $"FAILED: {outcome.Message}",
         });
+        if (outcome.DriverBefore is { } before && outcome.Device?.Driver is { } now)
+        {
+            Console.WriteLine($"Windows chose a different driver: {DeviceFixer.Describe(now)} (before: {DeviceFixer.Describe(before)}).");
+        }
+
         return outcome.Result switch
         {
             DeviceFixResult.Works or DeviceFixResult.RestartWindows => 0,
@@ -111,7 +117,8 @@ internal static class FixCommand
 
     private static int List()
     {
-        var problems = DeviceFixes.Problems(DeviceScanner.Scan());
+        var present = DeviceScanner.Scan();
+        var problems = DeviceFixes.Problems(present);
         if (problems.Count == 0)
         {
             Console.WriteLine("No device reports a problem.");
@@ -120,11 +127,12 @@ internal static class FixCommand
 
         foreach (var device in problems)
         {
-            var fixes = DeviceFixes.For(device);
+            var fixes = DeviceFixes.For(device, present);
             Console.WriteLine($"{device.DisplayName}{(device.IsHidden ? " (hidden)" : "")}  [{device.StatusText}]");
             Console.WriteLine($"    {device.InstanceId}");
             Console.WriteLine($"    Fixes: {(fixes.Count == 0 ? "none" : string.Join(", ", fixes.Select(Name)))}"
-                + (DeviceFixes.SuggestDriverCheck(device) ? "; a newer driver may help: dydus check" : ""));
+                + (DeviceFixes.SuggestDriverCheck(device) ? "; a newer driver may help: dydus check"
+                    : DeviceFixes.HasNoFix(device) ? "; temporary, or set by Windows on purpose" : ""));
         }
 
         return 0;

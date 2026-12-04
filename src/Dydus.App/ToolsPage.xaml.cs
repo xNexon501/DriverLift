@@ -21,7 +21,13 @@ public sealed partial class ToolsPage : Page
     /// Reads the devices again; called each time the tab is shown and by "Refresh". WHY not at startup: nothing is
     /// read about the PC until the user asks. It is a local SetupAPI read, never the network.
     /// </summary>
-    internal async void Load()
+    internal void Load() => Load(afterFix: false);
+
+    /// <param name="afterFix">
+    /// Read after a fix: a read failure is added to the fix's result instead of replacing it (the result may say
+    /// to restart Windows).
+    /// </param>
+    private async void Load(bool afterFix)
     {
         if (_busy || _loading)
         {
@@ -32,13 +38,21 @@ public sealed partial class ToolsPage : Page
         RefreshButton.IsEnabled = false;
         try
         {
-            var problems = await Task.Run(() => DeviceFixes.Problems(DeviceScanner.Scan()));
-            ShowList(problems);
+            var present = await Task.Run(DeviceScanner.Scan);
+            ShowList(DeviceFixes.Problems(present), present);
         }
         catch (Exception ex)
         {
             // WHY every exception: this runs from a tab switch without an await; anything escaping would end the app.
-            ShowResult(InfoBarSeverity.Error, Strings.Get("Error_Title"), Strings.Format("Tools_ReadFailed", ex.Message));
+            string failure = Strings.Format("Tools_ReadFailed", ex.Message);
+            if (afterFix && ResultBar.IsOpen)
+            {
+                ResultBar.Message += " " + failure;
+            }
+            else
+            {
+                ShowResult(InfoBarSeverity.Error, Strings.Get("Error_Title"), failure);
+            }
         }
         finally
         {
@@ -89,10 +103,12 @@ public sealed partial class ToolsPage : Page
         try
         {
             var outcome = await Task.Run(() => DeviceFixer.Run(device.InstanceId, fix));
-            ShowOutcome(outcome, device.DisplayName);
+            ShowOutcome(outcome, fix, device.DisplayName);
         }
-        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException)
+        catch (Exception ex)
         {
+            // WHY every exception: this is an async void handler, so anything escaping it ends the app right after
+            // a device was changed, without showing what happened to it.
             ShowResult(InfoBarSeverity.Error, Strings.Get("Tools_Failed"), ex.Message);
         }
         finally
@@ -100,7 +116,11 @@ public sealed partial class ToolsPage : Page
             SetBusy(false, "");
         }
 
-        Load();
+        // The window was closed during the fix and closes now: no new read of a window that is going away.
+        if (!Activity.CloseWhenDone)
+        {
+            Load(afterFix: true);
+        }
     }
 
     private async Task<bool> ConfirmAsync(DeviceFix fix, string name)
@@ -123,7 +143,7 @@ public sealed partial class ToolsPage : Page
         return !Dialogs.AnyOpen && await Dialogs.ShowAsync(dialog) == ContentDialogResult.Primary;
     }
 
-    private void ShowOutcome(DeviceFixOutcome outcome, string name)
+    private void ShowOutcome(DeviceFixOutcome outcome, DeviceFix fix, string name)
     {
         switch (outcome.Result)
         {
@@ -140,9 +160,16 @@ public sealed partial class ToolsPage : Page
                 ShowResult(InfoBarSeverity.Warning, Strings.Get("Tools_NotBack"), Strings.Format("Tools_NotBackBody", name), showRestart: true);
                 break;
             default:
-                // NotAllowed (the device changed since the list was read) or Failed: the engine's own text.
-                ShowResult(InfoBarSeverity.Error, Strings.Get("Tools_Failed"), outcome.Message ?? "");
+                // NotAllowed (the device changed since the list was read) or Failed: the engine's own text. A failed
+                // reinstall can leave the device uninstalled; a Windows restart finds it again.
+                bool gone = fix == DeviceFix.ReinstallDriver && outcome.Result == DeviceFixResult.Failed && outcome.Device is null;
+                ShowResult(InfoBarSeverity.Error, Strings.Get("Tools_Failed"), outcome.Message ?? "", showRestart: gone);
                 break;
+        }
+
+        if (outcome.DriverBefore is { } before && outcome.Device?.Driver is { } now)
+        {
+            ResultBar.Message += " " + Strings.Format("Tools_DriverChanged", DeviceFixer.Describe(now), DeviceFixer.Describe(before));
         }
     }
 
@@ -170,9 +197,9 @@ public sealed partial class ToolsPage : Page
         return null;
     }
 
-    private void ShowList(IReadOnlyList<Device> problems)
+    private void ShowList(IReadOnlyList<Device> problems, IReadOnlyCollection<Device> present)
     {
-        ProblemList.ItemsSource = problems.Select(d => new ProblemRow(d)).ToList();
+        ProblemList.ItemsSource = problems.Select(d => new ProblemRow(d, present)).ToList();
         EmptyText.Visibility = problems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 

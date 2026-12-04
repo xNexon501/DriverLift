@@ -6,14 +6,16 @@ namespace Dydus.App;
 /// <summary>One device with a problem on the Tools tab, with a button for each fix it is offered.</summary>
 public sealed class ProblemRow
 {
-    public ProblemRow(Device device)
+    /// <param name="present">Every present device from the same scan (what sits below the device matters).</param>
+    public ProblemRow(Device device, IReadOnlyCollection<Device> present)
     {
         ArgumentNullException.ThrowIfNull(device);
         Device = device;
-        var fixes = DeviceFixes.For(device);
+        var fixes = DeviceFixes.For(device, present);
         Name = device.IsHidden ? Strings.Format("Tools_Hidden", device.DisplayName) : device.DisplayName;
         Details = string.Join("  |  ", new[] { device.ClassDescription ?? device.ClassName, device.InstanceId }.OfType<string>());
         Hint = device.ProblemCode == ProblemCodes.DisabledInFirmware ? Strings.Get("Tools_HintFirmware")
+            : DeviceFixes.HasNoFix(device) ? Strings.Get("Tools_HintNoFix")
             : DeviceFixes.SuggestDriverCheck(device) ? Strings.Get("Tools_HintDriver")
             : fixes.Contains(DeviceFix.RestartDevice) && !fixes.Contains(DeviceFix.ReinstallDriver) ? Strings.Get("Tools_HintNoReinstall")
             : string.Empty;

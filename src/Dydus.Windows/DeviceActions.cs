@@ -36,11 +36,25 @@ public static unsafe class DeviceActions
         ChangeState(instanceId, SETUP_DI_STATE_CHANGE.DICS_PROPCHANGE, SETUP_DI_PROPERTY_CHANGE_SCOPE.DICS_FLAG_CONFIGSPECIFIC);
 
     /// <summary>
-    /// Enables a disabled device in every hardware profile (<c>DICS_ENABLE</c> + <c>DICS_FLAG_GLOBAL</c>), the way
-    /// Device Manager's "Enable device" does.
+    /// Enables a disabled device: <c>DICS_ENABLE</c> with <c>DICS_FLAG_GLOBAL</c>, then with
+    /// <c>DICS_FLAG_CONFIGSPECIFIC</c> for the current hardware profile. WHY both, global first: a device can be
+    /// disabled in either place, and Microsoft's devcon sample (setup/devcon, ControlCallback) enables it the same
+    /// way; its comments say the global call does not mark a reboot as needed while the device is still disabled in
+    /// the current profile. As in devcon, a failed global call is not an error on its own: the config-specific call
+    /// that follows decides.
     /// </summary>
-    public static DeviceActionResult Enable(string instanceId) =>
-        ChangeState(instanceId, SETUP_DI_STATE_CHANGE.DICS_ENABLE, SETUP_DI_PROPERTY_CHANGE_SCOPE.DICS_FLAG_GLOBAL);
+    public static DeviceActionResult Enable(string instanceId)
+    {
+        using var opened = Open(instanceId, out var hdi, out var device, out var failure);
+        if (opened is null)
+        {
+            return failure!;
+        }
+
+        _ = CallPropertyChange(hdi, &device, SETUP_DI_STATE_CHANGE.DICS_ENABLE, SETUP_DI_PROPERTY_CHANGE_SCOPE.DICS_FLAG_GLOBAL);
+        return CallPropertyChange(hdi, &device, SETUP_DI_STATE_CHANGE.DICS_ENABLE, SETUP_DI_PROPERTY_CHANGE_SCOPE.DICS_FLAG_CONFIGSPECIFIC)
+            ?? Finish(hdi, &device);
+    }
 
     /// <summary>
     /// Uninstalls the device (<c>DiUninstallDevice</c>, flags 0: the driver package stays in the driver store) and
@@ -94,6 +108,12 @@ public static unsafe class DeviceActions
             return failure!;
         }
 
+        return CallPropertyChange(hdi, &device, change, scope) ?? Finish(hdi, &device);
+    }
+
+    /// <summary>One <c>DIF_PROPERTYCHANGE</c> through the class installer. Null on success, else the failure.</summary>
+    private static DeviceActionResult? CallPropertyChange(HDEVINFO hdi, SP_DEVINFO_DATA* device, SETUP_DI_STATE_CHANGE change, SETUP_DI_PROPERTY_CHANGE_SCOPE scope)
+    {
         var parameters = new SP_PROPCHANGE_PARAMS
         {
             ClassInstallHeader = new SP_CLASSINSTALL_HEADER
@@ -109,22 +129,25 @@ public static unsafe class DeviceActions
         };
 
         // The header's cbSize is the header's size; the size argument is the whole buffer (SetupDiSetClassInstallParams docs).
-        if (!PInvoke.SetupDiSetClassInstallParams(hdi, &device, &parameters.ClassInstallHeader, (uint)sizeof(SP_PROPCHANGE_PARAMS)))
+        if (!PInvoke.SetupDiSetClassInstallParams(hdi, device, &parameters.ClassInstallHeader, (uint)sizeof(SP_PROPCHANGE_PARAMS)))
         {
             return LastError("SetupDiSetClassInstallParams");
         }
 
-        if (!PInvoke.SetupDiCallClassInstaller(DI_FUNCTION.DIF_PROPERTYCHANGE, hdi, &device))
-        {
-            return LastError("SetupDiCallClassInstaller");
-        }
+        return PInvoke.SetupDiCallClassInstaller(DI_FUNCTION.DIF_PROPERTYCHANGE, hdi, device)
+            ? null
+            : LastError("SetupDiCallClassInstaller");
+    }
 
+    /// <summary>Waits for the installs the change started and reads whether Windows has to restart to finish it.</summary>
+    private static DeviceActionResult Finish(HDEVINFO hdi, SP_DEVINFO_DATA* device)
+    {
         WaitForInstalls();
 
         // The SetupDiCallClassInstaller docs: after success, DI_NEEDREBOOT or DI_NEEDRESTART in the install params
         // means Windows has to restart to finish (e.g. the device could not be stopped because it is in use).
         var install = new SP_DEVINSTALL_PARAMS_W { cbSize = (uint)Marshal.SizeOf<SP_DEVINSTALL_PARAMS_W>() };
-        bool reboot = PInvoke.SetupDiGetDeviceInstallParams(hdi, &device, ref install)
+        bool reboot = PInvoke.SetupDiGetDeviceInstallParams(hdi, device, ref install)
             && (install.Flags & (SETUP_DI_DEVICE_INSTALL_FLAGS.DI_NEEDREBOOT | SETUP_DI_DEVICE_INSTALL_FLAGS.DI_NEEDRESTART)) != 0;
         return DeviceActionResult.Done(reboot);
     }

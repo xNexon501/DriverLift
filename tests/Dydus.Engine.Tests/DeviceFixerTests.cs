@@ -71,4 +71,36 @@ public class DeviceFixerTests
         Assert.Equal("SetupDiCallClassInstaller failed", outcome.Message);
         Assert.Same(device, outcome.Device);
     }
+
+    private static InstalledDriver Driver(string inf, string version, string provider) =>
+        new() { InfPath = inf, Version = version, Provider = provider };
+
+    [Fact]
+    public void DriverChanged_SameDriver_False()
+    {
+        Assert.False(DeviceFixer.DriverChanged(Driver("oem12.inf", "1.0", "Realtek"), Driver("OEM12.INF", "1.0", "Realtek")));
+    }
+
+    [Theory]
+    [InlineData("oem13.inf", "1.0", "Realtek")]
+    [InlineData("oem12.inf", "1.1", "Realtek")]
+    [InlineData("oem12.inf", "1.0", "Microsoft")]
+    public void DriverChanged_OtherPackageVersionOrProvider_True(string inf, string version, string provider)
+    {
+        Assert.True(DeviceFixer.DriverChanged(Driver("oem12.inf", "1.0", "Realtek"), Driver(inf, version, provider)));
+    }
+
+    [Fact]
+    public void DriverChanged_NothingToCompare_False()
+    {
+        Assert.False(DeviceFixer.DriverChanged(null, Driver("oem12.inf", "1.0", "Realtek")));
+        Assert.False(DeviceFixer.DriverChanged(Driver("oem12.inf", "1.0", "Realtek"), null));
+    }
+
+    [Fact]
+    public void Describe_ProviderVersionAndInfName()
+    {
+        Assert.Equal("Realtek 6.0.9764.1 (oem12.inf)", DeviceFixer.Describe(Driver(@"C:\Windows\INF\oem12.inf", "6.0.9764.1", "Realtek")));
+        Assert.Equal("(hdaudio.inf)", DeviceFixer.Describe(new InstalledDriver { InfPath = "hdaudio.inf" }));
+    }
 }

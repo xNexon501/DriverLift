@@ -288,6 +288,9 @@
   <data name="Error_Restart" xml:space="preserve">
     <value>Nie udało się ponownie uruchomić Windows: {0}. Zrób to z menu Start.</value>
   </data>
+  <data name="Error_RestartBusy" xml:space="preserve">
+    <value>Nie uruchomiono ponownie Windows: nadal trwa aktualizacja sterownika, przywracanie albo naprawa urządzenia. Uruchom ponownie, gdy się skończy.</value>
+  </data>
   <data name="Result_Cancelled" xml:space="preserve">
     <value>Anulowano, nie zainstalowano</value>
   </data>
@@ -829,7 +832,7 @@
     <value>Urządzenia z problemami</value>
   </data>
   <data name="Tools_ProblemsBody.Text" xml:space="preserve">
-    <value>Urządzenia, które Menedżer urządzeń pokazuje z kodem błędu. Nic nie jest tu pobierane: naprawa uruchamia urządzenie ponownie, włącza je albo pozwala Windows zainstalować je od nowa ze sterownikiem, który już ma.</value>
+    <value>Urządzenia, które Menedżer urządzeń pokazuje z kodem błędu. DYDUŚ nic tu nie pobiera: naprawa uruchamia urządzenie ponownie, włącza je albo pozwala Windows zainstalować je od nowa i samemu wybrać sterownik.</value>
   </data>
   <data name="Tools_Refresh.Content" xml:space="preserve">
     <value>Odśwież</value>
@@ -847,7 +850,7 @@
     <value>Może pomóc nowszy sterownik: sprawdź aktualizacje w zakładce Sterowniki.</value>
   </data>
   <data name="Tools_HintNoReinstall" xml:space="preserve">
-    <value>DYDUŚ nie instaluje tego urządzenia ponownie: Windows nie znalazłby go z powrotem (urządzenie programowe) albo to kontroler dysków.</value>
+    <value>DYDUŚ nie instaluje tego urządzenia ponownie: Windows nie znalazłby go z powrotem (urządzenie programowe) albo to kontroler dysków lub jest za nim dysk.</value>
   </data>
   <data name="Tools_Enable.Content" xml:space="preserve">
     <value>Włącz</value>
@@ -883,7 +886,7 @@
     <value>Zainstalować sterownik ponownie?</value>
   </data>
   <data name="Tools_ConfirmReinstallBody" xml:space="preserve">
-    <value>Urządzenie {0} zostanie odinstalowane, a potem Windows znajdzie je ponownie i zainstaluje najlepszy sterownik, jaki już ma. Urządzenie na chwilę przestanie działać; może to potrwać do minuty.</value>
+    <value>Urządzenie {0} zostanie odinstalowane, a potem Windows znajdzie je ponownie i sam wybierze sterownik: zwykle ten sam co teraz, ale może wybrać inny. Urządzenie na chwilę przestanie działać; może to potrwać do minuty.</value>
   </data>
   <data name="Tools_ConfirmReinstallButton" xml:space="preserve">
     <value>Zainstaluj ponownie</value>
@@ -935,5 +938,11 @@
   </data>
   <data name="Tools_ReadFailed" xml:space="preserve">
     <value>Nie udało się odczytać urządzeń: {0}</value>
+  </data>
+  <data name="Tools_DriverChanged" xml:space="preserve">
+    <value>Windows wybrał inny sterownik: {0} (wcześniej: {1}).</value>
+  </data>
+  <data name="Tools_HintNoFix" xml:space="preserve">
+    <value>Tu nie ma czego naprawiać: Windows ustawia ten kod na chwilę albo celowo (np. przy debugowaniu jądra lub przez zasady zabezpieczeń). Menedżer urządzeń wyjaśnia ten kod.</value>
   </data>
 </root>
