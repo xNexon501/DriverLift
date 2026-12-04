@@ -237,6 +237,10 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
     /// WHY without the details page: it would cost one more request from the catalog's small budget (about 18 per 5
     /// minutes) only to tell "up to date" from "not found", and most devices are up to date. Such a candidate can never
     /// become an offer: its version is not newer than the installed driver, and the ranker never offers that.
+    /// Accepted limits: the catalog's search is a text search, so the row may belong to another device that shares the
+    /// searched text, and then a device the catalog has nothing for shows as up to date instead of "no update offered"
+    /// (neither offers anything). Its date is the row's "last updated" date in the catalog, not the driver date, which
+    /// only the details page has.
     /// Null for a device without a driver (every fitting row is read then) or when no row fits this Windows.
     /// </summary>
     internal static DriverCandidate? NotNewerFromSearch(

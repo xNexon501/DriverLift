@@ -51,6 +51,18 @@ public class CatalogQuotaTests
     }
 
     [Fact]
+    public void UntilFull_ClockSetBack_WaitsAtMostOneWindow()
+    {
+        var clock = new Clock();
+        var quota = new CatalogQuota(utcNow: () => clock.Now);
+        Assert.True(quota.TryTake());
+
+        clock.Now -= TimeSpan.FromMinutes(4);
+
+        Assert.Equal(CatalogQuota.Window, quota.UntilFull);
+    }
+
+    [Fact]
     public void UntilFull_CountsABusyBlock()
     {
         var clock = new Clock();

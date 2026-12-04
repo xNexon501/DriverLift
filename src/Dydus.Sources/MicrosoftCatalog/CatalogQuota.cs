@@ -77,12 +77,16 @@ public sealed class CatalogQuota
                 var now = _utcNow();
                 Prune(now);
                 var free = _starts.Count == 0 ? now : _starts.Max() + Window;
-
-                // WHY capped: a clock set back must not make the wait longer than one window.
-                var blocked = _blockedUntil > now + Window ? now + Window : _blockedUntil;
-                if (blocked > free)
+                if (_blockedUntil > free)
                 {
-                    free = blocked;
+                    free = _blockedUntil;
+                }
+
+                // WHY capped: after the clock was set back, a recorded request or busy block can lie up to a window
+                // in the future, and the wait must still not be longer than one window.
+                if (free > now + Window)
+                {
+                    free = now + Window;
                 }
 
                 return free > now ? free - now : TimeSpan.Zero;
