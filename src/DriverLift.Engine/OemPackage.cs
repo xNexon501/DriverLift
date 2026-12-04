@@ -66,6 +66,29 @@ internal static class OemPackage
             ? UnpackLenovo(installerPath, packageDirectory, ct)
             : SelfExtractingArchive.ExtractAll(installer, packageDirectory, ct);
         var infs = PackageVerifier.ReadInfs(packageDirectory, files, platform, out var unreadable, MaxInfs);
+        return Choose(packageDirectory, files, infs, unreadable, device, offer, platform, ct, out notAnUpdate);
+    }
+
+    /// <summary>
+    /// The INF to install for <paramref name="device"/> from an unpacked maker package, checked against Microsoft's
+    /// WHQL signature. Null with <paramref name="notAnUpdate"/> set as for <see cref="Prepare"/>.
+    /// </summary>
+    /// <param name="files">Every file of the package, relative to <paramref name="packageDirectory"/>.</param>
+    /// <param name="infs">The package's readable INFs, <paramref name="unreadable"/> the others.</param>
+    /// <exception cref="PackageVerificationException">The package can't be used; the message says why.</exception>
+    internal static VerifiedPackage? Choose(
+        string packageDirectory,
+        IReadOnlyCollection<string> files,
+        IReadOnlyList<PackageInf> infs,
+        IReadOnlyDictionary<string, string> unreadable,
+        Device device,
+        DriverOffer offer,
+        TargetPlatform platform,
+        CancellationToken ct,
+        out string? notAnUpdate)
+    {
+        notAnUpdate = null;
+        string source = offer.Candidate.Source;
 
         // WHY ranked again from the INFs: the catalog only proposed the package. The INF that goes in is the one the
         // package itself says is an update for the device as it is now.

@@ -34,6 +34,7 @@ public static class OemCatalogs
         OemVendor.Dell => DellCatalog.SourceName,
         OemVendor.Hp => HpCatalog.SourceName,
         OemVendor.Lenovo => LenovoCatalog.SourceName,
+        OemVendor.Acer => AcerCatalog.SourceName,
         _ => null,
     };
 
@@ -43,6 +44,7 @@ public static class OemCatalogs
         DellCatalog.SourceName => DellCatalog.Hosts,
         HpCatalog.SourceName => HpCatalog.Hosts,
         LenovoCatalog.SourceName => LenovoCatalog.Hosts,
+        AcerCatalog.SourceName => AcerCatalog.Hosts,
         _ => throw new ArgumentOutOfRangeException(nameof(source), source, "Not a PC maker's catalog."),
     };
 
@@ -75,7 +77,8 @@ public static class OemCatalogs
         ArgumentNullException.ThrowIfNull(system);
         ArgumentNullException.ThrowIfNull(platform);
         ArgumentNullException.ThrowIfNull(deviceIds);
-        if (OemMachine.From(system) is not { } machine || SourceFor(system) is not { } source)
+        // WHY not Acer: its catalog names one whole-model pack per Windows version, no drivers (see AcerPacks).
+        if (OemMachine.From(system) is not { } machine || SourceFor(system) is not { } source || machine.Vendor == OemVendor.Acer)
         {
             return null;
         }

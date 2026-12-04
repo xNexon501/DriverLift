@@ -295,7 +295,7 @@ public static class GpuUpdater
         var events = progress is null
             ? null
             : new Updater.InlineProgress<UpdateEvent>(e => progress.Report(e is InstallStarted s ? new GpuInstallStarted(s.Device, s.Version.ToString()) : e));
-        return await Updater.RunAsync([item], platform, history, options, events, log: null, intelGraphics: true, ct).ConfigureAwait(false);
+        return await Updater.RunAsync([item], platform, history, options, events, log: null, intelGraphics: true, pack: null, ct).ConfigureAwait(false);
     }
 
     private sealed record VerifyProblem(string Message, Device Device);

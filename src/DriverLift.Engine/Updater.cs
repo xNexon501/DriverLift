@@ -10,6 +10,7 @@ using DriverLift.Sources;
 using DriverLift.Sources.Download;
 using DriverLift.Sources.Gpu;
 using DriverLift.Sources.MicrosoftCatalog;
+using DriverLift.Sources.Oem;
 using DriverLift.Sources.WindowsUpdate;
 using DriverLift.Windows;
 using DriverLift.Windows.Trust;
@@ -126,12 +127,37 @@ public static class Updater
         IProgress<UpdateEvent>? progress,
         Action<string>? log,
         CancellationToken ct) =>
-        RunAsync(plan, platform, history, options, progress, log, intelGraphics: false, ct);
+        RunAsync(plan, platform, history, options, progress, log, intelGraphics: false, pack: null, ct);
+
+    /// <summary>
+    /// Installs from an Acer driver pack checked with <see cref="AcerPacks.CheckAsync"/>: the plan's offers come from
+    /// <paramref name="pack"/>'s check, nothing is downloaded, and each INF is chosen and verified again from the
+    /// unpacked pack for the device as it is right before its install. The caller disposes the pack afterwards.
+    /// </summary>
+    public static Task<UpdateOutcome> RunAsync(
+        IReadOnlyList<DeviceUpdateCheck> plan,
+        AcerPackCheck pack,
+        TargetPlatform platform,
+        HistoryFile history,
+        UpdateOptions options,
+        IProgress<UpdateEvent>? progress,
+        Action<string>? log,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(pack);
+        if (plan?.Any(p => p.Best?.Candidate is not { Source: AcerCatalog.SourceName } c || c.Id != pack.Pack.Id) == true)
+        {
+            throw new ArgumentException("Every planned offer must come from this Acer driver pack.", nameof(plan));
+        }
+
+        return RunAsync(plan!, platform, history, options, progress, log, intelGraphics: false, pack, ct);
+    }
 
     /// <param name="intelGraphics">
     /// The plan is an Intel GPU's catalog package from the GPU tab: the GPU guard lets that one GPU through, and the
     /// download gets a vendor GPU package's limits.
     /// </param>
+    /// <param name="pack">An unpacked Acer driver pack every offer of the plan comes from; null for downloads.</param>
     internal static async Task<UpdateOutcome> RunAsync(
         IReadOnlyList<DeviceUpdateCheck> plan,
         TargetPlatform platform,
@@ -140,6 +166,7 @@ public static class Updater
         IProgress<UpdateEvent>? progress,
         Action<string>? log,
         bool intelGraphics,
+        AcerPackCheck? pack,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -171,10 +198,15 @@ public static class Updater
             downloads = ParallelDownloads.Start(
                 plan,
                 options.MaxParallelDownloads,
-                (item, _, token) => LookupAsync(catalog, item, platform, token),
-                (item, index, found, token) => DownloadAsync(catalog, found.Offer.Candidate.Download is null ? downloader : oemDownloaders[found.Offer.Candidate.Source], item, index, plan.Count, found, run.FullName, progress, token),
+                // WHY no lookup or download with a pack: it is already unpacked; each item only points at it.
+                (item, _, token) => pack is null
+                    ? LookupAsync(catalog, item, platform, token)
+                    : Task.FromResult(new Lookup(item.Best!, Guid.Empty, MakerRefusal.HistorySource(item.Best!.Candidate))),
+                (item, index, found, token) => pack is null
+                    ? DownloadAsync(catalog, found.Offer.Candidate.Download is null ? downloader : oemDownloaders[found.Offer.Candidate.Source], item, index, plan.Count, found, run.FullName, progress, token)
+                    : Task.FromResult(new Fetched(found.Offer, pack.Folder, found.Source)),
                 stop.Token);
-            return await InstallAsync(plan, platform, downloads, restore, firstVerified, history, progress, intelGraphics, ct).ConfigureAwait(false);
+            return await InstallAsync(plan, platform, downloads, restore, firstVerified, history, progress, intelGraphics, pack, ct).ConfigureAwait(false);
         }
         finally
         {
@@ -254,6 +286,7 @@ public static class Updater
         HistoryFile history,
         IProgress<UpdateEvent>? progress,
         bool intelGraphics,
+        AcerPackCheck? pack,
         CancellationToken ct)
     {
         var thisRun = new List<HistoryEntry>();
@@ -417,13 +450,25 @@ public static class Updater
                     return null;
                 }
 
-                string packageDir = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(fetched.Cab)!, "package")).FullName;
                 VerifiedPackage package;
-                if (fetched.Offer.Candidate.Download is null)
+                string? notAnUpdate;
+                if (pack is not null)
                 {
+                    // WHY chosen again: the device may have changed since the pack was checked (an earlier install of this run).
+                    if (OemPackage.Choose(pack.Folder, pack.Files, pack.Infs, pack.Unreadable, device, fetched.Offer, platform, ct, out notAnUpdate) is not { } fromPack)
+                    {
+                        Record(index, Entry(history, device, fetched.Offer, fetched.Source, null, InstallResult.KeptCurrent, notAnUpdate, point));
+                        return null;
+                    }
+
+                    package = fromPack;
+                }
+                else if (fetched.Offer.Candidate.Download is null)
+                {
+                    string packageDir = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(fetched.Cab)!, "package")).FullName;
                     package = PackageVerifier.Verify(fetched.Cab, packageDir, device, fetched.Offer, platform, ExpectedSigner.MicrosoftWhql);
                 }
-                else if (OemPackage.Prepare(fetched.Cab, packageDir, device, fetched.Offer, platform, ct, out string? notAnUpdate) is { } oem)
+                else if (OemPackage.Prepare(fetched.Cab, Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(fetched.Cab)!, "package")).FullName, device, fetched.Offer, platform, ct, out notAnUpdate) is { } oem)
                 {
                     package = oem;
                 }

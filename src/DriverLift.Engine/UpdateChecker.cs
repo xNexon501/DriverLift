@@ -67,7 +67,14 @@ public sealed record CheckRun(
     IReadOnlyList<string> Notes,
     bool WuaFailed,
     IReadOnlyList<GpuDevice> Gpus,
-    IReadOnlyList<Device> GpuComponents);
+    IReadOnlyList<Device> GpuComponents)
+{
+    /// <summary>
+    /// Acer's driver pack for this PC's model, when Acer lists one. The check can't offer anything from it without
+    /// downloading the whole pack, so checking it is a separate step (<see cref="AcerPacks.CheckAsync"/>).
+    /// </summary>
+    public AcerPack? AcerPack { get; init; }
+}
 
 /// <summary>
 /// The read-only update check (Windows Update first, then the PC maker's catalog, then the Microsoft Update Catalog's
@@ -101,15 +108,7 @@ public static class UpdateChecker
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(dump);
-        // WHY GPUs are not looked up at all: they are never offered an INF driver (it would get out of step with the
-        // vendor's control panel software), and asking the catalog about them would only spend its small budget.
-        // The same goes for the devices installed with a GPU's package (AMD Crash Defender, the card's HDMI audio ...).
-        var gpus = GpuDevices.Find(dump.Devices);
-        var components = GpuPackageComponents.Find(dump.Devices);
-        var componentIds = components.Select(d => d.InstanceId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var devices = dump.Devices
-            .Where(d => d.HardwareIds.Count > 0 && !GpuDevices.IsGpu(d) && !componentIds.Contains(d.InstanceId))
-            .ToList();
+        var (devices, gpus, components) = Checkable(dump.Devices);
         var candidates = devices.ToDictionary(d => d, _ => new List<DriverCandidate>());
         var errors = new Dictionary<Device, string>();
         var notChecked = new HashSet<Device>();
@@ -126,7 +125,7 @@ public static class UpdateChecker
 
         // WHY before the catalog: the maker's catalog costs two requests for all devices, and every device it already
         // has an update for is left out of the catalog's small budget.
-        await AskOemCatalogAsync(dump.System, dump.Devices, devices, platform, fromDump ? null : history, candidates, notes, progress, log, ct).ConfigureAwait(false);
+        var acerPack = await AskOemCatalogAsync(dump.System, dump.Devices, devices, platform, fromDump ? null : history, candidates, notes, progress, log, ct).ConfigureAwait(false);
 
         // WHY a reserve: "Scan my PC" checks the graphics cards right after this, and an Intel GPU is looked up in the
         // catalog too. Without it the Drivers check would often use up the whole budget first.
@@ -140,7 +139,24 @@ public static class UpdateChecker
                 errors.GetValueOrDefault(d),
                 notChecked.Contains(d)))
             .ToArray();
-        return new CheckRun(results, notes, wuaFailed, gpus, components);
+        return new CheckRun(results, notes, wuaFailed, gpus, components) { AcerPack = acerPack };
+    }
+
+    /// <summary>
+    /// The devices a driver check looks at, and the ones it leaves out. WHY GPUs are not looked up at all: they are
+    /// never offered an INF driver (it would get out of step with the vendor's control panel software), and asking the
+    /// catalog about them would only spend its small budget. The same goes for the devices installed with a GPU's
+    /// package (AMD Crash Defender, the card's HDMI audio ...).
+    /// </summary>
+    internal static (List<Device> Devices, IReadOnlyList<GpuDevice> Gpus, IReadOnlyList<Device> Components) Checkable(IReadOnlyList<Device> all)
+    {
+        var gpus = GpuDevices.Find(all);
+        var components = GpuPackageComponents.Find(all);
+        var componentIds = components.Select(d => d.InstanceId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var devices = all
+            .Where(d => d.HardwareIds.Count > 0 && !GpuDevices.IsGpu(d) && !componentIds.Contains(d.InstanceId))
+            .ToList();
+        return (devices, gpus, components);
     }
 
     /// <summary>One Windows Update search covers every device; no per-device requests. False when the search failed.</summary>
@@ -183,7 +199,8 @@ public static class UpdateChecker
     /// </summary>
     /// <param name="allDevices">Every device of the dump, also those not checked here (GPUs): Lenovo's conditions ask
     /// whether a device is present at all.</param>
-    private static async Task AskOemCatalogAsync(
+    /// <returns>Acer's driver pack for the model, when the PC is an Acer Acer lists (its catalog has no per-driver data).</returns>
+    private static async Task<AcerPack?> AskOemCatalogAsync(
         SystemInfo system,
         IReadOnlyList<Device> allDevices,
         List<Device> devices,
@@ -197,10 +214,15 @@ public static class UpdateChecker
     {
         if (OemCatalogs.SourceFor(system) is not { } source)
         {
-            return;
+            return null;
         }
 
         progress?.Report(new OemCatalogStarted(source));
+        if (source == AcerCatalog.SourceName)
+        {
+            return await AskAcerAsync(system, platform, notes, progress, log, ct).ConfigureAwait(false);
+        }
+
         OemCatalog? catalog;
         try
         {
@@ -211,14 +233,14 @@ public static class UpdateChecker
         {
             notes.Add($"{source} failed: {ex.Message}");
             progress?.Report(new OemCatalogFailed(source, ex.Message));
-            return;
+            return null;
         }
 
         progress?.Report(new OemCatalogFinished(source, catalog?.Model));
         if (catalog is null)
         {
             notes.Add($"{source} lists no driver catalog for this model.");
-            return;
+            return null;
         }
 
         if (catalog.Note is { } note)
@@ -245,6 +267,28 @@ public static class UpdateChecker
 
                 candidates[device].Add(candidate);
             }
+        }
+
+        return null;
+    }
+
+    private static async Task<AcerPack?> AskAcerAsync(
+        SystemInfo system, TargetPlatform platform, List<string> notes, IProgress<CheckEvent>? progress, Action<string>? log, CancellationToken ct)
+    {
+        try
+        {
+            var pack = await AcerPacks.FindAsync(system, platform, log, ct).ConfigureAwait(false);
+            progress?.Report(new OemCatalogFinished(AcerCatalog.SourceName, pack?.Model));
+            notes.Add(pack is null
+                ? $"{AcerCatalog.SourceName} lists no driver pack for this model."
+                : $"{AcerCatalog.SourceName} has a driver pack for the {pack.Model} ({pack.Date:yyyy-MM-dd}, Windows {pack.Release}). Checking it downloads the whole pack (about 2 GB).");
+            return pack;
+        }
+        catch (SourceException ex)
+        {
+            notes.Add($"{AcerCatalog.SourceName} failed: {ex.Message}");
+            progress?.Report(new OemCatalogFailed(AcerCatalog.SourceName, ex.Message));
+            return null;
         }
     }
 
