@@ -30,20 +30,8 @@
   <data name="Results_ScanAgain.Content" xml:space="preserve">
     <value>Scan again</value>
   </data>
-  <data name="Check_Scanning" xml:space="preserve">
-    <value>Scanning your hardware...</value>
-  </data>
   <data name="Check_Cancelling" xml:space="preserve">
     <value>Cancelling...</value>
-  </data>
-  <data name="Check_WindowsUpdate" xml:space="preserve">
-    <value>Asking Windows Update about {0} devices...</value>
-  </data>
-  <data name="Check_Catalog" xml:space="preserve">
-    <value>Checking {0} devices in the Microsoft Update Catalog...</value>
-  </data>
-  <data name="Check_OemCatalog" xml:space="preserve">
-    <value>Reading {0}'s driver catalog for this PC model...</value>
   </data>
   <data name="Warning_ComSecurity" xml:space="preserve">
     <value>Windows security settings for this app could not be prepared, so creating a restore point may fail.</value>
@@ -664,18 +652,6 @@
   <data name="Results_CheckAcerPack.Content" xml:space="preserve">
     <value>Check Acer's driver pack</value>
   </data>
-  <data name="Check_AcerStarting" xml:space="preserve">
-    <value>Downloading Acer's driver pack...</value>
-  </data>
-  <data name="Check_AcerDownloading" xml:space="preserve">
-    <value>Downloading Acer's driver pack: {0} of {1} MB</value>
-  </data>
-  <data name="Check_AcerReading" xml:space="preserve">
-    <value>Reading the drivers in Acer's pack...</value>
-  </data>
-  <data name="Check_AcerUnpacking" xml:space="preserve">
-    <value>Unpacking the drivers that are newer...</value>
-  </data>
   <data name="Error_AcerPack" xml:space="preserve">
     <value>Acer's driver pack can't be used: {0}</value>
   </data>
@@ -693,5 +669,50 @@
   </data>
   <data name="Warning_ContinueFailed" xml:space="preserve">
     <value>Checking the remaining devices failed: {0} Scan again to check them.</value>
+  </data>
+  <data name="Check_Title" xml:space="preserve">
+    <value>Checking your drivers</value>
+  </data>
+  <data name="Check_AcerTitle" xml:space="preserve">
+    <value>Checking Acer's driver pack</value>
+  </data>
+  <data name="Check_Details.Header" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Step_Scan" xml:space="preserve">
+    <value>Scanning the hardware</value>
+  </data>
+  <data name="Step_ScanDone" xml:space="preserve">
+    <value>Devices found: {0}</value>
+  </data>
+  <data name="Step_WindowsUpdate" xml:space="preserve">
+    <value>Windows Update</value>
+  </data>
+  <data name="Step_WindowsUpdateDetail" xml:space="preserve">
+    <value>Devices: {0}</value>
+  </data>
+  <data name="Step_OemCatalog" xml:space="preserve">
+    <value>{0} driver catalog</value>
+  </data>
+  <data name="Step_OemNoCatalog" xml:space="preserve">
+    <value>No catalog for this PC model</value>
+  </data>
+  <data name="Step_Catalog" xml:space="preserve">
+    <value>Microsoft Update Catalog</value>
+  </data>
+  <data name="Step_CatalogDevice" xml:space="preserve">
+    <value>{0} of {1}: {2}</value>
+  </data>
+  <data name="Step_AcerDownload" xml:space="preserve">
+    <value>Downloading the driver pack</value>
+  </data>
+  <data name="Step_AcerDownloadDetail" xml:space="preserve">
+    <value>{0} of {1} MB</value>
+  </data>
+  <data name="Step_AcerRead" xml:space="preserve">
+    <value>Reading the drivers in the pack</value>
+  </data>
+  <data name="Step_AcerUnpack" xml:space="preserve">
+    <value>Unpacking the newer drivers</value>
   </data>
 </root>

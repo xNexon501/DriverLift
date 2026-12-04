@@ -30,20 +30,8 @@
   <data name="Results_ScanAgain.Content" xml:space="preserve">
     <value>Skanuj ponownie</value>
   </data>
-  <data name="Check_Scanning" xml:space="preserve">
-    <value>Skanowanie sprzętu...</value>
-  </data>
   <data name="Check_Cancelling" xml:space="preserve">
     <value>Anulowanie...</value>
-  </data>
-  <data name="Check_WindowsUpdate" xml:space="preserve">
-    <value>Pytanie Windows Update o urządzenia ({0})...</value>
-  </data>
-  <data name="Check_Catalog" xml:space="preserve">
-    <value>Sprawdzanie urządzeń w Microsoft Update Catalog ({0})...</value>
-  </data>
-  <data name="Check_OemCatalog" xml:space="preserve">
-    <value>Czytanie katalogu sterowników {0} dla tego modelu komputera...</value>
   </data>
   <data name="Warning_ComSecurity" xml:space="preserve">
     <value>Nie udało się przygotować ustawień zabezpieczeń Windows dla tej aplikacji, więc utworzenie punktu przywracania może się nie powieść.</value>
@@ -663,18 +651,6 @@
   <data name="Results_CheckAcerPack.Content" xml:space="preserve">
     <value>Sprawdź pakiet Acera</value>
   </data>
-  <data name="Check_AcerStarting" xml:space="preserve">
-    <value>Pobieranie pakietu sterowników Acera...</value>
-  </data>
-  <data name="Check_AcerDownloading" xml:space="preserve">
-    <value>Pobieranie pakietu sterowników Acera: {0} z {1} MB</value>
-  </data>
-  <data name="Check_AcerReading" xml:space="preserve">
-    <value>Odczytywanie sterowników z pakietu Acera...</value>
-  </data>
-  <data name="Check_AcerUnpacking" xml:space="preserve">
-    <value>Rozpakowywanie nowszych sterowników...</value>
-  </data>
   <data name="Error_AcerPack" xml:space="preserve">
     <value>Nie można użyć pakietu sterowników Acera: {0}</value>
   </data>
@@ -692,5 +668,50 @@
   </data>
   <data name="Warning_ContinueFailed" xml:space="preserve">
     <value>Nie udało się sprawdzić pozostałych urządzeń: {0} Skanuj ponownie, żeby je sprawdzić.</value>
+  </data>
+  <data name="Check_Title" xml:space="preserve">
+    <value>Sprawdzanie sterowników</value>
+  </data>
+  <data name="Check_AcerTitle" xml:space="preserve">
+    <value>Sprawdzanie pakietu sterowników Acera</value>
+  </data>
+  <data name="Check_Details.Header" xml:space="preserve">
+    <value>Szczegóły</value>
+  </data>
+  <data name="Step_Scan" xml:space="preserve">
+    <value>Skanowanie sprzętu</value>
+  </data>
+  <data name="Step_ScanDone" xml:space="preserve">
+    <value>Znalezione urządzenia: {0}</value>
+  </data>
+  <data name="Step_WindowsUpdate" xml:space="preserve">
+    <value>Windows Update</value>
+  </data>
+  <data name="Step_WindowsUpdateDetail" xml:space="preserve">
+    <value>Urządzenia: {0}</value>
+  </data>
+  <data name="Step_OemCatalog" xml:space="preserve">
+    <value>Katalog sterowników {0}</value>
+  </data>
+  <data name="Step_OemNoCatalog" xml:space="preserve">
+    <value>Brak katalogu dla tego modelu komputera</value>
+  </data>
+  <data name="Step_Catalog" xml:space="preserve">
+    <value>Microsoft Update Catalog</value>
+  </data>
+  <data name="Step_CatalogDevice" xml:space="preserve">
+    <value>{0} z {1}: {2}</value>
+  </data>
+  <data name="Step_AcerDownload" xml:space="preserve">
+    <value>Pobieranie pakietu sterowników</value>
+  </data>
+  <data name="Step_AcerDownloadDetail" xml:space="preserve">
+    <value>{0} z {1} MB</value>
+  </data>
+  <data name="Step_AcerRead" xml:space="preserve">
+    <value>Odczytywanie sterowników z pakietu</value>
+  </data>
+  <data name="Step_AcerUnpack" xml:space="preserve">
+    <value>Rozpakowywanie nowszych sterowników</value>
   </data>
 </root>

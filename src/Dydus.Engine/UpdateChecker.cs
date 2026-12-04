@@ -29,6 +29,10 @@ public sealed record OemCatalogFailed(string Source, string Message) : CheckEven
 
 public sealed record CatalogStarted(int DeviceCount, int RequestsLeft) : CheckEvent;
 
+/// <summary>The catalog lookup of one device starts.</summary>
+/// <param name="Number">1-based position in the catalog's queue.</param>
+public sealed record CatalogDeviceStarted(int Number, int Total, string DeviceName) : CheckEvent;
+
 public sealed record CatalogProgressed(int Done, int Total) : CheckEvent;
 
 public sealed record CatalogFinished : CheckEvent;
@@ -409,6 +413,7 @@ public static class UpdateChecker
                 break;
             }
 
+            progress?.Report(new CatalogDeviceStarted(i + 1, queue.Count, device.DisplayName));
             try
             {
                 candidates[device].AddRange(await catalog.FindCandidatesAsync(device, platform, ct).ConfigureAwait(false));

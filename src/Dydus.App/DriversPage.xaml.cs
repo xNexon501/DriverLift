@@ -62,26 +62,30 @@ public sealed partial class DriversPage : Page
         await StopContinuingAsync();
         DiscardAcerPack();
         ErrorBar.IsOpen = false;
-        Show(CheckingPanel);
-        CheckStatus.Text = Strings.Get("Check_Scanning");
-        CheckProgress.IsIndeterminate = true;
-        CancelCheckButton.IsEnabled = true;
+        var steps = ShowScanSteps();
         using var cancel = new CancellationTokenSource();
         _cancel = cancel;
         try
         {
+            steps.View.Run(steps.Scan);
+            steps.View.Log("Scanning the hardware");
+
             // WHY Task.Run: the SetupAPI scan and the Windows Update search block; the window must stay responsive.
             var dump = await Task.Run(UpdateChecker.TakeDump, cancel.Token);
+            CheckSteps.Done(steps.Scan, Strings.Format("Step_ScanDone", dump.Devices.Count));
+            steps.View.Log($"{dump.Devices.Count} devices found");
             if (TargetPlatform.FromSystemInfo(dump.System) is not { } platform)
             {
                 ShowError(Strings.Format("Error_Architecture", dump.System.Architecture));
                 return;
             }
 
-            var progress = new Progress<CheckEvent>(OnCheckEvent);
+            var progress = new Progress<CheckEvent>(e => OnCheckEvent(steps, e));
+            var log = LogTo(steps.View);
             var run = await Task.Run(
-                () => UpdateChecker.CheckAsync(dump, platform, fromDump: false, graphicsCheckFollows: true, HistoryFile.TryOpen(out _)?.Current, progress, log: null, cancel.Token),
+                () => UpdateChecker.CheckAsync(dump, platform, fromDump: false, graphicsCheckFollows: true, HistoryFile.TryOpen(out _)?.Current, progress, log, cancel.Token),
                 cancel.Token);
+            steps.View.Finish();
             ShowResults(dump, platform, run);
 
             // WHY after the driver check, with its devices: one click on "Scan my PC" also checks the graphics cards
@@ -117,19 +121,19 @@ public sealed partial class DriversPage : Page
 
         await StopContinuingAsync();
         ErrorBar.IsOpen = false;
-        Show(CheckingPanel);
-        CheckStatus.Text = Strings.Get("Check_AcerStarting");
-        CheckProgress.IsIndeterminate = true;
-        CancelCheckButton.IsEnabled = true;
+        var steps = ShowAcerSteps();
+        steps.View.Run(steps.Download);
         using var cancel = new CancellationTokenSource();
         _cancel = cancel;
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _acerCheckDone = done;
         try
         {
-            var progress = new Progress<AcerPackEvent>(OnAcerPackEvent);
+            var progress = new Progress<AcerPackEvent>(e => OnAcerPackEvent(steps, e));
+            var log = LogTo(steps.View);
             var history = HistoryFile.TryOpen(out _)?.Current;
-            var pack = await Task.Run(() => AcerPacks.CheckAsync(found, results.Dump, results.Platform, history, progress, log: null, cancel.Token), cancel.Token);
+            var pack = await Task.Run(() => AcerPacks.CheckAsync(found, results.Dump, results.Platform, history, progress, log, cancel.Token), cancel.Token);
+            steps.View.Finish();
             DiscardAcerPack();
             _acerPack = pack;
             ShowResults(results.Dump, results.Platform, pack.Run);
@@ -165,31 +169,9 @@ public sealed partial class DriversPage : Page
             return null;
         }
 
-        CancelCheckButton.IsEnabled = false;
-        CheckStatus.Text = Strings.Get("Check_Cancelling");
+        ShowCancelling();
         _cancel?.Cancel();
         return done.Task;
-    }
-
-    private void OnAcerPackEvent(AcerPackEvent e)
-    {
-        switch (e)
-        {
-            case AcerPackDownloadProgressed { Progress: { TotalBytes: > 0 and { } total } p }:
-                CheckProgress.IsIndeterminate = false;
-                CheckProgress.Maximum = total;
-                CheckProgress.Value = p.Bytes;
-                CheckStatus.Text = Strings.Format("Check_AcerDownloading", p.Bytes >> 20, total >> 20);
-                break;
-            case AcerPackReading:
-                CheckProgress.IsIndeterminate = true;
-                CheckStatus.Text = Strings.Get("Check_AcerReading");
-                break;
-            case AcerPackUnpacking:
-                CheckProgress.IsIndeterminate = true;
-                CheckStatus.Text = Strings.Get("Check_AcerUnpacking");
-                break;
-        }
     }
 
     /// <summary>Deletes the unpacked Acer pack, if any (a new scan, after its update run, or when the window closes).</summary>
@@ -210,31 +192,8 @@ public sealed partial class DriversPage : Page
 
     private void OnCancelCheckClick(object sender, RoutedEventArgs e)
     {
-        CancelCheckButton.IsEnabled = false;
-        CheckStatus.Text = Strings.Get("Check_Cancelling");
+        ShowCancelling();
         _cancel?.Cancel();
-    }
-
-    private void OnCheckEvent(CheckEvent e)
-    {
-        switch (e)
-        {
-            case WindowsUpdateStarted s:
-                CheckStatus.Text = Strings.Format("Check_WindowsUpdate", s.DeviceCount);
-                break;
-            case OemCatalogStarted o:
-                CheckStatus.Text = Strings.Format("Check_OemCatalog", o.Source);
-                break;
-            case CatalogStarted s:
-                CheckStatus.Text = Strings.Format("Check_Catalog", s.DeviceCount);
-                CheckProgress.IsIndeterminate = false;
-                CheckProgress.Maximum = s.DeviceCount;
-                CheckProgress.Value = 0;
-                break;
-            case CatalogProgressed p:
-                CheckProgress.Value = p.Done;
-                break;
-        }
     }
 
     private void ShowResults(HardwareDump dump, TargetPlatform platform, CheckRun run)
