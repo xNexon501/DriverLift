@@ -1,0 +1,154 @@
+using Dydus.Core.Drivers;
+using Dydus.Core.Hardware;
+using Dydus.Core.Inf;
+
+namespace Dydus.Core.DriverPackages;
+
+/// <summary>What one INF of a downloaded package says about itself, read for the target platform.</summary>
+/// <param name="RelativePath">The INF's path inside the package folder.</param>
+/// <param name="CatalogFile">Package-relative path of the catalog the INF names for this platform, or null when it names none.</param>
+/// <param name="SourceFiles">Package-relative paths of every file the INF's <c>[SourceDisksFiles]</c> sections list for this platform.</param>
+/// <param name="HardwareIds">Hardware and compatible IDs of the models sections Windows would use on this platform.</param>
+public sealed record PackageInf(
+    string RelativePath,
+    DriverInf Inf,
+    string? CatalogFile,
+    IReadOnlyList<string> SourceFiles,
+    IReadOnlyList<string> HardwareIds)
+{
+    /// <summary>Reads catalog name, source files and IDs of <paramref name="inf"/> for <paramref name="platform"/>.</summary>
+    /// <exception cref="InfFormatException">A file reference leaves the package folder.</exception>
+    public static PackageInf Read(string relativePath, DriverInf inf, TargetPlatform platform)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(relativePath);
+        ArgumentNullException.ThrowIfNull(inf);
+        ArgumentNullException.ThrowIfNull(platform);
+
+        string infDir = Path.GetDirectoryName(Normalize(relativePath)) ?? "";
+        var ids = inf.GetModels(platform)
+            .SelectMany(m => m.DeviceIds)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        string? catalog = CatalogFileFor(inf.File, platform) is { } cat ? PackagePath(infDir, cat) : null;
+        return new PackageInf(Normalize(relativePath), inf, catalog, SourceFilesFor(inf.File, platform, infDir), ids);
+    }
+
+    /// <summary>
+    /// This INF as a ranker candidate. WHY build it from the INF and not reuse the source's candidate: the source's
+    /// metadata came from a cache a standard user can write to, the INF is covered by the package signature. The
+    /// architecture and OS build are those of the platform, because <see cref="DriverInf.GetModels"/> already chose
+    /// the models sections Windows would use here (no models for this platform means no IDs, so no match).
+    /// </summary>
+    public DriverCandidate? AsCandidate(DriverCandidate offered, TargetPlatform platform)
+    {
+        ArgumentNullException.ThrowIfNull(offered);
+        ArgumentNullException.ThrowIfNull(platform);
+        if (Inf.DriverVersion is not { } version || Inf.DriverDate is not { } date)
+        {
+            return null;
+        }
+
+        return offered with
+        {
+            Version = version,
+            Date = date,
+            Provider = Inf.Provider,
+            Class = Inf.Class,
+            Architectures = [platform.Architecture],
+            MinOsBuild = platform.Build,
+            HardwareIds = HardwareIds,
+        };
+    }
+
+    /// <summary>
+    /// Package-relative paths of the INFs this INF names in <c>CopyINF</c> directives, from any section. WHY all
+    /// sections: Windows imports these other driver packages along with this one, so a superset errs on the side of
+    /// checking more. Paths are relative to this INF's folder (the AMD display INF writes <c>.\amdxe\amdxe.inf</c>).
+    /// </summary>
+    /// <exception cref="InfFormatException">A path leaves the package folder.</exception>
+    public IReadOnlyList<string> CopiedInfs()
+    {
+        string infDir = Path.GetDirectoryName(RelativePath) ?? "";
+        return [.. Inf.File.AllLines
+            .Where(l => string.Equals(l.Key?.Trim(), "CopyINF", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(l => l.Values)
+            .Select(v => Inf.File.Expand(v).Trim())
+            .Where(v => v.Length > 0)
+            .Select(v => PackagePath(infDir, v))
+            .Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>
+    /// <c>CatalogFile.NT&lt;arch&gt;</c>, then <c>CatalogFile.NT</c>, then <c>CatalogFile</c> from [Version], the order
+    /// Windows uses (most specific decoration first).
+    /// </summary>
+    internal static string? CatalogFileFor(InfFile file, TargetPlatform platform)
+    {
+        foreach (string key in (string[])[$"CatalogFile.NT{platform.Architecture}", "CatalogFile.NT", "CatalogFile"])
+        {
+            if (file.GetEntry("Version", key)?.Value(0) is { } name)
+            {
+                return file.Expand(name);
+            }
+        }
+
+        return null;
+    }
+
+    private static List<string> SourceFilesFor(InfFile file, TargetPlatform platform, string infDir)
+    {
+        // Disk IDs to their subfolder: SourceDisksNames(.arch) entries are "diskid = description[,tagfile[,unused[,path]]]".
+        var disks = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string section in (string[])["SourceDisksNames", $"SourceDisksNames.{platform.Architecture}"])
+        {
+            foreach (var line in file.GetSection(section))
+            {
+                if (line.Key is { } id)
+                {
+                    disks[id.Trim()] = line.Value(3) is { } path ? file.Expand(path) : "";
+                }
+            }
+        }
+
+        // SourceDisksFiles(.arch) entries are "filename = diskid[,subdir[,size]]".
+        var files = new List<string>();
+        foreach (string section in (string[])["SourceDisksFiles", $"SourceDisksFiles.{platform.Architecture}"])
+        {
+            foreach (var line in file.GetSection(section))
+            {
+                if (line.Key is not { } name)
+                {
+                    continue;
+                }
+
+                string disk = line.Value(0) is { } d && disks.TryGetValue(d.Trim(), out var diskPath) ? diskPath : "";
+                string subdir = line.Value(1) is { } s ? file.Expand(s) : "";
+                files.Add(PackagePath(Path.Combine(infDir, Trim(disk)), Path.Combine(Trim(subdir), file.Expand(name).Trim())));
+            }
+        }
+
+        return [.. files.Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>A path inside the package, relative to its root. Anything that would leave the package throws.</summary>
+    private static string PackagePath(string baseDir, string relative)
+    {
+        string raw = Normalize(Path.Combine(baseDir, Trim(relative)));
+
+        // WHY drop "." and empty parts: disk paths like ".\" or "x64\.\" are common in real INFs and stay inside
+        // the package. ".." is never resolved, it is refused.
+        var parts = raw.Split('\\').Where(p => p is not ("" or ".")).ToArray();
+        string combined = string.Join('\\', parts);
+        if (combined.Length == 0 || Path.IsPathRooted(raw) || raw.Contains(':', StringComparison.Ordinal)
+            || parts.Contains(".."))
+        {
+            throw new InfFormatException($"INF refers to a file outside the package: '{relative}'");
+        }
+
+        return combined;
+    }
+
+    private static string Trim(string path) => path.Trim().Trim('\\', '/');
+
+    private static string Normalize(string path) => path.Replace('/', '\\').Trim('\\');
+}

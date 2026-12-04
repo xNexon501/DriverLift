@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dydus.App/Dydus.App.csproj" />
+    <Project Path="src/Dydus.Cli/Dydus.Cli.csproj" />
+    <Project Path="src/Dydus.Core/Dydus.Core.csproj" />
+    <Project Path="src/Dydus.Engine/Dydus.Engine.csproj" />
+    <Project Path="src/Dydus.Sources/Dydus.Sources.csproj" />
+    <Project Path="src/Dydus.Windows/Dydus.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dydus.Core.Tests/Dydus.Core.Tests.csproj" />
+    <Project Path="tests/Dydus.Engine.Tests/Dydus.Engine.Tests.csproj" />
+    <Project Path="tests/Dydus.Sources.Tests/Dydus.Sources.Tests.csproj" />
+    <Project Path="tests/Dydus.Windows.Tests/Dydus.Windows.Tests.csproj" />
+  </Folder>
+</Solution>

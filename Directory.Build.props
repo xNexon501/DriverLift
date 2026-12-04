@@ -8,9 +8,9 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 
     <Version>0.1.0</Version>
-    <Product>DriverLift</Product>
-    <Company>DriverLift contributors</Company>
-    <Copyright>Copyright (C) 2026 DriverLift contributors. Licensed under GPLv3.</Copyright>
+    <Product>DYDUŚ</Product>
+    <Company>DYDUŚ contributors</Company>
+    <Copyright>Copyright (C) 2026 DYDUŚ contributors. Licensed under GPLv3.</Copyright>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
 
     <!-- Reproducible builds: normalized paths in PDBs when built in CI. -->

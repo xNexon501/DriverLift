@@ -1,8 +1,8 @@
-# DriverLift
+# DYDUŚ
 
-**Open-source driver updater for Windows 10/11. No ads, no tracking.**
+**Definitely Yours Driver Updater Software.** Open-source driver updater for Windows 10/11. No ads, no tracking.
 
-DriverLift scans your hardware, finds newer drivers from official sources (Windows Update, the Microsoft Update Catalog and the hardware vendors themselves) and installs them through the standard Windows Plug and Play mechanism. It is a free and honest alternative to commercial driver updaters.
+DYDUŚ scans your hardware, finds newer drivers from official sources (Windows Update, the Microsoft Update Catalog and the hardware vendors themselves) and installs them through the standard Windows Plug and Play mechanism. It is a free and honest alternative to commercial driver updaters.
 
 > **Status: early development.** Nothing usable yet. Do not run it on a machine you care about.
 
@@ -18,9 +18,9 @@ DriverLift scans your hardware, finds newer drivers from official sources (Windo
 Requirements: Windows 10/11 and the .NET 10 SDK.
 
 ```powershell
-dotnet build DriverLift.slnx
-dotnet test --solution DriverLift.slnx
-dotnet run --project src/DriverLift.Cli -- --version
+dotnet build Dydus.slnx
+dotnet test --solution Dydus.slnx
+dotnet run --project src/Dydus.Cli -- --version
 ```
 
 ## License

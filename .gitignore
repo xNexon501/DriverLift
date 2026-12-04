@@ -486,7 +486,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# --- DriverLift additions ---
+# --- DYDUŚ additions ---
 # Secrets and signing material. The repo is public: never commit these.
 .env*
 *.pem

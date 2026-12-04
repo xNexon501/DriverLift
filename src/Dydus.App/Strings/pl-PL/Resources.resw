@@ -1,0 +1,687 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Start_Title.Text" xml:space="preserve">
+    <value>Aktualne sterowniki z oficjalnych źródeł</value>
+  </data>
+  <data name="Start_Body.Text" xml:space="preserve">
+    <value>DYDUŚ skanuje sprzęt i szuka nowszych sterowników wyłącznie w oficjalnych źródłach: Windows Update i Microsoft Update Catalog. Przed instalacją każdy pakiet jest sprawdzany pod kątem poprawnego podpisu.</value>
+  </data>
+  <data name="Start_ScanButton.Content" xml:space="preserve">
+    <value>Skanuj mój komputer</value>
+  </data>
+  <data name="Start_Consent.Text" xml:space="preserve">
+    <value>Skanowanie niczego nie zmienia. Nic nie zostanie zainstalowane bez Twojej zgody. Bez telemetrii, bez reklam.</value>
+  </data>
+  <data name="Common_Cancel.Content" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="Results_ScanAgain.Content" xml:space="preserve">
+    <value>Skanuj ponownie</value>
+  </data>
+  <data name="Check_Scanning" xml:space="preserve">
+    <value>Skanowanie sprzętu...</value>
+  </data>
+  <data name="Check_Cancelling" xml:space="preserve">
+    <value>Anulowanie...</value>
+  </data>
+  <data name="Check_WindowsUpdate" xml:space="preserve">
+    <value>Pytanie Windows Update o urządzenia ({0})...</value>
+  </data>
+  <data name="Check_Catalog" xml:space="preserve">
+    <value>Sprawdzanie urządzeń w Microsoft Update Catalog ({0})...</value>
+  </data>
+  <data name="Check_OemCatalog" xml:space="preserve">
+    <value>Czytanie katalogu sterowników {0} dla tego modelu komputera...</value>
+  </data>
+  <data name="Warning_ComSecurity" xml:space="preserve">
+    <value>Nie udało się przygotować ustawień zabezpieczeń Windows dla tej aplikacji, więc utworzenie punktu przywracania może się nie powieść.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Coś poszło nie tak</value>
+  </data>
+  <data name="Error_Architecture" xml:space="preserve">
+    <value>Ta architektura procesora ({0}) nie jest obsługiwana.</value>
+  </data>
+  <data name="Results_CheckRest.Content" xml:space="preserve">
+    <value>Sprawdź resztę</value>
+  </data>
+  <data name="Results_SelectAll.Content" xml:space="preserve">
+    <value>Zaznacz wszystko</value>
+  </data>
+  <data name="Results_UpdateSelected.Content" xml:space="preserve">
+    <value>Aktualizuj zaznaczone</value>
+  </data>
+  <data name="Results_Updates" xml:space="preserve">
+    <value>Znalezione aktualizacje sterowników: {0}</value>
+  </data>
+  <data name="Results_OneUpdate" xml:space="preserve">
+    <value>Znalezione aktualizacje sterowników: 1</value>
+  </data>
+  <data name="Results_NoUpdates" xml:space="preserve">
+    <value>Nie znaleziono aktualizacji sterowników</value>
+  </data>
+  <data name="Results_Detail" xml:space="preserve">
+    <value>Sprawdzone urządzenia: {0}. Aktualne: {1}, bez nowszego sterownika w oficjalnych źródłach: {2}.</value>
+  </data>
+  <data name="Results_Failed" xml:space="preserve">
+    <value>Sprawdzenie nie powiodło się dla urządzeń: {0}.</value>
+  </data>
+  <data name="Results_NotChecked" xml:space="preserve">
+    <value>Jeszcze niesprawdzone urządzenia: {0}. Microsoft Update Catalog odpowiada tylko na kilka zapytań co 5 minut. Resztę sprawdzisz, gdy przycisk stanie się aktywny.</value>
+  </data>
+  <data name="Results_Gpus" xml:space="preserve">
+    <value>Kart graficznych nie ma na tej liście: aktualizuje się je tylko pakietem producenta, w zakładce Karta graficzna. Znalezione: {0}.</value>
+  </data>
+  <data name="Results_GpuComponents" xml:space="preserve">
+    <value>Pominięte są też urządzenia należące do pakietu sterownika karty graficznej: {0}.</value>
+  </data>
+  <data name="Results_Selected" xml:space="preserve">
+    <value>Zaznaczone: {0}</value>
+  </data>
+  <data name="Warning_WindowsUpdateFailed" xml:space="preserve">
+    <value>Nie udało się zapytać Windows Update, więc na liście brakuje jego sterowników.</value>
+  </data>
+  <data name="Section_MissingDriver" xml:space="preserve">
+    <value>Brakujące sterowniki</value>
+  </data>
+  <data name="Section_Recommended" xml:space="preserve">
+    <value>Zalecane aktualizacje</value>
+  </data>
+  <data name="Section_Optional" xml:space="preserve">
+    <value>Opcjonalne</value>
+  </data>
+  <data name="Section_UpToDate" xml:space="preserve">
+    <value>Aktualne</value>
+  </data>
+  <data name="Section_NoDriverFound" xml:space="preserve">
+    <value>Urządzenia z problemem, bez oferty sterownika</value>
+  </data>
+  <data name="Row_NoDriver" xml:space="preserve">
+    <value>brak sterownika</value>
+  </data>
+  <data name="Row_SharedId" xml:space="preserve">
+    <value>Nie można zainstalować: inne urządzenia ({0}) mają ten sam identyfikator sprzętu i Windows zmieniłby też ich sterownik, bez kopii zapasowej.</value>
+  </data>
+  <data name="Row_ManualOnly" xml:space="preserve">
+    <value>Kontroler dysków: aktualizuj tylko w razie potrzeby. Zły sterownik dysku może uniemożliwić uruchomienie Windows.</value>
+  </data>
+  <data name="Row_CheckFailed" xml:space="preserve">
+    <value>Sprawdzenie nie powiodło się: {0}</value>
+  </data>
+  <data name="Row_NotChecked" xml:space="preserve">
+    <value>Jeszcze niesprawdzone</value>
+  </data>
+  <data name="Details_Device" xml:space="preserve">
+    <value>Urządzenie</value>
+  </data>
+  <data name="Details_Class" xml:space="preserve">
+    <value>Klasa</value>
+  </data>
+  <data name="Details_Installed" xml:space="preserve">
+    <value>Zainstalowany</value>
+  </data>
+  <data name="Details_Package" xml:space="preserve">
+    <value>Pakiet</value>
+  </data>
+  <data name="Details_MatchedId" xml:space="preserve">
+    <value>Dopasowany ID</value>
+  </data>
+  <data name="Details_Update" xml:space="preserve">
+    <value>Aktualizacja</value>
+  </data>
+  <data name="Update_Stop.Content" xml:space="preserve">
+    <value>Zatrzymaj</value>
+  </data>
+  <data name="Update_RestartNow.Content" xml:space="preserve">
+    <value>Uruchom ponownie teraz</value>
+  </data>
+  <data name="Update_ScanAgain.Content" xml:space="preserve">
+    <value>Skanuj ponownie</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="Confirm_Title" xml:space="preserve">
+    <value>Zainstalować aktualizacje sterowników ({0})?</value>
+  </data>
+  <data name="Confirm_More" xml:space="preserve">
+    <value>- i jeszcze {0}</value>
+  </data>
+  <data name="Confirm_Body" xml:space="preserve">
+    <value>DYDUŚ najpierw tworzy punkt przywracania systemu i robi kopię zapasową każdego zastępowanego sterownika. Podczas wymiany sterownika urządzenie może na chwilę przestać działać: ekran może mignąć, a sieć na moment się rozłączyć.</value>
+  </data>
+  <data name="Confirm_StorageWarning" xml:space="preserve">
+    <value>Zaznaczono sterownik kontrolera dysków. Jeśli nie będzie działał z Twoim komputerem, Windows może się nie uruchomić. Punkt przywracania pozwala to cofnąć.</value>
+  </data>
+  <data name="Confirm_AutoRestart" xml:space="preserve">
+    <value>Uruchom ponownie automatycznie po zakończeniu</value>
+  </data>
+  <data name="Confirm_Install" xml:space="preserve">
+    <value>Zainstaluj</value>
+  </data>
+  <data name="RestoreOff_Title" xml:space="preserve">
+    <value>Przywracanie systemu jest wyłączone</value>
+  </data>
+  <data name="RestoreOff_Body" xml:space="preserve">
+    <value>Przed instalacją sterowników DYDUŚ tworzy punkt przywracania, żeby można było przywrócić poprzedni stan Windows. Przywracanie systemu jest wyłączone na tym komputerze. Włączyć je dla dysku systemowego? Windows zarezerwuje wtedy trochę miejsca na punkty przywracania.</value>
+  </data>
+  <data name="RestoreOff_PolicyBody" xml:space="preserve">
+    <value>Przywracanie systemu jest wyłączone przez zasady na tym komputerze (ustawione przez administratora lub organizację), więc DYDUŚ go nie włączy. Możesz instalować bez punktu przywracania: DYDUŚ nadal robi kopię zapasową każdego zastępowanego sterownika.</value>
+  </data>
+  <data name="RestoreOff_TurnOn" xml:space="preserve">
+    <value>Włącz i kontynuuj</value>
+  </data>
+  <data name="RestoreOff_Without" xml:space="preserve">
+    <value>Kontynuuj bez punktu przywracania</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Aktualizacja sterowników ({0})</value>
+  </data>
+  <data name="Update_Starting" xml:space="preserve">
+    <value>Pobieranie...</value>
+  </data>
+  <data name="Update_Installing" xml:space="preserve">
+    <value>Instalowanie: {0}...</value>
+  </data>
+  <data name="Update_Working" xml:space="preserve">
+    <value>Pobieranie i sprawdzanie pakietów...</value>
+  </data>
+  <data name="Update_Stopping" xml:space="preserve">
+    <value>Zatrzymywanie po bieżącej instalacji...</value>
+  </data>
+  <data name="Item_Queued" xml:space="preserve">
+    <value>Oczekuje</value>
+  </data>
+  <data name="Item_Downloading" xml:space="preserve">
+    <value>Pobieranie...</value>
+  </data>
+  <data name="Item_DownloadingOf" xml:space="preserve">
+    <value>Pobieranie {0} z {1} MB</value>
+  </data>
+  <data name="Item_DownloadingBytes" xml:space="preserve">
+    <value>Pobieranie {0} MB</value>
+  </data>
+  <data name="Item_Downloaded" xml:space="preserve">
+    <value>Pobrano, czeka na swoją kolej</value>
+  </data>
+  <data name="Item_Verifying" xml:space="preserve">
+    <value>Sprawdzanie skrótu, podpisów i INF...</value>
+  </data>
+  <data name="Item_WaitingForDownloads" xml:space="preserve">
+    <value>Czeka na pozostałe pobierania (sieć może się rozłączyć podczas tej instalacji)</value>
+  </data>
+  <data name="Item_Installing" xml:space="preserve">
+    <value>Instalowanie...</value>
+  </data>
+  <data name="Result_Installed" xml:space="preserve">
+    <value>Zainstalowano</value>
+  </data>
+  <data name="Result_RebootRequired" xml:space="preserve">
+    <value>Zainstalowano, wymagany restart</value>
+  </data>
+  <data name="Result_KeptCurrent" xml:space="preserve">
+    <value>Nie zainstalowano, obecny sterownik zostaje</value>
+  </data>
+  <data name="Result_Failed" xml:space="preserve">
+    <value>Nie zainstalowano</value>
+  </data>
+  <data name="RestorePoint_Creating" xml:space="preserve">
+    <value>Tworzenie punktu przywracania...</value>
+  </data>
+  <data name="RestorePoint_TurningOn" xml:space="preserve">
+    <value>Włączanie przywracania systemu...</value>
+  </data>
+  <data name="RestorePoint_Created" xml:space="preserve">
+    <value>Utworzono punkt przywracania.</value>
+  </data>
+  <data name="RestorePoint_Reused" xml:space="preserve">
+    <value>Windows tworzy najwyżej jeden punkt przywracania na 24 godziny, więc zachował punkt z {0}. Obejmuje on też tę aktualizację.</value>
+  </data>
+  <data name="RestorePoint_ReusedNoTime" xml:space="preserve">
+    <value>Windows tworzy najwyżej jeden punkt przywracania na 24 godziny, więc zachował wcześniejszy. Obejmuje on też tę aktualizację.</value>
+  </data>
+  <data name="RestorePoint_Skipped" xml:space="preserve">
+    <value>Bez punktu przywracania (Twój wybór).</value>
+  </data>
+  <data name="Warning_RestorePointNotClosed" xml:space="preserve">
+    <value>Nie udało się zamknąć punktu przywracania. Windows może go odrzucić.</value>
+  </data>
+  <data name="Warning_WorkFolder" xml:space="preserve">
+    <value>Nie udało się usunąć {0}: {1}</value>
+  </data>
+  <data name="Summary_Installed" xml:space="preserve">
+    <value>zaktualizowano: {0}</value>
+  </data>
+  <data name="Summary_RebootRequired" xml:space="preserve">
+    <value>wymaga restartu: {0}</value>
+  </data>
+  <data name="Summary_KeptCurrent" xml:space="preserve">
+    <value>Obecny sterownik zostaje: {0}</value>
+  </data>
+  <data name="Summary_Failed" xml:space="preserve">
+    <value>nie zainstalowano: {0}</value>
+  </data>
+  <data name="Summary_Done" xml:space="preserve">
+    <value>Gotowe ({0})</value>
+  </data>
+  <data name="Summary_Stopped" xml:space="preserve">
+    <value>Zatrzymano ({0})</value>
+  </data>
+  <data name="Summary_NoRestorePoint" xml:space="preserve">
+    <value>Nic nie zainstalowano</value>
+  </data>
+  <data name="Summary_NoRestorePointWhy" xml:space="preserve">
+    <value>Nie udało się utworzyć punktu przywracania ({0}).</value>
+  </data>
+  <data name="Summary_RestartToFinish" xml:space="preserve">
+    <value>Uruchom ponownie Windows, aby dokończyć aktualizację.</value>
+  </data>
+  <data name="Restart_Title" xml:space="preserve">
+    <value>Ponowne uruchamianie Windows</value>
+  </data>
+  <data name="Restart_Countdown" xml:space="preserve">
+    <value>Windows uruchomi się ponownie za {0} s, aby dokończyć aktualizację sterowników. Zapisz pracę w innych aplikacjach.</value>
+  </data>
+  <data name="Restart_Now" xml:space="preserve">
+    <value>Uruchom ponownie teraz</value>
+  </data>
+  <data name="Error_LockHeld" xml:space="preserve">
+    <value>Trwa inna aktualizacja lub przywracanie DYDUŚ.</value>
+  </data>
+  <data name="Error_History" xml:space="preserve">
+    <value>Nie udało się odczytać historii aktualizacji, więc nic nie zainstalowano: {0}</value>
+  </data>
+  <data name="Error_Restart" xml:space="preserve">
+    <value>Nie udało się ponownie uruchomić Windows: {0}. Zrób to z menu Start.</value>
+  </data>
+  <data name="Result_Cancelled" xml:space="preserve">
+    <value>Anulowano, nie zainstalowano</value>
+  </data>
+  <data name="Result_NoRestorePoint" xml:space="preserve">
+    <value>Nie zainstalowano: brak punktu przywracania</value>
+  </data>
+  <data name="RestorePoint_Off" xml:space="preserve">
+    <value>Przywracanie systemu jest wyłączone.</value>
+  </data>
+  <data name="RestorePoint_OffByPolicy" xml:space="preserve">
+    <value>Przywracanie systemu jest wyłączone przez zasady.</value>
+  </data>
+  <data name="RestorePoint_None" xml:space="preserve">
+    <value>Nie utworzono punktu przywracania.</value>
+  </data>
+  <data name="Nav_Drivers.Content" xml:space="preserve">
+    <value>Sterowniki</value>
+  </data>
+  <data name="Nav_History.Content" xml:space="preserve">
+    <value>Historia</value>
+  </data>
+  <data name="History_Title.Text" xml:space="preserve">
+    <value>Historia</value>
+  </data>
+  <data name="History_Body.Text" xml:space="preserve">
+    <value>Każda zmiana sterownika wykonana przez DYDUŚ na tym komputerze. Dla najnowszej zmiany na urządzeniu możesz przywrócić poprzedni sterownik.</value>
+  </data>
+  <data name="History_Refresh.Content" xml:space="preserve">
+    <value>Odśwież</value>
+  </data>
+  <data name="History_Restore.Content" xml:space="preserve">
+    <value>Przywróć poprzedni sterownik</value>
+  </data>
+  <data name="History_Empty.Text" xml:space="preserve">
+    <value>Brak zmian sterowników.</value>
+  </data>
+  <data name="History_RunInProgress" xml:space="preserve">
+    <value>Trwa aktualizacja lub przywracanie. Odśwież historię, gdy się zakończy.</value>
+  </data>
+  <data name="History_LoadError" xml:space="preserve">
+    <value>Nie udało się odczytać historii: {0}</value>
+  </data>
+  <data name="Restore_Title" xml:space="preserve">
+    <value>Przywrócić poprzedni sterownik?</value>
+  </data>
+  <data name="Restore_Body" xml:space="preserve">
+    <value>{0} wróci ze sterownika {1} do {2}, czyli sterownika sprzed aktualizacji. Urządzenie może na chwilę przestać działać, gdy Windows go instaluje.</value>
+  </data>
+  <data name="Restore_Confirm" xml:space="preserve">
+    <value>Przywróć</value>
+  </data>
+  <data name="Restore_Checking" xml:space="preserve">
+    <value>Sprawdzanie zapisanego sterownika: {0}...</value>
+  </data>
+  <data name="Restore_Installing" xml:space="preserve">
+    <value>Instalowanie poprzedniego sterownika: {0}...</value>
+  </data>
+  <data name="Restore_NotRestored" xml:space="preserve">
+    <value>Nie przywrócono</value>
+  </data>
+  <data name="Restore_Done" xml:space="preserve">
+    <value>Przywrócono poprzedni sterownik</value>
+  </data>
+  <data name="Restore_Restart" xml:space="preserve">
+    <value>Uruchom ponownie Windows, aby dokończyć</value>
+  </data>
+  <data name="Restore_DoneBody" xml:space="preserve">
+    <value>{0} ma teraz sterownik {1}.</value>
+  </data>
+  <data name="Result_RolledBack" xml:space="preserve">
+    <value>Przywrócono poprzedni sterownik</value>
+  </data>
+  <data name="Result_RollbackFailed" xml:space="preserve">
+    <value>Przywracanie nie powiodło się</value>
+  </data>
+  <data name="Details_OldDriver" xml:space="preserve">
+    <value>Przed</value>
+  </data>
+  <data name="Details_NewDriver" xml:space="preserve">
+    <value>Po</value>
+  </data>
+  <data name="Details_Source" xml:space="preserve">
+    <value>Źródło</value>
+  </data>
+  <data name="Details_Backup" xml:space="preserve">
+    <value>Kopia zapasowa</value>
+  </data>
+  <data name="Details_NoBackup" xml:space="preserve">
+    <value>brak (sterownik wbudowany zostaje w Windows)</value>
+  </data>
+  <data name="Details_RestorePoint" xml:space="preserve">
+    <value>Punkt przywracania</value>
+  </data>
+  <data name="Details_None" xml:space="preserve">
+    <value>brak</value>
+  </data>
+  <data name="Details_Entry" xml:space="preserve">
+    <value>Wpis</value>
+  </data>
+  <data name="Section_Ignored" xml:space="preserve">
+    <value>Ignorowane</value>
+  </data>
+  <data name="Results_Ignored" xml:space="preserve">
+    <value>Ignorowane: {0}.</value>
+  </data>
+  <data name="Row_IgnoreDevice.Content" xml:space="preserve">
+    <value>Ignoruj to urządzenie</value>
+  </data>
+  <data name="Row_IgnoreVersion" xml:space="preserve">
+    <value>Ignoruj wersję {0}</value>
+  </data>
+  <data name="Row_StopIgnoring.Content" xml:space="preserve">
+    <value>Przestań ignorować</value>
+  </data>
+  <data name="Row_IgnoredDevice" xml:space="preserve">
+    <value>Ignorowane: żadnych aktualizacji dla tego urządzenia.</value>
+  </data>
+  <data name="Row_IgnoredVersion" xml:space="preserve">
+    <value>Ignorowana wersja {0}. Inna wersja znów się pokaże.</value>
+  </data>
+  <data name="Warning_Settings" xml:space="preserve">
+    <value>Nie udało się odczytać ustawień ({0}). DYDUŚ używa domyślnych, więc ignorowane aktualizacje znów są na liście i są zaznaczone.</value>
+  </data>
+  <data name="Error_SaveSettings" xml:space="preserve">
+    <value>Nie udało się zapisać ustawień: {0}</value>
+  </data>
+  <data name="Close_Title" xml:space="preserve">
+    <value>Trwa instalacja sterowników</value>
+  </data>
+  <data name="Close_Body" xml:space="preserve">
+    <value>"Zatrzymaj i zamknij" przerywa pobieranie, pozwala dokończyć instalację bieżącego sterownika i zamyka DYDUŚ. Pozostałe nie zostaną zainstalowane.</value>
+  </data>
+  <data name="Close_Stop" xml:space="preserve">
+    <value>Zatrzymaj i zamknij</value>
+  </data>
+  <data name="Close_KeepRunning" xml:space="preserve">
+    <value>Kontynuuj</value>
+  </data>
+  <data name="Restore_ClosingNote" xml:space="preserve">
+    <value>DYDUŚ zamknie się po zakończeniu.</value>
+  </data>
+  <data name="Settings_Title.Text" xml:space="preserve">
+    <value>Ustawienia</value>
+  </data>
+  <data name="Settings_LanguageHeader.Text" xml:space="preserve">
+    <value>Język</value>
+  </data>
+  <data name="Settings_LanguageWindows" xml:space="preserve">
+    <value>Język Windows ({0})</value>
+  </data>
+  <data name="Settings_LanguageEnglish.Content" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Settings_LanguagePolish.Content" xml:space="preserve">
+    <value>Polski</value>
+  </data>
+  <data name="Settings_LanguageRestart.Message" xml:space="preserve">
+    <value>Nowy język zacznie działać po ponownym uruchomieniu DYDUŚ.</value>
+  </data>
+  <data name="Settings_RestartApp.Content" xml:space="preserve">
+    <value>Uruchom DYDUŚ ponownie</value>
+  </data>
+  <data name="Error_RestartApp" xml:space="preserve">
+    <value>Nie udało się ponownie uruchomić DYDUŚ: {0}</value>
+  </data>
+  <data name="Settings_UpdatesHeader.Text" xml:space="preserve">
+    <value>Sterowniki kontrolerów dysków</value>
+  </data>
+  <data name="Settings_Storage.Header" xml:space="preserve">
+    <value>Zaznaczaj sterowniki kontrolerów dysków razem z innymi aktualizacjami</value>
+  </data>
+  <data name="Settings_StorageBody.Text" xml:space="preserve">
+    <value>Domyślnie wyłączone: zły sterownik kontrolera dysków może uniemożliwić uruchomienie Windows, więc zaznaczasz je pojedynczo. Po włączeniu są zaznaczane jak inne aktualizacje, także przez "dydus update" bez --device. Ostrzeżenie przed instalacją zostaje.</value>
+  </data>
+  <data name="Settings_IgnoredHeader.Text" xml:space="preserve">
+    <value>Ignorowane aktualizacje</value>
+  </data>
+  <data name="Settings_IgnoredBody.Text" xml:space="preserve">
+    <value>Urządzenie albo jedną jego wersję zignorujesz w szczegółach wiersza na liście wyników. Ignorowane aktualizacje nigdy nie są zaznaczane ani instalowane, także przez "dydus update", chyba że wskażesz urządzenie przez --device.</value>
+  </data>
+  <data name="Settings_IgnoredEmpty.Text" xml:space="preserve">
+    <value>Nic nie jest ignorowane.</value>
+  </data>
+  <data name="Settings_IgnoredRemove.Content" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="Settings_IgnoredAll" xml:space="preserve">
+    <value>Wszystkie aktualizacje tego urządzenia</value>
+  </data>
+  <data name="Settings_IgnoredVersion" xml:space="preserve">
+    <value>Wersja {0}</value>
+  </data>
+  <data name="Settings_Storage.OnContent" xml:space="preserve">
+    <value>Włączone</value>
+  </data>
+  <data name="Settings_Storage.OffContent" xml:space="preserve">
+    <value>Wyłączone</value>
+  </data>
+  <data name="Nav_Gpu.Content" xml:space="preserve">
+    <value>Karta graficzna</value>
+  </data>
+  <data name="Results_OpenGpuTab.Content" xml:space="preserve">
+    <value>Otwórz zakładkę Karta graficzna</value>
+  </data>
+  <data name="Gpu_StartTitle.Text" xml:space="preserve">
+    <value>Sterowniki karty graficznej</value>
+  </data>
+  <data name="Gpu_StartBody.Text" xml:space="preserve">
+    <value>DYDUŚ pyta NVIDIA i AMD o najnowszy sterownik dla Twojej karty graficznej, a dla kart Intel sprawdza Microsoft Update Catalog. Instaluje tylko sterownik ekranu (dla NVIDIA i AMD także sterownik audio HDMI karty), bez aplikacji producenta. "Skanuj mój komputer" w zakładce Sterowniki też to sprawdza.</value>
+  </data>
+  <data name="Gpu_CheckButton.Content" xml:space="preserve">
+    <value>Sprawdź sterowniki grafiki</value>
+  </data>
+  <data name="Gpu_Checking.Text" xml:space="preserve">
+    <value>Pytam producentów kart graficznych o najnowsze sterowniki...</value>
+  </data>
+  <data name="Gpu_Title.Text" xml:space="preserve">
+    <value>Karta graficzna</value>
+  </data>
+  <data name="Gpu_WhatIsInstalled.Text" xml:space="preserve">
+    <value>Instalowany jest tylko sterownik ekranu i sterownik audio HDMI karty, razem z komponentami pomocniczymi, które wnosi sam pakiet sterownika. Bez aplikacji producenta.</value>
+  </data>
+  <data name="Gpu_CheckAgain.Content" xml:space="preserve">
+    <value>Sprawdź ponownie</value>
+  </data>
+  <data name="Gpu_Laptop.Message" xml:space="preserve">
+    <value>To jest laptop. Jego producent może dostarczać własny sterownik grafiki i pakiet producenta karty nie zawsze jest dla niego aktualizacją. Jeśli wydanie okaże się niepasujące, DYDUŚ to pokaże i nie zaproponuje go ponownie. Sterownik producenta laptopa jest na jego stronie wsparcia.</value>
+  </data>
+  <data name="Gpu_TroubleHeader.Text" xml:space="preserve">
+    <value>Problemy ze sterownikiem karty graficznej?</value>
+  </data>
+  <data name="Gpu_TroubleBody.Text" xml:space="preserve">
+    <value>Gdy gry się zawieszają, ekran miga albo instalacja ciągle się nie udaje, często pomaga czysta ponowna instalacja sterownika. Display Driver Uninstaller (DDU) od Wagnardsoft całkowicie usuwa sterownik karty graficznej.</value>
+  </data>
+  <data name="Gpu_TroubleSteps.Text" xml:space="preserve">
+    <value>1. Pobierz DDU ze strony Wagnardsoft.&#10;2. Uruchom Windows w trybie awaryjnym (Wagnardsoft zaleca go dla DDU).&#10;3. W DDU wybierz producenta karty, usuń sterownik i uruchom ponownie.&#10;4. Otwórz DYDUŚ i zainstaluj sterownik w tej zakładce.</value>
+  </data>
+  <data name="Gpu_TroubleNote.Text" xml:space="preserve">
+    <value>DYDUŚ nie pobiera ani nie uruchamia DDU. Po czystym usunięciu karta ma podstawowy sterownik ekranu Windows, a ta zakładka proponuje instalację sterownika producenta.</value>
+  </data>
+  <data name="Gpu_Install.Content" xml:space="preserve">
+    <value>Zainstaluj</value>
+  </data>
+  <data name="Gpu_Channel.Header" xml:space="preserve">
+    <value>Kanał sterownika</value>
+  </data>
+  <data name="Gpu_ChannelGameReady" xml:space="preserve">
+    <value>Game Ready</value>
+  </data>
+  <data name="Gpu_ChannelStudio" xml:space="preserve">
+    <value>Studio</value>
+  </data>
+  <data name="Gpu_ChannelRecommended" xml:space="preserve">
+    <value>Zalecany (WHQL)</value>
+  </data>
+  <data name="Gpu_ChannelOptional" xml:space="preserve">
+    <value>Opcjonalny (wersja testowa)</value>
+  </data>
+  <data name="Gpu_ChannelWhql" xml:space="preserve">
+    <value>WHQL (Microsoft Update Catalog)</value>
+  </data>
+  <data name="Gpu_Driver" xml:space="preserve">
+    <value>Sterownik {0} ({1}), {2}</value>
+  </data>
+  <data name="Gpu_NoDriver" xml:space="preserve">
+    <value>Brak sterownika</value>
+  </data>
+  <data name="Gpu_SizeMb" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Gpu_SizeUnknown" xml:space="preserve">
+    <value>nieznany rozmiar</value>
+  </data>
+  <data name="Gpu_NotSupported" xml:space="preserve">
+    <value>DYDUŚ nie ma źródła sterowników dla producenta tej karty graficznej.</value>
+  </data>
+  <data name="Gpu_CheckFailed" xml:space="preserve">
+    <value>Nie udało się sprawdzić: {0}</value>
+  </data>
+  <data name="Gpu_NoOffer" xml:space="preserve">
+    <value>{0} nie oferuje dla tej karty sterownika z kanału {1}.</value>
+  </data>
+  <data name="Gpu_UpdateAvailable" xml:space="preserve">
+    <value>Dostępna aktualizacja: {0}, do pobrania {1}.</value>
+  </data>
+  <data name="Gpu_UpToDate" xml:space="preserve">
+    <value>Aktualny. Najnowszy sterownik z kanału {0}: {1}.</value>
+  </data>
+  <data name="Gpu_NoVendorDriver" xml:space="preserve">
+    <value>Nie proponowany: karta ma sterownik od {2}, nie od {0} (często sterownik producenta laptopa, którego DYDUŚ nie zastępuje). Najnowszy od {0}: {1}.</value>
+  </data>
+  <data name="Gpu_NotForThisCard" xml:space="preserve">
+    <value>Nie proponowany: próba z {0} pokazała, że {1} nie jest aktualizacją obecnego sterownika tej karty. Producenci laptopów często dostarczają własny sterownik, sprawdź ich stronę wsparcia.</value>
+  </data>
+  <data name="Gpu_Unknown" xml:space="preserve">
+    <value>Nie proponowany: zainstalowanej wersji nie da się porównać z {0}.</value>
+  </data>
+  <data name="Gpu_NoneFound" xml:space="preserve">
+    <value>Nie znaleziono karty graficznej NVIDIA, AMD ani Intel.</value>
+  </data>
+  <data name="Gpu_ConfirmTitle" xml:space="preserve">
+    <value>Zainstalować sterownik karty graficznej?</value>
+  </data>
+  <data name="Gpu_ConfirmWhat" xml:space="preserve">
+    <value>{0} ({1}) na {2}.&#10;Obecny sterownik {3}. Pobranie {4} z {5}.</value>
+  </data>
+  <data name="Gpu_ConfirmBody" xml:space="preserve">
+    <value>Instalowany jest tylko sterownik ekranu i sterownik audio HDMI karty, razem z komponentami pomocniczymi, które wnosi sam pakiet sterownika, ale bez aplikacji {0}. Najpierw powstaje punkt przywracania. Podczas instalacji ekran może na chwilę zgasnąć.</value>
+  </data>
+  <data name="Gpu_RunTitle" xml:space="preserve">
+    <value>Instalacja: {0}</value>
+  </data>
+  <data name="Gpu_Extracting" xml:space="preserve">
+    <value>Rozpakowuję i sprawdzam sterowniki...</value>
+  </data>
+  <data name="Gpu_PartSkipped" xml:space="preserve">
+    <value>{0} zostaje bez zmian: {1}</value>
+  </data>
+  <data name="Gpu_Installing" xml:space="preserve">
+    <value>Instaluję sterownik na {0}. To może potrwać kilka minut i nie da się już tego przerwać. Ekran może na chwilę zgasnąć.</value>
+  </data>
+  <data name="Gpu_RollbackNote" xml:space="preserve">
+    <value>Przywrócenie z zakładki Historia przywraca poprzednie sterowniki, ale nie komponenty pomocnicze, które wniósł pakiet.</value>
+  </data>
+  <data name="Gpu_CopyReleaseNotes.Content" xml:space="preserve">
+    <value>Kopiuj link do informacji o wydaniu</value>
+  </data>
+  <data name="Gpu_CopyIntelPage.Content" xml:space="preserve">
+    <value>Kopiuj link do strony sterowników Intela</value>
+  </data>
+  <data name="Gpu_IntelUpToDate" xml:space="preserve">
+    <value>Microsoft Update Catalog nie ma nic nowszego dla tej karty (najnowszy tam: {0}). Na stronie Intela może być nowszy sterownik, ale DYDUŚ go stamtąd nie pobiera.</value>
+  </data>
+  <data name="Gpu_IntelNoOffer" xml:space="preserve">
+    <value>Microsoft Update Catalog nie ma sterownika Intel dla tej karty. Może być na stronie Intela, ale DYDUŚ go stamtąd nie pobiera.</value>
+  </data>
+  <data name="Gpu_CopyLink.Content" xml:space="preserve">
+    <value>Kopiuj link</value>
+  </data>
+  <data name="Gpu_CopyFailed" xml:space="preserve">
+    <value>Nie udało się skopiować linku: {0}</value>
+  </data>
+  <data name="Gpu_RunFailed" xml:space="preserve">
+    <value>Instalacja przerwana z powodu błędu</value>
+  </data>
+  <data name="Gpu_NotInstalled" xml:space="preserve">
+    <value>Brak zainstalowanego sterownika {0} (karta nie ma sterownika albo ma podstawowy sterownik ekranu Windows, na przykład po DDU). Dostępny: {1}, do pobrania {2}.</value>
+  </data>
+  <data name="Gpu_CardSpecific" xml:space="preserve">
+    <value>Nie jest oferowany: obecny sterownik jest przygotowany dla tej konkretnej karty (często przez producenta laptopa), a {0} jest ogólny. Sprawdź stronę wsparcia producenta.</value>
+  </data>
+  <data name="Gpu_ConfirmBodyIntel" xml:space="preserve">
+    <value>Instalowany jest sterownik ekranu Intel z certyfikatem WHQL z Microsoft Update Catalog, razem z komponentami pomocniczymi, które wnosi sam pakiet sterownika. Instalator Intela nie jest uruchamiany. Najpierw powstaje punkt przywracania. Podczas instalacji ekran może na chwilę zgasnąć.</value>
+  </data>
+  <data name="Results_AcerPack" xml:space="preserve">
+    <value>Acer ma pakiet sterowników dla modelu {0} ({1}). Sprawdzenie pobiera cały pakiet, około 2 GB, i proponuje sterowniki z niego, które są nowsze od Twoich.</value>
+  </data>
+  <data name="Results_FromAcerPack" xml:space="preserve">
+    <value>Te wyniki pochodzą z pakietu sterowników Acera dla modelu {0} ({1}). Instalowane są z niego tylko sterowniki podpisane przez Microsoft (WHQL), a nic innego z pakietu nie jest uruchamiane.</value>
+  </data>
+  <data name="Results_CheckAcerPack.Content" xml:space="preserve">
+    <value>Sprawdź pakiet Acera</value>
+  </data>
+  <data name="Check_AcerStarting" xml:space="preserve">
+    <value>Pobieranie pakietu sterowników Acera...</value>
+  </data>
+  <data name="Check_AcerDownloading" xml:space="preserve">
+    <value>Pobieranie pakietu sterowników Acera: {0} z {1} MB</value>
+  </data>
+  <data name="Check_AcerReading" xml:space="preserve">
+    <value>Odczytywanie sterowników z pakietu Acera...</value>
+  </data>
+  <data name="Check_AcerUnpacking" xml:space="preserve">
+    <value>Rozpakowywanie nowszych sterowników...</value>
+  </data>
+  <data name="Error_AcerPack" xml:space="preserve">
+    <value>Nie można użyć pakietu sterowników Acera: {0}</value>
+  </data>
+</root>

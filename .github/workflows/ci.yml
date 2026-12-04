@@ -35,13 +35,13 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        run: dotnet restore DriverLift.slnx
+        run: dotnet restore Dydus.slnx
 
       - name: Build
-        run: dotnet build DriverLift.slnx --configuration Release --no-restore
+        run: dotnet build Dydus.slnx --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test --solution DriverLift.slnx --configuration Release --no-build
+        run: dotnet test --solution Dydus.slnx --configuration Release --no-build
 
       - name: Format check
-        run: dotnet format DriverLift.slnx --verify-no-changes --no-restore
+        run: dotnet format Dydus.slnx --verify-no-changes --no-restore

@@ -1,0 +1,245 @@
+using System.Runtime.InteropServices;
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.Win32.SafeHandles;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.Security.Cryptography;
+using Windows.Win32.Security.Cryptography.Catalog;
+using Windows.Win32.Security.WinTrust;
+
+namespace Dydus.Windows.Trust;
+
+/// <summary>Outcome of one WinVerifyTrust call.</summary>
+/// <param name="Status">0 when trusted, otherwise the HRESULT WinVerifyTrust returned (e.g. TRUST_E_NOSIGNATURE).</param>
+/// <param name="Chain">The primary signer's certificate chain as WinVerifyTrust built it, leaf first. Empty when not trusted.</param>
+public sealed record SignatureCheck(int Status, IReadOnlyList<X509Certificate2> Chain)
+{
+    public bool IsTrusted => Status == 0 && Chain.Count > 0;
+
+    public string Describe() => IsTrusted ? $"signed by {Chain[0].Subject}" : $"not trusted (0x{Status:X8})";
+}
+
+/// <summary>
+/// Authenticode checks through WinVerifyTrust: a signed file (CAB, catalog), and a file that a catalog vouches for
+/// by its hash. No UI, revocation checked on the whole chain except the root. Whether the signer is the one we
+/// expect is a separate step (<see cref="ExpectedSigner"/>), done on the chain returned here.
+/// </summary>
+public static unsafe class SignatureVerifier
+{
+    /// <summary>Verifies the embedded signature of <paramref name="path"/> (CAB, .cat, PE).</summary>
+    public static SignatureCheck VerifyFile(string path)
+    {
+        // WHY our own handle with FileShare.Read: nobody can change the file while it is being checked.
+        using var file = OpenRead(path);
+        fixed (char* pPath = Path.GetFullPath(path))
+        {
+            var fileInfo = new WINTRUST_FILE_INFO
+            {
+                cbStruct = (uint)sizeof(WINTRUST_FILE_INFO),
+                pcwszFilePath = pPath,
+                hFile = (HANDLE)file.DangerousGetHandle(),
+            };
+            var data = NewData(WINTRUST_DATA_UNION_CHOICE.WTD_CHOICE_FILE);
+            data.pFile = &fileInfo;
+            return Run(ref data);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that <paramref name="catalogPath"/> is validly signed and lists the hash of <paramref name="memberPath"/>.
+    /// WHY two hash algorithms: a catalog stores either SHA-256 or SHA-1 member hashes, and the lookup tag must use the
+    /// same one. The hash comes from CryptCATAdminCalcHashFromFileHandle2, the function Windows provides for exactly
+    /// this lookup.
+    /// </summary>
+    public static SignatureCheck VerifyCatalogMember(string catalogPath, string memberPath)
+    {
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10))
+        {
+            throw new PlatformNotSupportedException("Catalog checks need Windows 10 or later.");
+        }
+
+        string catalog = Path.GetFullPath(catalogPath);
+        int status = unchecked((int)0x800B0100); // TRUST_E_NOSIGNATURE until a member is found.
+        foreach (string algorithm in (string[])["SHA256", "SHA1"])
+        {
+            using var member = OpenRead(memberPath);
+            if (!TryCatalogHash(algorithm, member, out nint catAdmin, out byte[] hash))
+            {
+                continue;
+            }
+
+            try
+            {
+                string tag = Convert.ToHexString(hash);
+                if (!CatalogHasMember(catalog, tag))
+                {
+                    continue;
+                }
+
+                fixed (char* pCatalog = catalog)
+                fixed (char* pTag = tag)
+                fixed (char* pMember = Path.GetFullPath(memberPath))
+                fixed (byte* pHash = hash)
+                {
+                    var info = new WINTRUST_CATALOG_INFO
+                    {
+                        cbStruct = (uint)sizeof(WINTRUST_CATALOG_INFO),
+                        pcwszCatalogFilePath = pCatalog,
+                        pcwszMemberTag = pTag,
+                        pcwszMemberFilePath = pMember,
+                        hMemberFile = (HANDLE)member.DangerousGetHandle(),
+                        pbCalculatedFileHash = pHash,
+                        cbCalculatedFileHash = (uint)hash.Length,
+                        hCatAdmin = catAdmin,
+                    };
+                    var data = NewData(WINTRUST_DATA_UNION_CHOICE.WTD_CHOICE_CATALOG);
+                    data.pCatalog = &info;
+                    return Run(ref data);
+                }
+            }
+            finally
+            {
+                PInvoke.CryptCATAdminReleaseContext(catAdmin, 0);
+            }
+        }
+
+        return new SignatureCheck(status, []);
+    }
+
+    private static WINTRUST_DATA NewData(WINTRUST_DATA_UNION_CHOICE choice) => new()
+    {
+        cbStruct = (uint)sizeof(WINTRUST_DATA),
+        dwUIChoice = WINTRUST_DATA_UICHOICE.WTD_UI_NONE,
+        fdwRevocationChecks = WINTRUST_DATA_REVOCATION_CHECKS.WTD_REVOKE_WHOLECHAIN,
+        dwUnionChoice = choice,
+        dwStateAction = WINTRUST_DATA_STATE_ACTION.WTD_STATEACTION_VERIFY,
+        dwProvFlags = WINTRUST_DATA_PROVIDER_FLAGS.WTD_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT | WINTRUST_DATA_PROVIDER_FLAGS.WTD_DISABLE_MD2_MD4,
+        dwUIContext = WINTRUST_DATA_UICONTEXT.WTD_UICONTEXT_INSTALL,
+    };
+
+    /// <summary>Runs the verify action, reads the signer chain while the state is open, then always closes it.</summary>
+    private static SignatureCheck Run(ref WINTRUST_DATA data)
+    {
+        Guid action = PInvoke.WINTRUST_ACTION_GENERIC_VERIFY_V2;
+        try
+        {
+            fixed (WINTRUST_DATA* pData = &data)
+            {
+                // WHY "== 0": the docs say no value other than zero means success.
+                int status = PInvoke.WinVerifyTrust(HWND.Null, &action, pData);
+                return status == 0 ? new SignatureCheck(0, ReadChain(data.hWVTStateData)) : new SignatureCheck(status, []);
+            }
+        }
+        finally
+        {
+            data.dwStateAction = WINTRUST_DATA_STATE_ACTION.WTD_STATEACTION_CLOSE;
+            fixed (WINTRUST_DATA* pData = &data)
+            {
+                _ = PInvoke.WinVerifyTrust(HWND.Null, &action, pData);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The primary signer's chain from the verify state. The certificates are copied (X509Certificate2 duplicates the
+    /// context), because the state and everything it points to is freed by the close action.
+    /// </summary>
+    private static List<X509Certificate2> ReadChain(HANDLE state)
+    {
+        var provData = WTHelperProvDataFromStateData(state);
+        if (provData is null)
+        {
+            return [];
+        }
+
+        var signer = WTHelperGetProvSignerFromChain(provData, 0, false, 0);
+        if (signer is null || signer->pasCertChain is null)
+        {
+            return [];
+        }
+
+        var chain = new List<X509Certificate2>((int)signer->csCertChain);
+        for (uint i = 0; i < signer->csCertChain; i++)
+        {
+            var cert = signer->pasCertChain[i].pCert;
+            if (cert != null)
+            {
+                chain.Add(new X509Certificate2((nint)cert));
+            }
+        }
+
+        return chain;
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows10.0")]
+    private static bool TryCatalogHash(string algorithm, SafeFileHandle file, out nint catAdmin, out byte[] hash)
+    {
+        hash = [];
+        Guid subsystem = PInvoke.DRIVER_ACTION_VERIFY;
+        nint admin = 0;
+        bool acquired;
+        fixed (char* pAlgorithm = algorithm)
+        {
+            acquired = PInvoke.CryptCATAdminAcquireContext2(&admin, &subsystem, pAlgorithm, null, 0);
+        }
+
+        catAdmin = admin;
+        if (!acquired)
+        {
+            return false;
+        }
+
+        uint size = 0;
+        _ = PInvoke.CryptCATAdminCalcHashFromFileHandle2(catAdmin, file, ref size, default);
+        if (size is 0 or > 64)
+        {
+            PInvoke.CryptCATAdminReleaseContext(catAdmin, 0);
+            return false;
+        }
+
+        hash = new byte[size];
+        if (!PInvoke.CryptCATAdminCalcHashFromFileHandle2(catAdmin, file, ref size, hash) || size != hash.Length)
+        {
+            PInvoke.CryptCATAdminReleaseContext(catAdmin, 0);
+            return false;
+        }
+
+        return true;
+    }
+
+    private static bool CatalogHasMember(string catalog, string tag)
+    {
+        fixed (char* pCatalog = catalog)
+        fixed (char* pTag = tag)
+        {
+            var handle = PInvoke.CryptCATOpen(pCatalog, 0, 0, CRYPTCAT_VERSION.CRYPTCAT_VERSION_1, 0);
+            if (handle.IsNull || (nint)handle.Value == -1)
+            {
+                return false;
+            }
+
+            try
+            {
+                // The returned pointer belongs to the catalog handle and must not be freed.
+                return PInvoke.CryptCATGetMemberInfo(handle, pTag) is not null;
+            }
+            finally
+            {
+                PInvoke.CryptCATClose(handle);
+            }
+        }
+    }
+
+    private static SafeFileHandle OpenRead(string path) =>
+        File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+    // WHY hand-written: the generated overloads marshal CRYPT_PROVIDER_DATA as a managed struct, but the pointer
+    // from the state handle must be passed through unchanged. Signatures per wintrust.h.
+    [DllImport("wintrust.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern void* WTHelperProvDataFromStateData(HANDLE hStateData);
+
+    [DllImport("wintrust.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern CRYPT_PROVIDER_SGNR* WTHelperGetProvSignerFromChain(void* pProvData, uint idxSigner, BOOL fCounterSigner, uint idxCounterSigner);
+}

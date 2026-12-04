@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bodyG" x1="48.89164944001347" y1="48.89164944001347" x2="175.4650103359919" y2="207.10835055998655" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#565E66"/><stop offset="1" stop-color="#23272C"/>
+    </linearGradient>
+    <linearGradient id="pinG" x1="48.89164944001347" y1="48.89164944001347" x2="207.10835055998655" y2="207.10835055998655" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B9C1C8"/><stop offset="1" stop-color="#7D868F"/>
+    </linearGradient>
+    <linearGradient id="symG" x1="0" y1="79.10835055998655" x2="0" y2="176.89164944001345" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7CCBFF"/><stop offset="1" stop-color="#1F7FE0"/>
+    </linearGradient>
+    <linearGradient id="hiG" x1="0" y1="48.89164944001347" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.20"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <g filter="url(#sh)">
+    <g fill="url(#pinG)">
+    <rect x="77.13" y="30.22" width="22.64" height="48.89" rx="9.43"/>
+    <rect x="77.13" y="176.89" width="22.64" height="48.89" rx="9.43"/>
+    <rect x="30.22" y="77.13" width="48.89" height="22.64" rx="9.43"/>
+    <rect x="176.89" y="77.13" width="48.89" height="22.64" rx="9.43"/>
+    <rect x="116.68" y="30.22" width="22.64" height="48.89" rx="9.43"/>
+    <rect x="116.68" y="176.89" width="22.64" height="48.89" rx="9.43"/>
+    <rect x="30.22" y="116.68" width="48.89" height="22.64" rx="9.43"/>
+    <rect x="176.89" y="116.68" width="48.89" height="22.64" rx="9.43"/>
+    <rect x="156.23" y="30.22" width="22.64" height="48.89" rx="9.43"/>
+    <rect x="156.23" y="176.89" width="22.64" height="48.89" rx="9.43"/>
+    <rect x="30.22" y="156.23" width="48.89" height="22.64" rx="9.43"/>
+    <rect x="176.89" y="156.23" width="48.89" height="22.64" rx="9.43"/>
+    </g>
+    <rect x="48.89" y="48.89" width="158.22" height="158.22" rx="30.22" fill="url(#bodyG)"/>
+    <rect x="48.89" y="48.89" width="158.22" height="158.22" rx="30.22" fill="url(#hiG)"/>
+    <rect x="49.89" y="49.89" width="156.22" height="156.22" rx="29.22" fill="none" stroke="#fff" stroke-opacity="0.14" stroke-width="2"/>
+    <path d="M110.20,81.11 H145.80 V106.34 H172.00 L128.00,147.17 L84.00,106.34 H110.20 Z" fill="url(#symG)" stroke="url(#symG)" stroke-width="6.11" stroke-linejoin="round"/><rect x="84.00" y="157.93" width="88.00" height="20.97" rx="10.48" fill="url(#symG)"/>
+  </g>
+</svg>

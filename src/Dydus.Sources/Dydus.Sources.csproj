@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- IDriverSource plugins (Windows Update Agent, Microsoft Update Catalog, vendors, OEMs). Windows-only because of the WUA source. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- CsWin32 generates unsafe interop code (Windows Update Agent COM interfaces). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dydus.Sources.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dydus.Core\Dydus.Core.csproj" />
+  </ItemGroup>
+
+</Project>

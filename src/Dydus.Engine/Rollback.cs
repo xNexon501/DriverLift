@@ -1,0 +1,235 @@
+using Dydus.Core.DriverPackages;
+using Dydus.Core.Drivers;
+using Dydus.Core.History;
+using Dydus.Core.Inf;
+using Dydus.Windows;
+using Dydus.Windows.Trust;
+
+namespace Dydus.Engine;
+
+/// <summary>A checked rollback, ready to install after the user confirms.</summary>
+public sealed record RollbackPlan(HistoryEntry Entry, string InfPath, DriverVersion OldVersion);
+
+/// <param name="InvalidRequest">The entry doesn't exist or can't be rolled back (as opposed to a backup that failed a check).</param>
+public sealed record RollbackProblem(string Message, bool InvalidRequest);
+
+public sealed record RollbackOutcome(HistoryEntry Entry, bool RebootRequired)
+{
+    public bool Succeeded => Entry.Result == InstallResult.RolledBack;
+}
+
+/// <summary>
+/// Puts back the driver an update replaced, on that one device only. The only place an older version is installed
+/// on purpose. Needs an elevated process and the <see cref="RunLock"/> held by the caller.
+/// </summary>
+public static class Rollback
+{
+    /// <summary>Start of <see cref="HistoryEntry.Source"/> in an entry a rollback wrote; the rolled-back entry's ID follows.</summary>
+    public const string SourcePrefix = "rollback of ";
+
+    /// <summary>
+    /// Which entries can be rolled back: ones that installed a driver over an older one, and only the newest driver
+    /// change on that device. WHY newest only: rolling back an older entry would skip every later update on the
+    /// device (v1 -> v2 -> v3, rolling back the first puts v1 back). An entry already rolled back has a newer change.
+    /// </summary>
+    public static bool CanRollBack(InstallHistory history, HistoryEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(history);
+        ArgumentNullException.ThrowIfNull(entry);
+        return ReplacedOlderDriver(entry) && NewerChange(history, entry) is null;
+    }
+
+    /// <summary>The first entry after <paramref name="entry"/> that changed the driver on the same device, or null.</summary>
+    public static HistoryEntry? NewerChange(InstallHistory history, HistoryEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(history);
+        ArgumentNullException.ThrowIfNull(entry);
+        bool after = false;
+        foreach (var e in history.Entries)
+        {
+            if (after
+                && string.Equals(e.DeviceInstanceId, entry.DeviceInstanceId, StringComparison.OrdinalIgnoreCase)
+                && e.Result is InstallResult.Installed or InstallResult.RebootRequired or InstallResult.RolledBack)
+            {
+                return e;
+            }
+
+            after |= e.Id == entry.Id;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Why the device as it is now doesn't allow rolling back <paramref name="entry"/>, or null when it runs the
+    /// entry's new driver. WHY: the driver may have changed outside DYDUŚ (Windows Update, a vendor installer);
+    /// putting the old one back would then replace a driver the history knows nothing about.
+    /// </summary>
+    public static RollbackProblem? DeviceStateProblem(HistoryEntry entry, bool present, string? currentVersion)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        if (!present)
+        {
+            return new RollbackProblem("the device is not present.", false);
+        }
+
+        var current = DriverVersion.ParseOrNull(currentVersion);
+        if (current is not null && current == DriverVersion.ParseOrNull(entry.New.Version))
+        {
+            return null;
+        }
+
+        if (entry.Result == InstallResult.RebootRequired && current is not null && current == DriverVersion.ParseOrNull(entry.Old.Version))
+        {
+            return new RollbackProblem("this update is not active yet. Restart Windows first.", true);
+        }
+
+        // WHY: a GPU vendor package whose driver only becomes active after a restart is recorded without a new
+        // version, since Windows' 4-part version of the new driver is not known before the restart. After the restart
+        // any driver newer than the one replaced is taken as this update's.
+        if (entry.Result == InstallResult.RebootRequired
+            && entry.New.Version is null
+            && current is not null
+            && DriverVersion.ParseOrNull(entry.Old.Version) is { } replaced
+            && current > replaced)
+        {
+            return null;
+        }
+
+        return new RollbackProblem($"the device now runs driver {currentVersion ?? "(none)"}, not {entry.New.Version ?? "a newer driver"} from this update. It was changed outside DYDUŚ.", true);
+    }
+
+    private static bool ReplacedOlderDriver(HistoryEntry entry) =>
+        entry is { Result: InstallResult.Installed or InstallResult.RebootRequired, Old.InfName: not null }
+        && DriverVersion.ParseOrNull(entry.Old.Version) is not null;
+
+    public static RollbackPlan? Prepare(InstallHistory history, string id, out RollbackProblem? problem)
+    {
+        ArgumentNullException.ThrowIfNull(history);
+        problem = null;
+        var entry = history.Entries.FirstOrDefault(e => e.Id == id);
+        if (entry is not { Result: InstallResult.Installed or InstallResult.RebootRequired })
+        {
+            problem = new RollbackProblem(entry is null ? $"no history entry '{id}'." : $"entry '{id}' did not install anything ({entry.Result}).", true);
+            return null;
+        }
+
+        if (DriverVersion.ParseOrNull(entry.Old.Version) is not { } oldVersion || entry.Old.InfName is null)
+        {
+            problem = new RollbackProblem("the device had no driver before this update, so there is nothing to go back to.", true);
+            return null;
+        }
+
+        if (NewerChange(history, entry) is { } newer)
+        {
+            problem = new RollbackProblem($"entry '{newer.Id}' changed this device's driver later. Only the newest change can be rolled back.", true);
+            return null;
+        }
+
+        var device = DeviceScanner.Scan().FirstOrDefault(d => string.Equals(d.InstanceId, entry.DeviceInstanceId, StringComparison.OrdinalIgnoreCase));
+        if (DeviceStateProblem(entry, device is not null, device?.Driver?.Version) is { } state)
+        {
+            problem = state;
+            return null;
+        }
+
+        var platform = TargetPlatform.FromSystemInfo(SystemInfoReader.Read())!;
+        string? inf;
+        try
+        {
+            inf = entry.BackupFolder is { } folder ? FindBackupInf(folder, oldVersion) : DriverBackup.DriverStoreInf(entry.Old.InfName);
+        }
+        catch (Exception ex) when (ex is IOException or InfFormatException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
+        {
+            problem = new RollbackProblem($"the old driver can't be found: {ex.Message}", false);
+            return null;
+        }
+
+        if (inf is null)
+        {
+            problem = new RollbackProblem($"the backup of entry '{id}' has no INF with version {oldVersion}.", false);
+            return null;
+        }
+
+        // The backup is in an admin-only folder, but it is checked like any package: its catalog must be validly
+        // signed and cover the INF (the signer is whoever signed the old driver, often the vendor).
+        string? unsigned;
+        try
+        {
+            unsigned = Unsigned(inf, platform);
+        }
+        catch (Exception ex) when (ex is IOException or InfFormatException or UnauthorizedAccessException)
+        {
+            unsigned = ex.Message;
+        }
+
+        if (unsigned is not null)
+        {
+            problem = new RollbackProblem($"the old driver failed its signature check: {unsigned}", false);
+            return null;
+        }
+
+        return new RollbackPlan(entry, inf, oldVersion);
+    }
+
+    public static RollbackOutcome Run(RollbackPlan plan, HistoryFile history)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(history);
+        var entry = plan.Entry;
+        var attempt = DriverInstaller.InstallOnDevice(entry.DeviceInstanceId, plan.InfPath, plan.OldVersion);
+        var after = DeviceScanner.Scan().FirstOrDefault(d => string.Equals(d.InstanceId, entry.DeviceInstanceId, StringComparison.OrdinalIgnoreCase));
+        bool active = DriverVersion.ParseOrNull(after?.Driver?.Version) == plan.OldVersion;
+        var (result, message) = attempt.Outcome switch
+        {
+            InstallOutcome.Installed when active && !attempt.RebootRequired => (InstallResult.RolledBack, (string?)null),
+            InstallOutcome.Installed when attempt.RebootRequired => (InstallResult.RolledBack, "restart Windows to finish"),
+            InstallOutcome.Installed => (InstallResult.Failed, $"Windows reported success, but the device runs {after?.Driver?.Version ?? "no driver"}"),
+            InstallOutcome.NoDevice => (InstallResult.Failed, "the device is not present"),
+            InstallOutcome.NotBetter => (InstallResult.Failed, "Windows ranked the old driver as not better and kept the current one"),
+            _ => (InstallResult.Failed, attempt.Error ?? "Windows could not install the old driver"),
+        };
+
+        var rollback = entry with
+        {
+            Id = history.Current.NewId(DateTimeOffset.Now),
+            Time = DateTimeOffset.Now,
+            Old = entry.New,
+            New = entry.Old,
+            BackupFolder = null,
+            Source = SourcePrefix + entry.Id,
+            Result = result,
+            Message = message,
+            RestorePoint = null,
+        };
+        history.Add(rollback);
+        return new RollbackOutcome(rollback, attempt.RebootRequired);
+    }
+
+    /// <summary>The INF in the backup folder whose DriverVer is the old version (exactly one).</summary>
+    private static string? FindBackupInf(string folder, DriverVersion version)
+    {
+        if (DriverBackup.OpenEntry(folder) is not { } dir)
+        {
+            return null;
+        }
+
+        var matches = Directory.EnumerateFiles(dir.FullName, "*.inf")
+            .Where(f => DriverInf.Load(f).DriverVersion == version)
+            .ToList();
+        return matches.Count == 1 ? matches[0] : null;
+    }
+
+    private static string? Unsigned(string infPath, TargetPlatform platform)
+    {
+        var inf = PackageInf.Read(Path.GetFileName(infPath), DriverInf.Load(infPath), platform);
+        if (inf.CatalogFile is null)
+        {
+            return "the INF names no catalog file";
+        }
+
+        string catalog = Path.Combine(Path.GetDirectoryName(infPath)!, inf.CatalogFile);
+        var check = SignatureVerifier.VerifyCatalogMember(catalog, infPath);
+        return check.IsTrusted ? null : check.Describe();
+    }
+}
