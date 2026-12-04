@@ -1,0 +1,439 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ModelList>
+    <Model name="TravelMate B311-33" product="Tamtam_ADN">
+        <BIOS version="1.28" date="2026-09-01" md5="4f713342a32b01d5761cf986c74d17d6">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.28_A_A.zip?acerid=639238514347385298</BIOS>
+        <SCCM os="win11" version="22H2" date="2023-01-06" md5="ffb9eb268fdac56e926e6e312139acc3">https://global-download.acer.com/supportfiles/files/support/sccm/TMB311-33_TMB311R-33_TMB311RN-33_TMB514-31_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate B311-33-TCO" product="Tamtam_ADN">
+        <BIOS version="1.28" date="2026-09-01" md5="4f713342a32b01d5761cf986c74d17d6">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.28_A_A.zip?acerid=639238514347385298</BIOS>
+        <SCCM os="win11" version="22H2" date="2023-01-06" md5="ffb9eb268fdac56e926e6e312139acc3">https://global-download.acer.com/supportfiles/files/support/sccm/TMB311-33_TMB311R-33_TMB311RN-33_TMB514-31_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate B311R-33" product="Tamtam_ADN">
+        <BIOS version="1.28" date="2026-09-01" md5="4f713342a32b01d5761cf986c74d17d6">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.28_A_A.zip?acerid=639238514347385298</BIOS>
+        <SCCM os="win11" version="22H2" date="2023-01-06" md5="ffb9eb268fdac56e926e6e312139acc3">https://global-download.acer.com/supportfiles/files/support/sccm/TMB311-33_TMB311R-33_TMB311RN-33_TMB514-31_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate B311R-33-TCO" product="Tamtam_ADN">
+        <BIOS version="1.28" date="2026-09-01" md5="4f713342a32b01d5761cf986c74d17d6">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.28_A_A.zip?acerid=639238514347385298</BIOS>
+        <SCCM os="win11" version="22H2" date="2023-01-06" md5="ffb9eb268fdac56e926e6e312139acc3">https://global-download.acer.com/supportfiles/files/support/sccm/TMB311-33_TMB311R-33_TMB311RN-33_TMB514-31_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate B311RN-33" product="Tamtam_ADN">
+        <BIOS version="1.28" date="2026-09-01" md5="4f713342a32b01d5761cf986c74d17d6">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.28_A_A.zip?acerid=639238514347385298</BIOS>
+        <SCCM os="win11" version="22H2" date="2023-01-06" md5="ffb9eb268fdac56e926e6e312139acc3">https://global-download.acer.com/supportfiles/files/support/sccm/TMB311-33_TMB311R-33_TMB311RN-33_TMB514-31_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate B311RN-33-TCO" product="Tamtam_ADN">
+        <BIOS version="1.28" date="2026-09-01" md5="4f713342a32b01d5761cf986c74d17d6">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.28_A_A.zip?acerid=639238514347385298</BIOS>
+        <SCCM os="win11" version="22H2" date="2023-01-06" md5="ffb9eb268fdac56e926e6e312139acc3">https://global-download.acer.com/supportfiles/files/support/sccm/TMB311-33_TMB311R-33_TMB311RN-33_TMB514-31_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate B312R-31" product="Celesta_TKN">
+        <BIOS version="1.17" date="2026-05-06" md5="2536bcede8a56734f4e4f540a99b4756">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.17_A_A.zip?acerid=639136363670522319</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-03-11" md5="1bd62521e6f030e353412f50cfb360a1">https://global-download.acer.com/supportfiles/files/support/sccm/ChimesCelesta_TKN_Win11_25H2.cab</SCCM>
+    </Model>
+    <Model name="TravelMate B312R-31-TCO" product="Celesta_TKN">
+        <BIOS version="1.17" date="2026-05-06" md5="2536bcede8a56734f4e4f540a99b4756">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.17_A_A.zip?acerid=639136363670522319</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-03-11" md5="1bd62521e6f030e353412f50cfb360a1">https://global-download.acer.com/supportfiles/files/support/sccm/ChimesCelesta_TKN_Win11_25H2.cab</SCCM>
+    </Model>
+    <Model name="TravelMate B312RN-31" product="Celesta_TKN">
+        <BIOS version="1.17" date="2026-05-06" md5="2536bcede8a56734f4e4f540a99b4756">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.17_A_A.zip?acerid=639136363670522319</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-03-11" md5="1bd62521e6f030e353412f50cfb360a1">https://global-download.acer.com/supportfiles/files/support/sccm/ChimesCelesta_TKN_Win11_25H2.cab</SCCM>
+    </Model>
+    <Model name="TravelMate B312RN-31-TCO" product="Celesta_TKN">
+        <BIOS version="1.17" date="2026-05-06" md5="2536bcede8a56734f4e4f540a99b4756">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.17_A_A.zip?acerid=639136363670522319</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-03-11" md5="1bd62521e6f030e353412f50cfb360a1">https://global-download.acer.com/supportfiles/files/support/sccm/ChimesCelesta_TKN_Win11_25H2.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-55" product="Mandolin_PTW">
+        <BIOS version="1.02" date="2026-07-28" md5="88d9031246dc18cb00e7e47c4c219c69">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.02_A_A.zip?acerid=639208189006702531</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-07-28" md5="1bd62521e6f030e353412f50cfb360a1">https://global-download.acer.com/supportfiles/files/support/sccm/mandolinv1_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-55T" product="Mandolin_PTW">
+        <BIOS version="1.02" date="2026-07-28" md5="88d9031246dc18cb00e7e47c4c219c69">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.02_A_A.zip?acerid=639208189006702531</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-07-28" md5="1bd62521e6f030e353412f50cfb360a1">https://global-download.acer.com/supportfiles/files/support/sccm/mandolinv1_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-55-TCO" product="Mandolin_PTW">
+        <BIOS version="1.02" date="2026-07-28" md5="88d9031246dc18cb00e7e47c4c219c69">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.02_A_A.zip?acerid=639208189006702531</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-07-28" md5="1bd62521e6f030e353412f50cfb360a1">https://global-download.acer.com/supportfiles/files/support/sccm/mandolinv1_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-55T-TCO" product="Mandolin_PTW">
+        <BIOS version="1.02" date="2026-07-28" md5="88d9031246dc18cb00e7e47c4c219c69">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.02_A_A.zip?acerid=639208189006702531</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-07-28" md5="1bd62521e6f030e353412f50cfb360a1">https://global-download.acer.com/supportfiles/files/support/sccm/mandolinv1_Windows11_All.cab</SCCM>
+    </Model>
+     <Model name="TravelMate P614-74" product="Mandolin_PTW">
+        <BIOS version="1.02" date="2026-07-28" md5="88d9031246dc18cb00e7e47c4c219c69">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.02_A_A.zip?acerid=639208189006702531</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-07-28" md5="1bd62521e6f030e353412f50cfb360a1">https://global-download.acer.com/supportfiles/files/support/sccm/mandolinv1_Windows11_All.cab</SCCM>
+    </Model>
+     <Model name="TravelMate P614-74T" product="Mandolin_PTW">
+        <BIOS version="1.02" date="2026-07-28" md5="88d9031246dc18cb00e7e47c4c219c69">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.02_A_A.zip?acerid=639208189006702531</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-07-28" md5="1bd62521e6f030e353412f50cfb360a1">https://global-download.acer.com/supportfiles/files/support/sccm/mandolinv1_Windows11_All.cab</SCCM>
+    </Model>
+     <Model name="TravelMate P614-74-TCO" product="Mandolin_PTW">
+        <BIOS version="1.02" date="2026-07-28" md5="88d9031246dc18cb00e7e47c4c219c69">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.02_A_A.zip?acerid=639208189006702531</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-07-28" md5="1bd62521e6f030e353412f50cfb360a1">https://global-download.acer.com/supportfiles/files/support/sccm/mandolinv1_Windows11_All.cab</SCCM>
+    </Model>
+     <Model name="TravelMate P614-74T-TCO" product="Mandolin_PTW">
+        <BIOS version="1.02" date="2026-07-28" md5="88d9031246dc18cb00e7e47c4c219c69">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.02_A_A.zip?acerid=639208189006702531</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-07-28" md5="1bd62521e6f030e353412f50cfb360a1">https://global-download.acer.com/supportfiles/files/support/sccm/mandolinv1_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-55" product="Vibraphone_RTU">
+        <BIOS version="1.6" date="2026-02-05" md5="230580f56e3b6f2dee6443886158385aaa3ffc93">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.60_A_A.zip?acerid=639202133533364234</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-02-05" md5="63d5559c5c914f17257fd2aec299082d5650ef5b">https://global-download.acer.com/supportfiles/files/support/sccm/Z8W_25H2_260203_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate X214T-52" product="Ganza14_WK">
+        <SCCM os="win11" version="25H2" date="2026-08-10" md5="Elb7710ea6bb7526f8d92c2e97e6d3460ab4c6e3">https://global-download.acer.com/supportfiles/files/support/sccm/Ganza14_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate X214T-52TCO" product="Ganza14_WK">
+        <SCCM os="win11" version="25H2" date="2026-08-10" md5="Elb7710ea6bb7526f8d92c2e97e6d3460ab4c6e3">https://global-download.acer.com/supportfiles/files/support/sccm/Ganza14_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate X215T-52" product="Ganza15_WK">
+        <SCCM os="win11" version="25H2" date="2026-08-10" md5="402e8ad61e324374f418bf2c9113dc4c">https://global-download.acer.com/supportfiles/files/support/sccm/Ganza15_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate X215T-52TCO" product="Ganza15_WK">
+        <SCCM os="win11" version="25H2" date="2026-08-10" md5="402e8ad61e324374f418bf2c9113dc4c">https://global-download.acer.com/supportfiles/files/support/sccm/Ganza15_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-56" product="Mandola_PTB">
+        <BIOS version="1.05" date="2026-04-10" md5="92f8e7f8fbb1d2837735c40220044b30">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639178000635931391</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-28" md5="71d926701faa31cc6bc621137cca4449">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PB_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-56-TCO" product="Mandola_PTB">
+        <BIOS version="1.05" date="2026-04-10" md5="92f8e7f8fbb1d2837735c40220044b30">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639178000635931391</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-28" md5="71d926701faa31cc6bc621137cca4449">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PB_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-76" product="Mandola_PTB">
+        <BIOS version="1.05" date="2026-04-10" md5="92f8e7f8fbb1d2837735c40220044b30">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639178000635931391</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-28" md5="71d926701faa31cc6bc621137cca4449">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PB_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-76-TCO" product="Mandola_PTB">
+        <BIOS version="1.05" date="2026-04-10" md5="92f8e7f8fbb1d2837735c40220044b30">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639178000635931391</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-28" md5="71d926701faa31cc6bc621137cca4449">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PB_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-57" product="Bell_PTZ">
+        <BIOS version="1.05" date="2026-05-28" md5="821b8d227a2f006039d1ee66260bb48a">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639155523156947352</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-30" md5="3d07d0b11b4aa8f3b3e98979e871e4c6">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PAC_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-57-TCO" product="Bell_PTZ">
+        <BIOS version="1.05" date="2026-05-28" md5="821b8d227a2f006039d1ee66260bb48a">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639155523156947352</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-30" md5="3d07d0b11b4aa8f3b3e98979e871e4c6">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PAC_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-77" product="Bell_PTZ">
+        <BIOS version="1.05" date="2026-05-28" md5="821b8d227a2f006039d1ee66260bb48a">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639155523156947352</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-30" md5="3d07d0b11b4aa8f3b3e98979e871e4c6">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PAC_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-77-TCO" product="Bell_PTZ">
+        <BIOS version="1.05" date="2026-05-28" md5="821b8d227a2f006039d1ee66260bb48a">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639155523156947352</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-30" md5="3d07d0b11b4aa8f3b3e98979e871e4c6">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PAC_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P216-52" product="Dbass_PTZ">
+        <BIOS version="1.05" date="2026-05-28" md5="821b8d227a2f006039d1ee66260bb48a">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639155523156947352</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-30" md5="3d07d0b11b4aa8f3b3e98979e871e4c6">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PAC_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P216-52-TCO" product="Dbass_PTZ">
+        <BIOS version="1.05" date="2026-05-28" md5="821b8d227a2f006039d1ee66260bb48a">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639155523156947352</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-30" md5="3d07d0b11b4aa8f3b3e98979e871e4c6">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PAC_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P216-72" product="Dbass_PTZ">
+        <BIOS version="1.05" date="2026-05-28" md5="821b8d227a2f006039d1ee66260bb48a">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639155523156947352</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-30" md5="3d07d0b11b4aa8f3b3e98979e871e4c6">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PAC_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P216-72-TCO" product="Dbass_PTZ">
+        <BIOS version="1.05" date="2026-05-28" md5="821b8d227a2f006039d1ee66260bb48a">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639155523156947352</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-30" md5="3d07d0b11b4aa8f3b3e98979e871e4c6">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PAC_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414-56" product="Bell_PTB">
+        <BIOS version="1.05" date="2026-05-28" md5="821b8d227a2f006039d1ee66260bb48a">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639155523156947352</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-30" md5="3d07d0b11b4aa8f3b3e98979e871e4c6">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PAC_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414-56-TCO" product="Bell_PTB">
+        <BIOS version="1.05" date="2026-05-28" md5="821b8d227a2f006039d1ee66260bb48a">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639155523156947352</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-30" md5="3d07d0b11b4aa8f3b3e98979e871e4c6">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PAC_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414-76" product="Bell_PTB">
+        <BIOS version="1.05" date="2026-05-28" md5="821b8d227a2f006039d1ee66260bb48a">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639155523156947352</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-30" md5="3d07d0b11b4aa8f3b3e98979e871e4c6">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PAC_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414-76-TCO" product="Bell_PTB">
+        <BIOS version="1.05" date="2026-05-28" md5="821b8d227a2f006039d1ee66260bb48a">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.05_A_A.zip?acerid=639155523156947352</BIOS>
+        <BIOS version="1.08" date="2026-08-27" md5="c7cfbd2c65c17a675a43305026add41e">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=639232229153358678</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-04-30" md5="3d07d0b11b4aa8f3b3e98979e871e4c6">https://global-download.acer.com/supportfiles/files/support/sccm/Z9PAC_25H2_260415_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate X414-51" product="Lute_LNV">
+        <BIOS version="1.11" date="2025-12-16" md5="F898C1D15154B5AA0920514B43CEBF58">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.11_A_A.zip?acerid=639014708704561026</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-01-23" md5="4F0F0FD65623BDA61F1C3F334C580DE3">https://global-download.acer.com/supportfiles/files/support/sccm/ZPT_25H2_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate X414T-51" product="Lute_LNV">
+        <BIOS version="1.11" date="2025-12-16" md5="F898C1D15154B5AA0920514B43CEBF58">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.11_A_A.zip?acerid=639014708704561026</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-01-23" md5="4F0F0FD65623BDA61F1C3F334C580DE3">https://global-download.acer.com/supportfiles/files/support/sccm/ZPT_25H2_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate X414-51-TCO" product="Lute_LNV">
+        <BIOS version="1.11" date="2025-12-16" md5="F898C1D15154B5AA0920514B43CEBF58">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.11_A_A.zip?acerid=639014708704561026</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-01-23" md5="4F0F0FD65623BDA61F1C3F334C580DE3">https://global-download.acer.com/supportfiles/files/support/sccm/ZPT_25H2_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate X414T-51-TCO" product="Lute_LNV">
+        <BIOS version="1.11" date="2025-12-16" md5="F898C1D15154B5AA0920514B43CEBF58">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.11_A_A.zip?acerid=639014708704561026</BIOS>
+        <SCCM os="win11" version="25H2" date="2026-01-23" md5="4F0F0FD65623BDA61F1C3F334C580DE3">https://global-download.acer.com/supportfiles/files/support/sccm/ZPT_25H2_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-43" product="VibraD5_RBU">
+        <BIOS version="1.19" date="2025-06-30" md5="881607ED5A5F10864A65A439B8332D94">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.19_A_A.zip?acerid=638868439616444440</BIOS>
+        <SCCM os="win11" version="24H2" date="2025-05-21" md5="54B143BE43EFD9714D3E028C7D40D845">https://global-download.acer.com/supportfiles/files/support/sccm/Z8M_Z8MA_Win11_24H2.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-43-TCO" product="VibraD5_RBU">
+        <BIOS version="1.19" date="2025-06-30" md5="881607ED5A5F10864A65A439B8332D94">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.19_A_A.zip?acerid=638868439616444440</BIOS>
+        <SCCM os="win11" version="24H2" date="2025-05-21" md5="54B143BE43EFD9714D3E028C7D40D845">https://global-download.acer.com/supportfiles/files/support/sccm/Z8M_Z8MA_Win11_24H2.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-73" product="Violin_MTH">
+        <BIOS version="1.09" date="2025-02-14" md5="22FB43C372E1DB71E099080C5177D974">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638751147769561478</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="9E6E269834835D9837F7B0F6E59C15E2">https://global-download.acer.com/supportfiles/files/support/sccm/TMP614-73_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-73-TCO" product="Violin_MTH">
+        <BIOS version="1.09" date="2025-02-14" md5="22FB43C372E1DB71E099080C5177D974">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638751147769561478</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="9E6E269834835D9837F7B0F6E59C15E2">https://global-download.acer.com/supportfiles/files/support/sccm/TMP614-73_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-73T" product="Violin_MTH">
+        <BIOS version="1.09" date="2025-02-14" md5="22FB43C372E1DB71E099080C5177D974">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638751147769561478</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="9E6E269834835D9837F7B0F6E59C15E2">https://global-download.acer.com/supportfiles/files/support/sccm/TMP614-73_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-73T-TCO" product="Violin_MTH">
+        <BIOS version="1.09" date="2025-02-14" md5="22FB43C372E1DB71E099080C5177D974">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638751147769561478</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="9E6E269834835D9837F7B0F6E59C15E2">https://global-download.acer.com/supportfiles/files/support/sccm/TMP614-73_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate Spin P414RN-54" product="Piccolo_MTU">
+        <BIOS version="1.08" date="2025-03-17" md5="A639B0ECD834F6B3FAD678F1A2158F45">https://global-download.acer.com/gdfiles/bios/bios/638777992069709701_BIOS_Acer_1.08_A_A.zip</BIOS>
+        <SCCM os="win11" version="23H2" date="2024-05-24" md5="2D5936D5B008AF2617CE5E258A38F0BB">https://global-download.acer.com/supportfiles/files/support/sccm/Z8Z_Z8ZA_Windows11_All.cab</SCCM>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="0404730C17F3050272E22BCB63ABC8A8">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414RN-54_TMP416-53_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate Spin P414RN-54-TCO" product="Piccolo_MTU">
+        <BIOS version="1.08" date="2025-03-17" md5="A639B0ECD834F6B3FAD678F1A2158F45">https://global-download.acer.com/gdfiles/bios/bios/638777992069709701_BIOS_Acer_1.08_A_A.zip</BIOS>
+        <SCCM os="win11" version="23H2" date="2024-05-24" md5="2D5936D5B008AF2617CE5E258A38F0BB">https://global-download.acer.com/supportfiles/files/support/sccm/Z8Z_Z8ZA_Windows11_All.cab</SCCM>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="0404730C17F3050272E22BCB63ABC8A8">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414RN-54_TMP416-53_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P416-53" product="Clarinet_MTU">
+        <BIOS version="1.08" date="2025-03-17" md5="A639B0ECD834F6B3FAD678F1A2158F45">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=638777999861871850</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="0404730C17F3050272E22BCB63ABC8A8">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414RN-54_TMP416-53_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P416-53-TCO" product="Clarinet_MTU">
+        <BIOS version="1.08" date="2025-03-17" md5="A639B0ECD834F6B3FAD678F1A2158F45">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=638777999861871850</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="0404730C17F3050272E22BCB63ABC8A8">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414RN-54_TMP416-53_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-42" product="Trumpet_RBU">
+        <BIOS version="1.04" date="2024-04-29" md5="84B4D966A7251CD708AA7651D9D3706B">https://global-download.acer.com/gdfiles/bios/bios/638499594884651947_bios_acer_1.04_a_a.zip</BIOS>
+        <SCCM os="win11" version="22H2" date="2024-04-24" md5="0193782FD04162AA95A0BAB638C244A4">https://global-download.acer.com/supportfiles/files/support/sccm/Z8RC_231017_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-42-TCO" product="Trumpet_RBU">
+        <BIOS version="1.04" date="2024-04-29" md5="84B4D966A7251CD708AA7651D9D3706B">https://global-download.acer.com/gdfiles/bios/bios/638499594884651947_bios_acer_1.04_a_a.zip</BIOS>
+        <SCCM os="win11" version="22H2" date="2024-04-24" md5="0193782FD04162AA95A0BAB638C244A4">https://global-download.acer.com/supportfiles/files/support/sccm/Z8RC_231017_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-53-T" product="Violin_RTU">
+        <BIOS version="1.13" date="2024-03-08" md5="98FFB55E82267EC3900FF282D4A98D2E">https://global-download.acer.com/gdfiles/bios/bios/638454728469594629_bios_acer_1.13_a_a.zip</BIOS>
+        <SCCM os="win11" version="22H2" date="2023-06-06" md5="D95347DD2C9C073F67871D653216CF22">https://global-download.acer.com/supportfiles/files/support/sccm/TMP614-53_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-54" product="Piccolo_MTU">
+        <BIOS version="1.08" date="2025-03-17" md5="A639B0ECD834F6B3FAD678F1A2158F45">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=638777992069709701</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="0404730C17F3050272E22BCB63ABC8A8">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414RN-54_TMP416-53_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-54-TCO" product="Piccolo_MTU">
+        <BIOS version="1.08" date="2025-03-17" md5="A639B0ECD834F6B3FAD678F1A2158F45">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=638777992069709701</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="0404730C17F3050272E22BCB63ABC8A8">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414RN-54_TMP416-53_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-54" product="Viola_LNV">
+        <BIOS version="1.08" date="2025-06-13" md5="79BC5506D98FDC7389F60FA6463EED7B">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=638854029532982855</BIOS>
+        <SCCM os="win11" version="24H2" date="2025-05-07" md5="957B1A62457094BB8926CC07AE6C7DFD">https://global-download.acer.com/supportfiles/files/support/sccm/Viola_LNV_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-54-TCO" product="Viola_LNV">
+        <BIOS version="1.08" date="2025-06-13" md5="79BC5506D98FDC7389F60FA6463EED7B">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=638854029532982855</BIOS>
+        <SCCM os="win11" version="24H2" date="2025-05-07" md5="957B1A62457094BB8926CC07AE6C7DFD">https://global-download.acer.com/supportfiles/files/support/sccm/Viola_LNV_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-54T" product="Viola_LNV">
+        <BIOS version="1.08" date="2025-06-13" md5="79BC5506D98FDC7389F60FA6463EED7B">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=638854029532982855</BIOS>
+        <SCCM os="win11" version="24H2" date="2025-05-07" md5="957B1A62457094BB8926CC07AE6C7DFD">https://global-download.acer.com/supportfiles/files/support/sccm/Viola_LNV_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P614-54T-TCO" product="Viola_LNV">
+        <BIOS version="1.08" date="2025-06-13" md5="79BC5506D98FDC7389F60FA6463EED7B">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.08_A_A.zip?acerid=638854029532982855</BIOS>
+        <SCCM os="win11" version="24H2" date="2025-05-07" md5="957B1A62457094BB8926CC07AE6C7DFD">https://global-download.acer.com/supportfiles/files/support/sccm/Viola_LNV_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P416-74-TCO" product="Saxophone_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="CD8B439D835AB3B33DA8938A7DDDE6A7">https://global-download.acer.com/supportfiles/files/support/sccm/TMP416-54_TMP416-74_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P416-74" product="Saxophone_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="CD8B439D835AB3B33DA8938A7DDDE6A7">https://global-download.acer.com/supportfiles/files/support/sccm/TMP416-54_TMP416-74_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P416-74T-TCO" product="Saxophone_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="CD8B439D835AB3B33DA8938A7DDDE6A7">https://global-download.acer.com/supportfiles/files/support/sccm/TMP416-54_TMP416-74_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P416-74T" product="Saxophone_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="CD8B439D835AB3B33DA8938A7DDDE6A7">https://global-download.acer.com/supportfiles/files/support/sccm/TMP416-54_TMP416-74_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P416-54-TCO" product="Saxophone_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="CD8B439D835AB3B33DA8938A7DDDE6A7">https://global-download.acer.com/supportfiles/files/support/sccm/TMP416-54_TMP416-74_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P416-54" product="Saxophone_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="CD8B439D835AB3B33DA8938A7DDDE6A7">https://global-download.acer.com/supportfiles/files/support/sccm/TMP416-54_TMP416-74_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P416-54T-TCO" product="Saxophone_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="CD8B439D835AB3B33DA8938A7DDDE6A7">https://global-download.acer.com/supportfiles/files/support/sccm/TMP416-54_TMP416-74_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P416-54T" product="Saxophone_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="CD8B439D835AB3B33DA8938A7DDDE6A7">https://global-download.acer.com/supportfiles/files/support/sccm/TMP416-54_TMP416-74_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P414-55" product="Cello_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="03F2DD7C6F25A1F5C6BB6E7B78A656C4">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-55_TMP414RN-55_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P414-55-TCO" product="Cello_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="03F2DD7C6F25A1F5C6BB6E7B78A656C4">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-55_TMP414RN-55_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P414-55T" product="Cello_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="03F2DD7C6F25A1F5C6BB6E7B78A656C4">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-55_TMP414RN-55_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P414-55T-TCO" product="Cello_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="03F2DD7C6F25A1F5C6BB6E7B78A656C4">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-55_TMP414RN-55_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-55" product="Cello_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="03F2DD7C6F25A1F5C6BB6E7B78A656C4">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-55_TMP414RN-55_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-55-TCO" product="Cello_ARU">
+        <SCCM os="win11" version="24H2" date="2025-04-08" md5="03F2DD7C6F25A1F5C6BB6E7B78A656C4">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-55_TMP414RN-55_series_Win11_24H2.zip</SCCM>
+    </Model>
+    <Model name="TravelMate P215-55" product="Drumstick_RTU">
+        <BIOS version="1.09" date="2025-02-19" md5="185A9492439EEB7D5DB0416A403E1AF0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638756188799466739</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16`" md5="279B5938CA272D4A82D54E6402DC097A">https://global-download.acer.com/supportfiles/files/support/sccm/TMP215-55_Win11_All_241008.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P215-55T" product="Drumstick_RTU">
+        <BIOS version="1.09" date="2025-02-19" md5="185A9492439EEB7D5DB0416A403E1AF0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638756188799466739</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="279B5938CA272D4A82D54E6402DC097A">https://global-download.acer.com/supportfiles/files/support/sccm/TMP215-55_Win11_All_241008.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P215-55-TCO" product="Drumstick_RTU">
+        <BIOS version="1.09" date="2025-02-19" md5="185A9492439EEB7D5DB0416A403E1AF0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638756188799466739</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="279B5938CA272D4A82D54E6402DC097A">https://global-download.acer.com/supportfiles/files/support/sccm/TMP215-55_Win11_All_241008.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P215-55T-TCO" product="Drumstick_RTU">
+        <BIOS version="1.09" date="2025-02-19" md5="185A9492439EEB7D5DB0416A403E1AF0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638756188799466739</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="279B5938CA272D4A82D54E6402DC097A">https://global-download.acer.com/supportfiles/files/support/sccm/TMP215-55_Win11_All_241008.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P216-51-G2" product="XyloD5_RTU">
+        <BIOS version="1.14" date="2025-02-19" md5="DE4B449D0D9A8596D5018F3C6962809B">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.14_A_A.zip?acerid=638756187507419476</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-05-28" md5="646F20502A95DBA60C6D27FDCA1C235D">https://global-download.acer.com/supportfiles/files/support/sccm/Z8UAB_240205_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P216-51-G2-TCO" product="XyloD5_RTU">
+        <BIOS version="1.14" date="2025-02-19" md5="DE4B449D0D9A8596D5018F3C6962809B">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.14_A_A.zip?acerid=638756187507419476</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-05-28" md5="646F20502A95DBA60C6D27FDCA1C235D">https://global-download.acer.com/supportfiles/files/support/sccm/Z8UAB_240205_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P216-51T-G2" product="XyloD5_RTU">
+        <BIOS version="1.14" date="2025-02-19" md5="DE4B449D0D9A8596D5018F3C6962809B">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.14_A_A.zip?acerid=638756187507419476</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-05-28" md5="646F20502A95DBA60C6D27FDCA1C235D">https://global-download.acer.com/supportfiles/files/support/sccm/Z8UAB_240205_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P216-51T-G2-TCO" product="XyloD5_RTU">
+        <BIOS version="1.14" date="2025-02-19" md5="DE4B449D0D9A8596D5018F3C6962809B">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.14_A_A.zip?acerid=638756187507419476</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-05-28" md5="646F20502A95DBA60C6D27FDCA1C235D">https://global-download.acer.com/supportfiles/files/support/sccm/Z8UAB_240205_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-56" product="Cymbal_RTU">
+        <BIOS version="1.09" date="2025-02-19" md5="185A9492439EEB7D5DB0416A403E1AF0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638756188799466739</BIOS>
+        <SCCM os="win11" version="24H2" date="2025-06-27" md5="279B5938CA272D4A82D54E6402DC097A">https://global-download.acer.com/supportfiles/files/support/sccm/TMX14-51_TMP214-56_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-56-TCO" product="Cymbal_RTU">
+        <BIOS version="1.09" date="2025-02-19" md5="185A9492439EEB7D5DB0416A403E1AF0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638756188799466739</BIOS>
+        <SCCM os="win11" version="24H2" date="2025-06-27" md5="279B5938CA272D4A82D54E6402DC097A">https://global-download.acer.com/supportfiles/files/support/sccm/TMX14-51_TMP214-56_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-56T" product="Cymbal_RTU">
+        <BIOS version="1.09" date="2025-02-19" md5="185A9492439EEB7D5DB0416A403E1AF0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638756188799466739</BIOS>
+        <SCCM os="win11" version="24H2" date="2025-06-27" md5="279B5938CA272D4A82D54E6402DC097A">https://global-download.acer.com/supportfiles/files/support/sccm/TMX14-51_TMP214-56_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-56T-TCO" product="Cymbal_RTU">
+        <BIOS version="1.09" date="2025-02-19" md5="185A9492439EEB7D5DB0416A403E1AF0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638756188799466739</BIOS>
+        <SCCM os="win11" version="24H2" date="2025-06-27" md5="279B5938CA272D4A82D54E6402DC097A">https://global-download.acer.com/supportfiles/files/support/sccm/TMX14-51_TMP214-56_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate X14-51" product="Cymbal_RTU">
+        <BIOS version="1.09" date="2025-02-19" md5="185A9492439EEB7D5DB0416A403E1AF0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638756188799466739</BIOS>
+        <SCCM os="win11" version="24H2" date="2025-06-27" md5="279B5938CA272D4A82D54E6402DC097A">https://global-download.acer.com/supportfiles/files/support/sccm/TMX14-51_TMP214-56_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate X14-51T" product="Cymbal_RTU">
+        <BIOS version="1.09" date="2025-02-19" md5="185A9492439EEB7D5DB0416A403E1AF0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.09_A_A.zip?acerid=638756188799466739</BIOS>
+        <SCCM os="win11" version="24H2" date="2025-06-27" md5="279B5938CA272D4A82D54E6402DC097A">https://global-download.acer.com/supportfiles/files/support/sccm/TMX14-51_TMP214-56_Windows11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-55-G2" product="VibraD5_RTU">
+        <BIOS version="1.14" date="2025-02-19" md5="DE4B449D0D9A8596D5018F3C6962809B">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.14_A_A.zip?acerid=638756187507419476</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-05-28" md5="646F20502A95DBA60C6D27FDCA1C235D">https://global-download.acer.com/supportfiles/files/support/sccm/Z8UAB_240205_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-55-G2-TCO" product="VibraD5_RTU">
+        <BIOS version="1.14" date="2025-02-19" md5="DE4B449D0D9A8596D5018F3C6962809B">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.14_A_A.zip?acerid=638756187507419476</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-05-28" md5="646F20502A95DBA60C6D27FDCA1C235D">https://global-download.acer.com/supportfiles/files/support/sccm/Z8UAB_240205_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-55T-G2" product="VibraD5_RTU">
+        <BIOS version="1.14" date="2025-02-19" md5="DE4B449D0D9A8596D5018F3C6962809B">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.14_A_A.zip?acerid=638756187507419476</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-05-28" md5="646F20502A95DBA60C6D27FDCA1C235D">https://global-download.acer.com/supportfiles/files/support/sccm/Z8UAB_240205_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P214-55T-G2-TCO" product="VibraD5_RTU">
+        <BIOS version="1.14" date="2025-02-19" md5="DE4B449D0D9A8596D5018F3C6962809B">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.14_A_A.zip?acerid=638756187507419476</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-05-28" md5="646F20502A95DBA60C6D27FDCA1C235D">https://global-download.acer.com/supportfiles/files/support/sccm/Z8UAB_240205_Win11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414-52" product="Flute_ADP">
+        <BIOS version="1.27" date="2024-11-11" md5="3EB6275600EA6257801359ED6A17702A">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638668924007032625</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="8D30531A9F6936BF2E8870D0BB977E0F">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-52_TMP414RN-52_Win11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-52" product="Flute_ADP">
+        <BIOS version="1.27" date="2024-11-11" md5="3EB6275600EA6257801359ED6A17702A">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638668924007032625</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="8D30531A9F6936BF2E8870D0BB977E0F">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-52_TMP414RN-52_Win11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate X40-54" product="Flute_ADP">
+        <BIOS version="1.27" date="2024-11-11" md5="3EB6275600EA6257801359ED6A17702A">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638668924007032625</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-15" md5="8D30531A9F6936BF2E8870D0BB977E0F">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-52_TMP414RN-52_Win11_24H2_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414-53-G2" product="PiccoD5_RTU">
+        <BIOS version="1.14" date="2025-04-02" md5="714ED60D001066262463766CA8196171">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.14_A_A.zip?acerid=638791729636587336</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="F56BAD6797D3F5FEDB96CF437EACE71F">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-53-G2_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414-53-G2-TCO" product="PiccoD5_RTU">
+        <BIOS version="1.14" date="2025-04-02" md5="714ED60D001066262463766CA8196171">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.14_A_A.zip?acerid=638791729636587336</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="F56BAD6797D3F5FEDB96CF437EACE71F">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-53-G2_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414-53" product="PiccoD5_RTU">
+        <BIOS version="1.27" date="2025-03-20" md5="6C97FE41CFBE145655B3EB71E32342A0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638780525543960499</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="3377E0971BFA517D31FE2A00F6A2DFB6">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-53_UMA_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414-53-TCO" product="PiccoD5_RTU">
+        <BIOS version="1.27" date="2025-03-20" md5="6C97FE41CFBE145655B3EB71E32342A0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638780525543960499</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="3377E0971BFA517D31FE2A00F6A2DFB6">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-53_UMA_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414P-53" product="PiccoD5_RTU">
+        <BIOS version="1.27" date="2025-03-20" md5="6C97FE41CFBE145655B3EB71E32342A0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638780525543960499</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="3377E0971BFA517D31FE2A00F6A2DFB6">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-53_UMA_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414P-53-TCO" product="PiccoD5_RTU">
+        <BIOS version="1.27" date="2025-03-20" md5="6C97FE41CFBE145655B3EB71E32342A0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638780525543960499</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="3377E0971BFA517D31FE2A00F6A2DFB6">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-53_UMA_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-53" product="PiccoD5_RTU">
+        <BIOS version="1.27" date="2025-03-20" md5="6C97FE41CFBE145655B3EB71E32342A0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638780525543960499</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="3377E0971BFA517D31FE2A00F6A2DFB6">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-53_UMA_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-53-TCO" product="PiccoD5_RTU">
+        <BIOS version="1.27" date="2025-03-20" md5="6C97FE41CFBE145655B3EB71E32342A0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638780525543960499</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="3377E0971BFA517D31FE2A00F6A2DFB6">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-53_UMA_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414-53G" product="PiccoD5_RTU">
+        <BIOS version="1.27" date="2025-03-20" md5="6C97FE41CFBE145655B3EB71E32342A0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638780525543960499</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="E47DA619ABD9F5704C122B89F96AF723">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-53_DIS_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414P-53G" product="PiccoD5_RTU">
+        <BIOS version="1.27" date="2025-03-20" md5="6C97FE41CFBE145655B3EB71E32342A0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638780525543960499</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="E47DA619ABD9F5704C122B89F96AF723">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-53_DIS_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-53G" product="PiccoD5_RTU">
+        <BIOS version="1.27" date="2025-03-20" md5="6C97FE41CFBE145655B3EB71E32342A0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638780525543960499</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="E47DA619ABD9F5704C122B89F96AF723">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-53_DIS_Windows11_All.cab</SCCM>
+    </Model>
+    <Model name="TravelMate P414RN-53G-TCO" product="PiccoD5_RTU">
+        <BIOS version="1.27" date="2025-03-20" md5="6C97FE41CFBE145655B3EB71E32342A0">https://global-download.acer.com/GDFiles/BIOS/BIOS/BIOS_Acer_1.27_A_A.zip?acerid=638780525543960499</BIOS>
+        <SCCM os="win11" version="24H2" date="2024-10-16" md5="E47DA619ABD9F5704C122B89F96AF723">https://global-download.acer.com/supportfiles/files/support/sccm/TMP414-53_DIS_Windows11_All.cab</SCCM>
+    </Model>
+</ModelList>

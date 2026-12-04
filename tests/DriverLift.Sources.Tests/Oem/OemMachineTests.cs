@@ -44,6 +44,13 @@ public class OemMachineTests
     }
 
     [Fact]
+    public void Acer_UsesTheProductName()
+    {
+        Assert.Equal(new OemMachine(OemVendor.Acer, "TravelMate P614-53"), OemMachine.From(System("Acer", " TravelMate P614-53 ")));
+        Assert.Null(OemMachine.From(System("Acer", " ")));
+    }
+
+    [Fact]
     public void OtherMakers_AreNotLookedUp()
     {
         // The dev PC: a Gigabyte board in a self-built desktop.

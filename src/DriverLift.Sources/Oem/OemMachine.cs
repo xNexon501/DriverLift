@@ -7,6 +7,7 @@ public enum OemVendor
     Dell,
     Hp,
     Lenovo,
+    Acer,
 }
 
 /// <summary>
@@ -17,6 +18,7 @@ public enum OemVendor
 /// Dell: the System SKU (4 hex digits, upper case), which Dell's catalog index calls the BIOS system ID.
 /// HP: the baseboard product (4 hex digits, lower case, as HP's reference file URLs spell it).
 /// Lenovo: the machine type, the first 4 characters of the product name (upper case).
+/// Acer: the product name as SMBIOS gives it (e.g. "TravelMate P614-53"), which Acer's catalog uses as the model name.
 /// </param>
 public sealed record OemMachine(OemVendor Vendor, string Id)
 {
@@ -40,6 +42,11 @@ public sealed record OemMachine(OemVendor Vendor, string Id)
             return product.Length >= 4 && product[..4].All(char.IsAsciiLetterOrDigit)
                 ? new OemMachine(OemVendor.Lenovo, product[..4].ToUpperInvariant())
                 : null;
+        }
+
+        if (maker.Equals("Acer", StringComparison.OrdinalIgnoreCase))
+        {
+            return system.SystemProductName?.Trim() is { Length: > 0 } product ? new OemMachine(OemVendor.Acer, product) : null;
         }
 
         return null;
