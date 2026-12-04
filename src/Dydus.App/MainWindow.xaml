@@ -44,6 +44,13 @@
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem x:Name="AboutItem" x:Uid="Nav_About">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE946;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
 
             <!-- All pages stay alive: switching tabs must not drop a scan result or a running update. -->
             <Grid>
@@ -51,6 +58,7 @@
                 <local:GpuPage x:Name="GpuView" Visibility="Collapsed" />
                 <local:HistoryPage x:Name="HistoryView" Visibility="Collapsed" />
                 <local:SettingsPage x:Name="SettingsView" Visibility="Collapsed" />
+                <local:AboutPage x:Name="AboutView" Visibility="Collapsed" />
             </Grid>
         </NavigationView>
     </Grid>

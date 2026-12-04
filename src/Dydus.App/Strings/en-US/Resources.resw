@@ -730,4 +730,94 @@
   <data name="Details_CopyFailed" xml:space="preserve">
     <value>The details could not be copied: {0}</value>
   </data>
+  <data name="Nav_About.Content" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="About_Title.Text" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="About_Promise.Text" xml:space="preserve">
+    <value>Free and open source. No telemetry, no ads, nothing running in the background.</value>
+  </data>
+  <data name="About_License.Text" xml:space="preserve">
+    <value>License: GNU GPL version 3.</value>
+  </data>
+  <data name="About_CopyLink.Content" xml:space="preserve">
+    <value>Copy link</value>
+  </data>
+  <data name="About_SystemHeader.Text" xml:space="preserve">
+    <value>System information</value>
+  </data>
+  <data name="About_SystemBody.Text" xml:space="preserve">
+    <value>Read from this PC only, nothing is sent anywhere. "Copy" puts it on the clipboard in English, ready for a bug report.</value>
+  </data>
+  <data name="About_CopyInfo.Content" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="About_CopyFailed" xml:space="preserve">
+    <value>Could not copy to the clipboard: {0}</value>
+  </data>
+  <data name="About_ReadFailed" xml:space="preserve">
+    <value>The system information could not be read: {0}</value>
+  </data>
+  <data name="About_Windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="About_WindowsValue" xml:space="preserve">
+    <value>{0} (build {1}, {2})</value>
+  </data>
+  <data name="About_Firmware" xml:space="preserve">
+    <value>Firmware</value>
+  </data>
+  <data name="About_SecureBootOn" xml:space="preserve">
+    <value>Secure Boot on</value>
+  </data>
+  <data name="About_SecureBootOff" xml:space="preserve">
+    <value>Secure Boot off</value>
+  </data>
+  <data name="About_Computer" xml:space="preserve">
+    <value>Computer</value>
+  </data>
+  <data name="About_Laptop" xml:space="preserve">
+    <value>laptop</value>
+  </data>
+  <data name="About_Desktop" xml:space="preserve">
+    <value>desktop</value>
+  </data>
+  <data name="About_Motherboard" xml:space="preserve">
+    <value>Motherboard</value>
+  </data>
+  <data name="About_Bios" xml:space="preserve">
+    <value>BIOS</value>
+  </data>
+  <data name="About_Processor" xml:space="preserve">
+    <value>Processor</value>
+  </data>
+  <data name="About_ProcessorValue" xml:space="preserve">
+    <value>{0}, {1} cores, {2} threads</value>
+  </data>
+  <data name="About_Memory" xml:space="preserve">
+    <value>Memory</value>
+  </data>
+  <data name="About_MemoryValue" xml:space="preserve">
+    <value>{0} ({1} usable)</value>
+  </data>
+  <data name="About_MemoryUsable" xml:space="preserve">
+    <value>{0} usable</value>
+  </data>
+  <data name="About_Graphics" xml:space="preserve">
+    <value>Graphics</value>
+  </data>
+  <data name="About_GraphicsValue" xml:space="preserve">
+    <value>{0} (driver {1})</value>
+  </data>
+  <data name="About_Disks" xml:space="preserve">
+    <value>Disks</value>
+  </data>
+  <data name="About_Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="About_Sound" xml:space="preserve">
+    <value>Sound</value>
+  </data>
 </root>

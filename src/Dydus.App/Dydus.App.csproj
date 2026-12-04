@@ -30,6 +30,8 @@
     <Content Include="Assets\dydus.ico" CopyToOutputDirectory="PreserveNewest" />
     <!-- The small icon variant (no pin, readable at 16 px) for the TitleBar control, loaded as ms-appx:///Assets/... -->
     <Content Include="Assets\dydus-small.svg" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The full icon for the About tab. -->
+    <Content Include="Assets\dydus.svg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

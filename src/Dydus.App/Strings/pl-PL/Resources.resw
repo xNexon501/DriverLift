@@ -729,4 +729,94 @@
   <data name="Details_CopyFailed" xml:space="preserve">
     <value>Nie udało się skopiować szczegółów: {0}</value>
   </data>
+  <data name="Nav_About.Content" xml:space="preserve">
+    <value>O programie</value>
+  </data>
+  <data name="About_Title.Text" xml:space="preserve">
+    <value>O programie</value>
+  </data>
+  <data name="About_Promise.Text" xml:space="preserve">
+    <value>Darmowy i otwarty. Bez telemetrii, bez reklam, nic nie działa w tle.</value>
+  </data>
+  <data name="About_License.Text" xml:space="preserve">
+    <value>Licencja: GNU GPL w wersji 3.</value>
+  </data>
+  <data name="About_CopyLink.Content" xml:space="preserve">
+    <value>Kopiuj link</value>
+  </data>
+  <data name="About_SystemHeader.Text" xml:space="preserve">
+    <value>Informacje o systemie</value>
+  </data>
+  <data name="About_SystemBody.Text" xml:space="preserve">
+    <value>Odczytane tylko z tego komputera, nic nie jest nigdzie wysyłane. "Kopiuj" wstawia je do schowka po angielsku, gotowe do zgłoszenia błędu.</value>
+  </data>
+  <data name="About_CopyInfo.Content" xml:space="preserve">
+    <value>Kopiuj</value>
+  </data>
+  <data name="About_CopyFailed" xml:space="preserve">
+    <value>Nie udało się skopiować do schowka: {0}</value>
+  </data>
+  <data name="About_ReadFailed" xml:space="preserve">
+    <value>Nie udało się odczytać informacji o systemie: {0}</value>
+  </data>
+  <data name="About_Windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="About_WindowsValue" xml:space="preserve">
+    <value>{0} (kompilacja {1}, {2})</value>
+  </data>
+  <data name="About_Firmware" xml:space="preserve">
+    <value>Oprogramowanie układowe</value>
+  </data>
+  <data name="About_SecureBootOn" xml:space="preserve">
+    <value>Secure Boot włączony</value>
+  </data>
+  <data name="About_SecureBootOff" xml:space="preserve">
+    <value>Secure Boot wyłączony</value>
+  </data>
+  <data name="About_Computer" xml:space="preserve">
+    <value>Komputer</value>
+  </data>
+  <data name="About_Laptop" xml:space="preserve">
+    <value>laptop</value>
+  </data>
+  <data name="About_Desktop" xml:space="preserve">
+    <value>komputer stacjonarny</value>
+  </data>
+  <data name="About_Motherboard" xml:space="preserve">
+    <value>Płyta główna</value>
+  </data>
+  <data name="About_Bios" xml:space="preserve">
+    <value>BIOS</value>
+  </data>
+  <data name="About_Processor" xml:space="preserve">
+    <value>Procesor</value>
+  </data>
+  <data name="About_ProcessorValue" xml:space="preserve">
+    <value>{0}, rdzenie: {1}, wątki: {2}</value>
+  </data>
+  <data name="About_Memory" xml:space="preserve">
+    <value>Pamięć</value>
+  </data>
+  <data name="About_MemoryValue" xml:space="preserve">
+    <value>{0} ({1} do użytku)</value>
+  </data>
+  <data name="About_MemoryUsable" xml:space="preserve">
+    <value>{0} do użytku</value>
+  </data>
+  <data name="About_Graphics" xml:space="preserve">
+    <value>Grafika</value>
+  </data>
+  <data name="About_GraphicsValue" xml:space="preserve">
+    <value>{0} (sterownik {1})</value>
+  </data>
+  <data name="About_Disks" xml:space="preserve">
+    <value>Dyski</value>
+  </data>
+  <data name="About_Network" xml:space="preserve">
+    <value>Sieć</value>
+  </data>
+  <data name="About_Sound" xml:space="preserve">
+    <value>Dźwięk</value>
+  </data>
 </root>

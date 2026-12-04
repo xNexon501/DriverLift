@@ -40,10 +40,12 @@ public sealed partial class MainWindow : Window
         bool settings = args.IsSettingsSelected;
         bool history = !settings && ReferenceEquals(args.SelectedItem, HistoryItem);
         bool gpu = !settings && ReferenceEquals(args.SelectedItem, GpuItem);
-        DriversView.Visibility = !settings && !history && !gpu ? Visibility.Visible : Visibility.Collapsed;
+        bool about = !settings && ReferenceEquals(args.SelectedItem, AboutItem);
+        DriversView.Visibility = !settings && !history && !gpu && !about ? Visibility.Visible : Visibility.Collapsed;
         GpuView.Visibility = gpu ? Visibility.Visible : Visibility.Collapsed;
         HistoryView.Visibility = history ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = settings ? Visibility.Visible : Visibility.Collapsed;
+        AboutView.Visibility = about ? Visibility.Visible : Visibility.Collapsed;
         if (history)
         {
             HistoryView.Reload();
@@ -51,6 +53,10 @@ public sealed partial class MainWindow : Window
         else if (settings)
         {
             SettingsView.Refresh();
+        }
+        else if (about)
+        {
+            AboutView.Load();
         }
     }
 
