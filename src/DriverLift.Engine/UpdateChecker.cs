@@ -189,7 +189,8 @@ public static class UpdateChecker
         OemCatalog? catalog;
         try
         {
-            catalog = await OemCatalogs.LoadAsync(system, platform, log, ct).ConfigureAwait(false);
+            var deviceIds = devices.SelectMany(d => d.HardwareIds).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            catalog = await OemCatalogs.LoadAsync(system, platform, deviceIds, log, ct).ConfigureAwait(false);
         }
         catch (SourceException ex)
         {

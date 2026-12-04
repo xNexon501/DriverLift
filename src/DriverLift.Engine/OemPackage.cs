@@ -2,14 +2,18 @@ using DriverLift.Core.DriverPackages;
 using DriverLift.Core.Drivers;
 using DriverLift.Core.Hardware;
 using DriverLift.Core.Inf;
+using DriverLift.Sources.Oem;
+using DriverLift.Windows;
 using DriverLift.Windows.Trust;
 
 namespace DriverLift.Engine;
 
 /// <summary>
-/// A PC maker's driver package (a Dell Update Package or an HP SoftPaq), used without running it: the package's own installer
-/// and the catalog's install command never run. The archive inside the verified, maker-signed EXE is unpacked into
-/// the admin-only work folder, and the INF for the device goes in the Windows PnP way, like any other driver update.
+/// A PC maker's driver package (a Dell Update Package, an HP SoftPaq or a Lenovo package): the package's own installer
+/// and the catalog's install command never run. The verified, maker-signed EXE is unpacked into the admin-only work
+/// folder, and the INF for the device goes in the Windows PnP way, like any other driver update. Dell and HP archives
+/// are read in process; Lenovo's (Inno Setup) are not readable by any .NET library, so the Lenovo EXE itself runs,
+/// only to unpack (<see cref="UnpackLenovo"/>).
 /// </summary>
 internal static class OemPackage
 {
@@ -18,6 +22,9 @@ internal static class OemPackage
     /// variant (Dell's Intel Serial IO package: 35). Each INF is parsed, so there still is a limit.
     /// </summary>
     public const int MaxInfs = 1024;
+
+    /// <summary>WHY 10 minutes: Lenovo's largest driver package on the sample model (WWAN, 295 MB) is a few seconds' work.</summary>
+    private static readonly TimeSpan _unpackTimeout = TimeSpan.FromMinutes(10);
 
     /// <summary>
     /// Verifies the downloaded package and picks the INF for <paramref name="device"/> as a fresh scan sees it. Null
@@ -55,7 +62,9 @@ internal static class OemPackage
             throw new PackageVerificationException($"{name}: {mismatch}");
         }
 
-        var files = SelfExtractingArchive.ExtractAll(installer, packageDirectory, ct);
+        var files = source == LenovoCatalog.SourceName
+            ? UnpackLenovo(installerPath, packageDirectory, ct)
+            : SelfExtractingArchive.ExtractAll(installer, packageDirectory, ct);
         var infs = PackageVerifier.ReadInfs(packageDirectory, files, platform, out var unreadable, MaxInfs);
 
         // WHY ranked again from the INFs: the catalog only proposed the package. The INF that goes in is the one the
@@ -77,5 +86,54 @@ internal static class OemPackage
 
         PackageVerifier.VerifyImported(packageDirectory, choice.Inf, infs, files, unreadable, ExpectedSigner.MicrosoftWhql, ct);
         return new VerifiedPackage(Path.Combine(packageDirectory, choice.Inf.RelativePath), choice.Offer, packageDirectory);
+    }
+
+    /// <summary>
+    /// Runs a verified Lenovo package with our own fixed arguments to unpack it into <paramref name="packageDirectory"/>
+    /// (an empty folder in the admin-only work folder), and lists what it left there. The caller holds the EXE open
+    /// without write sharing from the signature check until here, so what runs is what was verified.
+    /// <para>
+    /// WHY these arguments: <c>/EXTRACT=YES</c> is the switch Lenovo's descriptors use to unpack without installing
+    /// ("Inno Setup Modified by Lenovo"); never the descriptor's own command line. <c>/VERYSILENT</c> and
+    /// <c>/SUPPRESSMSGBOXES</c> keep every window away, and <c>/NORESTART</c> matters: per Inno Setup's documentation a
+    /// very silent setup that wants a restart reboots without asking. <c>/DIR</c> needs a full path. TEMP points at an
+    /// admin-only folder next to the package (see <see cref="InstallerProcess.RunAsync"/>) for packages that unpack their
+    /// setup program into TEMP before running it with our rights. (Seen in a VM on five packages from 2021 to 2026: none
+    /// installed a driver, service, task, Run or Uninstall entry; current ones ran elevated unpack their setup program
+    /// into <c>C:\Windows\TempInst\is-*.tmp</c> instead, which only administrators can write to.)
+    /// </para>
+    /// <para>
+    /// WHY not cancellable: stopping an unpacker halfway gains nothing (it writes only into our work folder); Stop is
+    /// honoured right after it.
+    /// </para>
+    /// </summary>
+    /// <exception cref="PackageVerificationException">The package didn't unpack (exit code, timeout) or left something we don't accept.</exception>
+    private static IReadOnlyList<string> UnpackLenovo(string installerPath, string packageDirectory, CancellationToken ct)
+    {
+        string name = Path.GetFileName(installerPath);
+        string root = Path.GetFullPath(packageDirectory);
+        if (Directory.EnumerateFileSystemEntries(root).Any())
+        {
+            throw new PackageVerificationException($"Extraction folder is not empty: {root}");
+        }
+
+        string temp = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(root)!, "temp")).FullName;
+        var run = InstallerProcess.Run(
+            Path.GetFullPath(installerPath),
+            ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", $"/DIR={root}", "/EXTRACT=YES"],
+            temp,
+            _unpackTimeout);
+        if (run.TimedOut)
+        {
+            throw new PackageVerificationException($"{name} was still unpacking after {_unpackTimeout.TotalMinutes:0} minutes; it was left running.");
+        }
+
+        if (run.ExitCode != 0)
+        {
+            throw new PackageVerificationException($"{name} failed to unpack (exit code {run.ExitCode}).");
+        }
+
+        ct.ThrowIfCancellationRequested();
+        return UnpackedFolder.List(root, name);
     }
 }

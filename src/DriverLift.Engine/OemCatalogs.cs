@@ -14,7 +14,7 @@ namespace DriverLift.Engine;
 public sealed record OemCatalog(string Source, string Model, IReadOnlyList<DriverCandidate> Candidates);
 
 /// <summary>
-/// The PC makers' own driver catalogs (Dell and HP so far): which maker and model this PC is, fetching and checking
+/// The PC makers' own driver catalogs (Dell, HP, Lenovo): which maker and model this PC is, fetching and checking
 /// the model's catalog, and, per source, where its packages may come from and who must have signed them.
 /// </summary>
 public static class OemCatalogs
@@ -32,6 +32,7 @@ public static class OemCatalogs
     {
         OemVendor.Dell => DellCatalog.SourceName,
         OemVendor.Hp => HpCatalog.SourceName,
+        OemVendor.Lenovo => LenovoCatalog.SourceName,
         _ => null,
     };
 
@@ -40,6 +41,7 @@ public static class OemCatalogs
     {
         DellCatalog.SourceName => DellCatalog.Hosts,
         HpCatalog.SourceName => HpCatalog.Hosts,
+        LenovoCatalog.SourceName => LenovoCatalog.Hosts,
         _ => throw new ArgumentOutOfRangeException(nameof(source), source, "Not a PC maker's catalog."),
     };
 
@@ -51,6 +53,7 @@ public static class OemCatalogs
     {
         DellCatalog.SourceName => [ExpectedSigner.Dell, ExpectedSigner.DellLegacy],
         HpCatalog.SourceName => [ExpectedSigner.Hp],
+        LenovoCatalog.SourceName => [ExpectedSigner.Lenovo],
         _ => throw new ArgumentOutOfRangeException(nameof(source), source, "Not a PC maker's catalog."),
     };
 
@@ -59,14 +62,26 @@ public static class OemCatalogs
     /// key) or the maker lists no catalog for the model.
     /// </summary>
     /// <param name="system">The PC the dump describes (a saved dump from another PC works too: the catalogs are public).</param>
+    /// <param name="deviceIds">The hardware IDs of the devices being checked (Lenovo names some devices by a part of the ID).</param>
     /// <exception cref="SourceException">The catalog couldn't be fetched, wasn't signed as expected, or can't be read.</exception>
-    public static async Task<OemCatalog?> LoadAsync(SystemInfo system, TargetPlatform platform, Action<string>? log, CancellationToken ct)
+    public static async Task<OemCatalog?> LoadAsync(
+        SystemInfo system,
+        TargetPlatform platform,
+        IReadOnlyCollection<string> deviceIds,
+        Action<string>? log,
+        CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(system);
         ArgumentNullException.ThrowIfNull(platform);
+        ArgumentNullException.ThrowIfNull(deviceIds);
         if (OemMachine.From(system) is not { } machine || SourceFor(system) is not { } source)
         {
             return null;
+        }
+
+        if (machine.Vendor == OemVendor.Lenovo)
+        {
+            return await LoadLenovoAsync(machine.Id, system, platform, deviceIds, log, ct).ConfigureAwait(false);
         }
 
         DirectoryInfo? work = null;
@@ -146,6 +161,41 @@ public static class OemCatalogs
         string model = system.SystemProductName is { Length: > 0 } name ? name : $"board {boardId}";
         fetch.Log($"{candidates.Count} driver entries for {model}");
         return new OemCatalog(HpCatalog.SourceName, model, candidates);
+    }
+
+    /// <summary>
+    /// WHY no work folder and no signature here: Lenovo's catalog and descriptors are plain XML read in memory; their
+    /// trust is HTTPS to Lenovo's host plus the SHA-256 chain catalog -> descriptor -> package (the package's Lenovo
+    /// signature is checked before it is used).
+    /// </summary>
+    private static async Task<OemCatalog?> LoadLenovoAsync(
+        string machineType,
+        SystemInfo system,
+        TargetPlatform platform,
+        IReadOnlyCollection<string> deviceIds,
+        Action<string>? log,
+        CancellationToken ct)
+    {
+        void Log(string message) => log?.Invoke($"{LenovoCatalog.SourceName}: {message}");
+        try
+        {
+            var candidates = await LenovoSource.LoadAsync(machineType, platform, system.BiosVersion, deviceIds, log, ct).ConfigureAwait(false);
+            if (candidates is null)
+            {
+                Log($"no catalog for machine type {machineType} on this Windows version");
+                return null;
+            }
+
+            // WHY the SMBIOS family: Lenovo's product name is the machine type and model number ("20XWCTO1WW"); the
+            // family carries the name people know ("ThinkPad X1 Carbon Gen 9").
+            string model = system.SystemFamily is { Length: > 0 } family ? family : $"machine type {machineType}";
+            Log($"{candidates.Count} driver entries for {model}");
+            return new OemCatalog(LenovoCatalog.SourceName, model, candidates);
+        }
+        catch (Exception ex) when (ex is not (SourceException or OperationCanceledException))
+        {
+            throw new SourceException(ex.Message, ex);
+        }
     }
 
     private sealed class Fetcher(PackageDownloader downloader, string work, string source, Action<string>? log)

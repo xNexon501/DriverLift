@@ -29,6 +29,34 @@ public static class InstallerProcess
     /// </summary>
     public static async Task<InstallerRun> RunAsync(string exePath, IReadOnlyList<string> arguments, string tempDirectory, TimeSpan timeout)
     {
+        var clock = Stopwatch.StartNew();
+        using var process = Start(exePath, arguments, tempDirectory);
+        using var deadline = new CancellationTokenSource(timeout);
+        try
+        {
+            await process.WaitForExitAsync(deadline.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
+        {
+            return new InstallerRun(null, clock.Elapsed);
+        }
+
+        return new InstallerRun(process.ExitCode, clock.Elapsed);
+    }
+
+    /// <summary>
+    /// <see cref="RunAsync"/>, waiting on the calling thread: for short runs inside a step that is synchronous
+    /// itself (unpacking a package). Same rules: no shell, <c>TEMP</c> redirected, never killed.
+    /// </summary>
+    public static InstallerRun Run(string exePath, IReadOnlyList<string> arguments, string tempDirectory, TimeSpan timeout)
+    {
+        var clock = Stopwatch.StartNew();
+        using var process = Start(exePath, arguments, tempDirectory);
+        return process.WaitForExit(timeout) ? new InstallerRun(process.ExitCode, clock.Elapsed) : new InstallerRun(null, clock.Elapsed);
+    }
+
+    private static Process Start(string exePath, IReadOnlyList<string> arguments, string tempDirectory)
+    {
         ArgumentException.ThrowIfNullOrEmpty(exePath);
         ArgumentNullException.ThrowIfNull(arguments);
         ArgumentException.ThrowIfNullOrEmpty(tempDirectory);
@@ -50,19 +78,6 @@ public static class InstallerProcess
 
         start.Environment["TEMP"] = tempDirectory;
         start.Environment["TMP"] = tempDirectory;
-
-        var clock = Stopwatch.StartNew();
-        using var process = Process.Start(start) ?? throw new InvalidOperationException($"{exePath} did not start.");
-        using var deadline = new CancellationTokenSource(timeout);
-        try
-        {
-            await process.WaitForExitAsync(deadline.Token).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
-        {
-            return new InstallerRun(null, clock.Elapsed);
-        }
-
-        return new InstallerRun(process.ExitCode, clock.Elapsed);
+        return Process.Start(start) ?? throw new InvalidOperationException($"{exePath} did not start.");
     }
 }
