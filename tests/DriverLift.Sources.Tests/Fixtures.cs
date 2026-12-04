@@ -16,6 +16,9 @@ internal static class Fixtures
     /// <summary>A recorded OEM catalog file from <c>tests/fixtures/&lt;vendor&gt;/</c>, as text.</summary>
     public static string Oem(string vendor, string name) => File.ReadAllText(Path.Combine(_dir.Value, vendor, name));
 
+    /// <summary>A recorded OEM file from <c>tests/fixtures/&lt;vendor&gt;/</c>, as its exact bytes.</summary>
+    public static byte[] OemBytes(string vendor, string name) => File.ReadAllBytes(Path.Combine(_dir.Value, vendor, name));
+
     public static string SearchAx210 => Catalog("search-ax210-subsys-by-date.html");
 
     public static string SearchNoResults => Catalog("search-no-results.html");

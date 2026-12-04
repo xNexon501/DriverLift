@@ -92,6 +92,19 @@ public sealed class VendorSignerTests
         Assert.NotNull(ExpectedSigner.Hp.Mismatch(Chain("dell")));
     }
 
+    [Theory]
+    [InlineData("lenovo")]
+    [InlineData("lenovo2021")]
+    public void Lenovo_PackageChains_Fit(string name)
+    {
+        // nz8w827w (2026, DigiCert Trusted Root G4) and n32li04w (2021, DigiCert Assured ID Root CA), 2026-12-04.
+        var chain = Chain(name);
+
+        Assert.Null(ExpectedSigner.Lenovo.Mismatch(chain));
+        Assert.NotNull(ExpectedSigner.Hp.Mismatch(chain));
+        Assert.NotNull(ExpectedSigner.Lenovo.Mismatch(Chain("hp")));
+    }
+
     [Fact]
     public void RightLeafUnderAnotherRoot_IsRefused()
     {

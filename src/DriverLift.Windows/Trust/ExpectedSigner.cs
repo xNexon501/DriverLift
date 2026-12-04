@@ -108,6 +108,24 @@ public sealed record ExpectedSigner(string CommonName, string Organization, stri
             ],
             StringComparer.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// Lenovo's driver packages (download.lenovo.com/pccbbs). Seen 2026-12-04 on nz8w827w and n3gg209p (2026): leaf
+    /// "Lenovo" (O "Lenovo", OU "G10"), issued by "DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1", root
+    /// "DigiCert Trusted Root G4"; and on n32li04w (2021, still in the catalogs): the same leaf name, issued by
+    /// "DigiCert SHA2 Assured ID Code Signing CA", root "DigiCert Assured ID Root CA". Both roots are accepted (the
+    /// second is also where Windows may build the G4 chain through DigiCert's cross-certificate).
+    /// </summary>
+    public static ExpectedSigner Lenovo { get; } = new(
+        "Lenovo",
+        "Lenovo",
+        CodeSigningEku,
+        new HashSet<string>(
+            [
+                "DDFB16CD4931C973A2037D3FC83A4D7D775D05E4", // DigiCert Trusted Root G4
+                "0563B8630D62D75ABBC8AB1E4BDFB5A899B24D43", // DigiCert Assured ID Root CA
+            ],
+            StringComparer.OrdinalIgnoreCase));
+
     /// <summary>Null when <paramref name="chain"/> fits any of <paramref name="signers"/>; otherwise why not (the first signer's reason).</summary>
     public static string? MismatchAll(IReadOnlyList<ExpectedSigner> signers, IReadOnlyList<X509Certificate2> chain)
     {

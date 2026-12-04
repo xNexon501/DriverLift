@@ -19,3 +19,6 @@
 *.cat    binary
 *.png    binary
 *.ico    binary
+
+# Lenovo's catalog names each descriptor's SHA-256: the recorded files must keep their exact bytes (CRLF, BOM).
+tests/fixtures/lenovo/*.xml binary

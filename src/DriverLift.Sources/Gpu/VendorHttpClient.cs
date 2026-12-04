@@ -5,7 +5,7 @@ using DriverLift.Core;
 namespace DriverLift.Sources.Gpu;
 
 /// <summary>
-/// Small HTTP GET client for the GPU vendors' lookup answers (a few KB of JSON): HTTPS only, every URL and every
+/// Small HTTP GET client for the vendors' lookup answers and catalogs (a few KB to a few MB): HTTPS only, every URL and every
 /// redirect hop on the vendor's host allowlist, bounded size, timeouts, one retry, and a short in-memory cache.
 /// </summary>
 internal sealed class VendorHttpClient : IDisposable
@@ -27,7 +27,7 @@ internal sealed class VendorHttpClient : IDisposable
     // (URL and version). A file cache would sit in a folder any process of the user can write to, so a non-admin
     // process could make the app download an older, still validly signed installer.
     private readonly Lock _cacheLock = new();
-    private readonly Dictionary<string, (DateTime StoredUtc, HttpStatusCode Status, string Body)> _cache = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (DateTime StoredUtc, HttpStatusCode Status, byte[] Body)> _cache = new(StringComparer.Ordinal);
 
     public VendorHttpClient(
         string vendor,
@@ -55,30 +55,43 @@ internal sealed class VendorHttpClient : IDisposable
     }
 
     /// <summary>
-    /// Fetches <paramref name="uri"/> (or takes it from the cache) and parses the body. An answer is cached only after
-    /// <paramref name="parse"/> succeeded. With <paramref name="parseNotFound"/> a 404 body is parsed too: NVIDIA
-    /// answers an unknown GPU with 404 and a JSON body that says so.
+    /// Fetches <paramref name="uri"/> (or takes it from the cache) and parses the body as UTF-8 text. An answer is
+    /// cached only after <paramref name="parse"/> succeeded. With <paramref name="parseNotFound"/> a 404 body is parsed
+    /// too: NVIDIA answers an unknown GPU with 404 and a JSON body that says so.
     /// </summary>
     /// <exception cref="SourceException">Network error, a URL off the allowlist, an unexpected status, or a body too large.</exception>
-    public async Task<T> GetAsync<T>(Uri uri, Func<string, T> parse, CancellationToken cancellationToken, bool parseNotFound = false)
+    public Task<T> GetAsync<T>(Uri uri, Func<string, T> parse, CancellationToken cancellationToken, bool parseNotFound = false)
+    {
+        ArgumentNullException.ThrowIfNull(parse);
+
+        // Both GPU vendors send JSON, which is UTF-8 (RFC 8259); a UTF-8 BOM is dropped so the JSON parser accepts it.
+        return GetBytesAsync(uri, (_, body) => parse(new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetString(body).TrimStart('﻿')), cancellationToken, parseNotFound);
+    }
+
+    /// <summary>
+    /// Like <see cref="GetAsync{T}"/>, but hands <paramref name="parse"/> the status and the body's bytes as received
+    /// (e.g. to check a published hash). A 404 reaches <paramref name="parse"/> only with <paramref name="parseNotFound"/>.
+    /// </summary>
+    /// <exception cref="SourceException">Network error, a URL off the allowlist, an unexpected status, or a body too large.</exception>
+    public async Task<T> GetBytesAsync<T>(Uri uri, Func<HttpStatusCode, byte[], T> parse, CancellationToken cancellationToken, bool parseNotFound = false)
     {
         ArgumentNullException.ThrowIfNull(uri);
         ArgumentNullException.ThrowIfNull(parse);
         CheckAllowed(uri);
 
         string key = uri.AbsoluteUri;
-        if (TryGetCached(key, out var status, out string cached) && (status == HttpStatusCode.OK || parseNotFound))
+        if (TryGetCached(key, out var status, out byte[] cached) && (status == HttpStatusCode.OK || parseNotFound))
         {
-            return parse(cached);
+            return parse(status, cached);
         }
 
-        (status, string body) = await FetchAsync(uri, cancellationToken).ConfigureAwait(false);
+        (status, byte[] body) = await FetchAsync(uri, cancellationToken).ConfigureAwait(false);
         if (status == HttpStatusCode.NotFound && !parseNotFound)
         {
             throw new SourceException($"{_vendor} answered 404 for {uri}");
         }
 
-        T result = parse(body);
+        T result = parse(status, body);
         lock (_cacheLock)
         {
             _cache[key] = (DateTime.UtcNow, status, body);
@@ -87,7 +100,7 @@ internal sealed class VendorHttpClient : IDisposable
         return result;
     }
 
-    private bool TryGetCached(string key, out HttpStatusCode status, out string body)
+    private bool TryGetCached(string key, out HttpStatusCode status, out byte[] body)
     {
         lock (_cacheLock)
         {
@@ -98,11 +111,11 @@ internal sealed class VendorHttpClient : IDisposable
             }
         }
 
-        (status, body) = (default, "");
+        (status, body) = (default, []);
         return false;
     }
 
-    private async Task<(HttpStatusCode Status, string Body)> FetchAsync(Uri uri, CancellationToken cancellationToken)
+    private async Task<(HttpStatusCode Status, byte[] Body)> FetchAsync(Uri uri, CancellationToken cancellationToken)
     {
         // One retry: a single stalled request shouldn't turn into "check failed" for the GPU.
         for (int attempt = 1; ; attempt++)
@@ -122,7 +135,7 @@ internal sealed class VendorHttpClient : IDisposable
         }
     }
 
-    private async Task<(HttpStatusCode Status, string Body)> FetchOnceAsync(Uri uri, CancellationToken cancellationToken)
+    private async Task<(HttpStatusCode Status, byte[] Body)> FetchOnceAsync(Uri uri, CancellationToken cancellationToken)
     {
         // WHY our own deadline: with ResponseHeadersRead, HttpClient.Timeout only covers the headers. One deadline
         // covers all redirect hops together.
@@ -170,7 +183,7 @@ internal sealed class VendorHttpClient : IDisposable
     /// Reads the body up to the limit. WHY not HttpClient's buffer limit: it fails with an
     /// <see cref="HttpRequestException"/>, which looks like a network error and would be retried.
     /// </summary>
-    private async Task<string> ReadLimitedAsync(HttpContent content, Uri uri, CancellationToken cancellationToken)
+    private async Task<byte[]> ReadLimitedAsync(HttpContent content, Uri uri, CancellationToken cancellationToken)
     {
         if (content.Headers.ContentLength > _maxResponseBytes)
         {
@@ -191,8 +204,7 @@ internal sealed class VendorHttpClient : IDisposable
             buffer.Write(chunk, 0, read);
         }
 
-        // Both vendors send JSON, which is UTF-8 (RFC 8259); a UTF-8 BOM is dropped so the JSON parser accepts it.
-        return new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetString(buffer.GetBuffer(), 0, (int)buffer.Length).TrimStart('﻿');
+        return buffer.ToArray();
     }
 
     private SourceException TooLarge(Uri uri) =>
