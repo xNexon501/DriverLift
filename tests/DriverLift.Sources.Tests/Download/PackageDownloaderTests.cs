@@ -167,6 +167,24 @@ public sealed class PackageDownloaderTests : IDisposable
     }
 
     [Fact]
+    public async Task Download_Md5_IsChecked()
+    {
+        using var downloader = new PackageDownloader(_hosts, new FakeHandler(_ => Bytes(_content)));
+#pragma warning disable CA5351 // The test checks that a wrong MD5 is refused; MD5 is what Acer's catalog gives.
+        var md5Only = Package() with { Sha256 = null, Sha1 = null, Md5 = MD5.HashData(_content) };
+
+        await downloader.DownloadAsync(md5Only, _dir, TestContext.Current.CancellationToken);
+        File.Delete(Path.Combine(_dir, "pkg.cab"));
+
+        await Assert.ThrowsAsync<PackageDownloadException>(() =>
+            downloader.DownloadAsync(md5Only with { Md5 = MD5.HashData([1, 2, 3]) }, _dir, TestContext.Current.CancellationToken));
+#pragma warning restore CA5351
+        Assert.Empty(Directory.EnumerateFileSystemEntries(_dir));
+        await Assert.ThrowsAsync<PackageDownloadException>(() =>
+            downloader.DownloadAsync(md5Only with { Md5 = new byte[15] }, _dir, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task Download_SendsTheRefererOnEveryHop()
     {
         var handler = new RequestHandler(r => r.RequestUri!.AbsolutePath == "/files/pkg.cab"

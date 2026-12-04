@@ -94,7 +94,8 @@ public sealed class PackageDownloader : IDisposable
         if (download.Sha256 is { Length: not 32 }
             || download.Sha512 is { Length: not 64 }
             || download.Sha1 is { Length: not 20 }
-            || (download.Sha256 is null && download.Sha512 is null && !download.SignerOnly))
+            || download.Md5 is { Length: not 16 }
+            || (download.Sha256 is null && download.Sha512 is null && download.Md5 is null && !download.SignerOnly))
         {
             throw new PackageDownloadException($"No usable hash for {download.Url}: refusing to download it.");
         }
@@ -308,6 +309,7 @@ public sealed class PackageDownloader : IDisposable
         private IncrementalHash? _sha256;
         private IncrementalHash? _sha512;
         private IncrementalHash? _sha1;
+        private IncrementalHash? _md5;
 
         public Transfer(string path, PackageDownload download)
         {
@@ -315,6 +317,7 @@ public sealed class PackageDownloader : IDisposable
             _sha256 = download.Sha256 is null ? null : IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             _sha512 = download.Sha512 is null ? null : IncrementalHash.CreateHash(HashAlgorithmName.SHA512);
             _sha1 = download.Sha1 is null ? null : IncrementalHash.CreateHash(HashAlgorithmName.SHA1);
+            _md5 = download.Md5 is null ? null : IncrementalHash.CreateHash(HashAlgorithmName.MD5);
         }
 
         public long Written { get; private set; }
@@ -333,6 +336,7 @@ public sealed class PackageDownloader : IDisposable
             _sha256?.AppendData(data.Span);
             _sha512?.AppendData(data.Span);
             _sha1?.AppendData(data.Span);
+            _md5?.AppendData(data.Span);
             Written += data.Length;
         }
 
@@ -353,6 +357,7 @@ public sealed class PackageDownloader : IDisposable
             _sha256 = Fresh(_sha256);
             _sha512 = Fresh(_sha512);
             _sha1 = Fresh(_sha1);
+            _md5 = Fresh(_md5);
         }
 
         public void Finish(PackageDownload download)
@@ -362,6 +367,7 @@ public sealed class PackageDownloader : IDisposable
             Check(_sha256, download.Sha256, "SHA-256", download.Url);
             Check(_sha512, download.Sha512, "SHA-512", download.Url);
             Check(_sha1, download.Sha1, "SHA-1", download.Url);
+            Check(_md5, download.Md5, "MD5", download.Url);
         }
 
         public void Dispose()
@@ -370,6 +376,7 @@ public sealed class PackageDownloader : IDisposable
             _sha256?.Dispose();
             _sha512?.Dispose();
             _sha1?.Dispose();
+            _md5?.Dispose();
         }
 
         private static IncrementalHash? Fresh(IncrementalHash? hash)
