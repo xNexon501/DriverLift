@@ -63,6 +63,33 @@ public sealed class CatalogQuota
         }
     }
 
+    /// <summary>
+    /// How long until the whole budget is free again: every recorded request has left the window and no busy block
+    /// holds. Zero when it is free now. WHY the whole budget and not the next free request: a check that waits should
+    /// get a full window's worth of devices done, not one request.
+    /// </summary>
+    public TimeSpan UntilFull
+    {
+        get
+        {
+            lock (_lock)
+            {
+                var now = _utcNow();
+                Prune(now);
+                var free = _starts.Count == 0 ? now : _starts.Max() + Window;
+
+                // WHY capped: a clock set back must not make the wait longer than one window.
+                var blocked = _blockedUntil > now + Window ? now + Window : _blockedUntil;
+                if (blocked > free)
+                {
+                    free = blocked;
+                }
+
+                return free > now ? free - now : TimeSpan.Zero;
+            }
+        }
+    }
+
     /// <summary>Records one request about to be sent, or returns false when the budget is used up.</summary>
     public bool TryTake()
     {

@@ -32,6 +32,37 @@ public class CatalogQuotaTests
     }
 
     [Fact]
+    public void UntilFull_WaitsForTheLastRequestToLeaveTheWindow()
+    {
+        var clock = new Clock();
+        var quota = new CatalogQuota(utcNow: () => clock.Now);
+        Assert.Equal(TimeSpan.Zero, quota.UntilFull);
+
+        Assert.True(quota.TryTake());
+        clock.Now += TimeSpan.FromSeconds(30);
+        Assert.True(quota.TryTake());
+
+        Assert.Equal(CatalogQuota.Window, quota.UntilFull);
+        clock.Now += TimeSpan.FromMinutes(4);
+        Assert.Equal(TimeSpan.FromMinutes(1), quota.UntilFull);
+        clock.Now += TimeSpan.FromMinutes(1);
+        Assert.Equal(TimeSpan.Zero, quota.UntilFull);
+        Assert.Equal(CatalogQuota.MaxRequests, quota.Remaining);
+    }
+
+    [Fact]
+    public void UntilFull_CountsABusyBlock()
+    {
+        var clock = new Clock();
+        var quota = new CatalogQuota(utcNow: () => clock.Now);
+
+        quota.MarkBusy();
+        clock.Now += TimeSpan.FromMinutes(2);
+
+        Assert.Equal(TimeSpan.FromMinutes(3), quota.UntilFull);
+    }
+
+    [Fact]
     public void Busy_BlocksForAFullWindow()
     {
         var clock = new Clock();

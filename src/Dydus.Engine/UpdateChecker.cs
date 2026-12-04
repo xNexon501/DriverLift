@@ -144,6 +144,76 @@ public static class UpdateChecker
     }
 
     /// <summary>
+    /// Looks up, in the Microsoft Update Catalog only, the devices <paramref name="previous"/> left "not checked" because
+    /// the catalog's request budget ran out. Every other result stays as it was. WHY not a whole new check: Windows
+    /// Update and the PC maker's catalog already answered for these devices, and asking them again only takes time.
+    /// The GUI calls this once the budget is free again, so the user doesn't have to start anything.
+    /// </summary>
+    /// <returns><paramref name="previous"/> with the looked-up devices re-ranked; devices the budget still didn't reach
+    /// stay "not checked".</returns>
+    public static async Task<CheckRun> ContinueAsync(
+        CheckRun previous,
+        TargetPlatform platform,
+        IProgress<CheckEvent>? progress,
+        Action<string>? log,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(previous);
+        var pending = previous.Results.Where(r => r.NotChecked && r.Check is not null).ToList();
+        if (pending.Count == 0)
+        {
+            return previous;
+        }
+
+        var candidates = pending.ToDictionary(r => r.Device, KnownCandidates);
+        var errors = new Dictionary<Device, string>();
+        var notChecked = new HashSet<Device>();
+        await AskCatalogAsync([.. candidates.Keys], platform, candidates, errors, notChecked, reserve: 0, progress, log, ct).ConfigureAwait(false);
+        return Merge(previous, platform, candidates, errors, notChecked);
+    }
+
+    /// <summary>
+    /// What the earlier check found for a device: its best offer and every rejected candidate. WHY that is enough:
+    /// other offers it had lost to the best one, so they can't win after the catalog's candidates are added either.
+    /// </summary>
+    internal static List<DriverCandidate> KnownCandidates(DeviceResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        var known = new List<DriverCandidate>();
+        if (result.Check is { } check)
+        {
+            if (check.Best is { } best)
+            {
+                known.Add(best.Candidate);
+            }
+
+            known.AddRange(check.Rejected.Select(r => r.Candidate));
+        }
+
+        return known;
+    }
+
+    /// <summary>The previous results with the devices in <paramref name="candidates"/> ranked again.</summary>
+    internal static CheckRun Merge(
+        CheckRun previous,
+        TargetPlatform platform,
+        IReadOnlyDictionary<Device, List<DriverCandidate>> candidates,
+        IReadOnlyDictionary<Device, string> errors,
+        IReadOnlySet<Device> notChecked)
+    {
+        var results = previous.Results
+            .Select(r => !candidates.TryGetValue(r.Device, out var found)
+                ? r
+                : new DeviceResult(
+                    r.Device,
+                    errors.ContainsKey(r.Device) ? null : DriverRanker.Check(r.Device, platform, found),
+                    errors.GetValueOrDefault(r.Device),
+                    notChecked.Contains(r.Device)))
+            .ToArray();
+        return previous with { Results = results };
+    }
+
+    /// <summary>
     /// The devices a driver check looks at, and the ones it leaves out. WHY GPUs are not looked up at all: they are
     /// never offered an INF driver (it would get out of step with the vendor's control panel software), and asking the
     /// catalog about them would only spend its small budget. The same goes for the devices installed with a GPU's
