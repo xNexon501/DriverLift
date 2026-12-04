@@ -8,32 +8,50 @@
     <Window.SystemBackdrop>
         <MicaBackdrop />
     </Window.SystemBackdrop>
-    <NavigationView x:Name="Navigation" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsSettingsVisible="True"
-                    OpenPaneLength="220" SelectionChanged="OnNavigationSelectionChanged">
-        <NavigationView.MenuItems>
-            <NavigationViewItem x:Name="DriversItem" x:Uid="Nav_Drivers" IsSelected="True">
-                <NavigationViewItem.Icon>
-                    <FontIcon Glyph="&#xE7F8;" />
-                </NavigationViewItem.Icon>
-            </NavigationViewItem>
-            <NavigationViewItem x:Name="GpuItem" x:Uid="Nav_Gpu">
-                <NavigationViewItem.Icon>
-                    <FontIcon Glyph="&#xE7F4;" />
-                </NavigationViewItem.Icon>
-            </NavigationViewItem>
-            <NavigationViewItem x:Name="HistoryItem" x:Uid="Nav_History">
-                <NavigationViewItem.Icon>
-                    <FontIcon Glyph="&#xE81C;" />
-                </NavigationViewItem.Icon>
-            </NavigationViewItem>
-        </NavigationView.MenuItems>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-        <!-- All pages stay alive: switching tabs must not drop a scan result or a running update. -->
-        <Grid>
-            <local:DriversPage x:Name="DriversView" />
-            <local:GpuPage x:Name="GpuView" Visibility="Collapsed" />
-            <local:HistoryPage x:Name="HistoryView" Visibility="Collapsed" />
-            <local:SettingsPage x:Name="SettingsView" Visibility="Collapsed" />
-        </Grid>
-    </NavigationView>
+        <!-- Content extends into the title bar (like Windows 11 Settings): the menu's toggle button lives up here. -->
+        <TitleBar x:Name="AppTitleBar" Title="DYDUŚ" IsPaneToggleButtonVisible="True" PaneToggleRequested="OnPaneToggleRequested">
+            <TitleBar.IconSource>
+                <ImageIconSource>
+                    <ImageIconSource.ImageSource>
+                        <SvgImageSource UriSource="ms-appx:///Assets/dydus-small.svg" RasterizePixelWidth="16" RasterizePixelHeight="16" />
+                    </ImageIconSource.ImageSource>
+                </ImageIconSource>
+            </TitleBar.IconSource>
+        </TitleBar>
+
+        <NavigationView x:Name="Navigation" Grid.Row="1" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsPaneToggleButtonVisible="False"
+                        IsSettingsVisible="True" OpenPaneLength="220" SelectionChanged="OnNavigationSelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="DriversItem" x:Uid="Nav_Drivers" IsSelected="True">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE7F8;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="GpuItem" x:Uid="Nav_Gpu">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE7F4;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="HistoryItem" x:Uid="Nav_History">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE81C;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <!-- All pages stay alive: switching tabs must not drop a scan result or a running update. -->
+            <Grid>
+                <local:DriversPage x:Name="DriversView" />
+                <local:GpuPage x:Name="GpuView" Visibility="Collapsed" />
+                <local:HistoryPage x:Name="HistoryView" Visibility="Collapsed" />
+                <local:SettingsPage x:Name="SettingsView" Visibility="Collapsed" />
+            </Grid>
+        </NavigationView>
+    </Grid>
 </Window>

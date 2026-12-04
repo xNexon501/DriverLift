@@ -13,6 +13,11 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        // WHY: the system title bar is replaced by the TitleBar control, so the Mica backdrop and the menu's toggle
+        // button reach the top edge of the window. The caption buttons (minimize, maximize, close) stay the system's.
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
         AppWindow.Resize(new SizeInt32(1100, 760));
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "dydus.ico"));
         AppWindow.Closing += OnClosing;
@@ -27,6 +32,8 @@ public sealed partial class MainWindow : Window
             }
         };
     }
+
+    private void OnPaneToggleRequested(TitleBar sender, object args) => Navigation.IsPaneOpen = !Navigation.IsPaneOpen;
 
     private void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
