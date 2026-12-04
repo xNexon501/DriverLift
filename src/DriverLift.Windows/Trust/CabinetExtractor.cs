@@ -33,6 +33,7 @@ public static unsafe class CabinetExtractor
     /// is never installed, so only what is needed is written.
     /// </summary>
     /// <param name="maxTotalBytes">Limit on the uncompressed size of the extracted files.</param>
+    /// <param name="maxFiles">Limit on the number of files in the cabinet, extracted or not.</param>
     /// <exception cref="PackageVerificationException">A bad name, a limit exceeded, or SetupAPI failed.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
     public static IReadOnlyList<string> ExtractSome(
@@ -41,7 +42,8 @@ public static unsafe class CabinetExtractor
         Func<string, bool> include,
         long maxTotalBytes,
         CancellationToken ct,
-        out IReadOnlyList<string> allFiles)
+        out IReadOnlyList<string> allFiles,
+        int maxFiles = MaxFiles)
     {
         ArgumentNullException.ThrowIfNull(include);
         string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(targetDirectory)) + Path.DirectorySeparatorChar;
@@ -50,7 +52,7 @@ public static unsafe class CabinetExtractor
             throw new PackageVerificationException($"Extraction folder is not empty: {root}");
         }
 
-        var state = new State(root, include, maxTotalBytes, ct);
+        var state = new State(root, include, maxTotalBytes, maxFiles, ct);
         PSP_FILE_CALLBACK_W callback = state.Callback;
         bool ok;
         try
@@ -79,7 +81,7 @@ public static unsafe class CabinetExtractor
         return [.. state.Files.Order(StringComparer.OrdinalIgnoreCase)];
     }
 
-    private sealed class State(string root, Func<string, bool> include, long maxTotalBytes, CancellationToken ct)
+    private sealed class State(string root, Func<string, bool> include, long maxTotalBytes, int maxFiles, CancellationToken ct)
     {
         private long _totalBytes;
 
@@ -156,9 +158,9 @@ public static unsafe class CabinetExtractor
             {
                 Error = $"the cabinet lists '{name}' twice";
             }
-            else if (All.Count > MaxFiles)
+            else if (All.Count > maxFiles)
             {
-                Error = $"more than {MaxFiles} files";
+                Error = $"more than {maxFiles} files";
             }
             else if (!include(relative))
             {

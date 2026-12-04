@@ -102,8 +102,14 @@ public static class AcerPacks
     /// </summary>
     private const long MaxUnpackedBytes = 4L << 30;
 
-    /// <summary>Free space left after the download, for the unpacked drivers.</summary>
-    private const long ReserveBytes = 2L << 30;
+    /// <summary>
+    /// Free space that must be left after the download: as much as the second pass may unpack, so a full disk is
+    /// reported before the long download, not as a broken pack after it.
+    /// </summary>
+    private const long ReserveBytes = MaxUnpackedBytes;
+
+    /// <summary>WHY more than for a single driver package: a whole-model pack lists every file of every component (5863 in the TravelMate P614-53 pack).</summary>
+    private const int MaxListedFiles = 50_000;
 
     private static readonly TimeSpan _downloadTimeout = TimeSpan.FromHours(3);
 
@@ -153,7 +159,16 @@ public static class AcerPacks
             }
 
             var check = await Task.Run(() => Check(pack, cab, work, dump, platform, history, progress, log, ct), ct).ConfigureAwait(false);
-            File.Delete(cab);
+            try
+            {
+                // WHY best effort: the check is done; a scanner still holding the CAB must not throw it away.
+                File.Delete(cab);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                log?.Invoke($"Could not delete {cab}: {ex.Message}");
+            }
+
             return check;
         }
         catch
@@ -186,7 +201,7 @@ public static class AcerPacks
         // more than 5 GB, most of it graphics, firmware and applications that are never installed from here.
         progress?.Report(new AcerPackReading());
         string infDir = Directory.CreateDirectory(Path.Combine(work.FullName, "infs")).FullName;
-        var infFiles = CabinetExtractor.ExtractSome(cab, infDir, f => f.EndsWith(".inf", StringComparison.OrdinalIgnoreCase), MaxInfBytes, ct, out var all);
+        var infFiles = CabinetExtractor.ExtractSome(cab, infDir, f => f.EndsWith(".inf", StringComparison.OrdinalIgnoreCase), MaxInfBytes, ct, out var all, MaxListedFiles);
         var infs = PackageVerifier.ReadInfs(infDir, infFiles, platform, out _, OemPackage.MaxInfs);
         log?.Invoke($"{AcerCatalog.SourceName}: {all.Count} files, {infs.Count} readable INFs in {pack.FileName}");
 
@@ -195,8 +210,12 @@ public static class AcerPacks
         var firstPass = devices.ToDictionary(d => d, d => (Choice: PackageCheck.ChooseUpdate(infs, all, d, template, platform, out string? why, out _), Reason: why));
         var tentative = firstPass.Values.Select(v => v.Choice).OfType<PackageChoice>().Select(c => c.Inf).Distinct().ToList();
 
-        // Second pass: the folders of those INFs and of the INFs they copy along (CopyINF), nothing else.
-        var folders = tentative.SelectMany(Folders).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        // Second pass: the folders of those INFs and of the INFs they copy along (CopyINF), plus every file they
+        // name elsewhere in the pack (catalog, source files in a shared folder), nothing else.
+        var byPath = infs.GroupBy(i => i.RelativePath, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        var needed = tentative.SelectMany(i => Needed(i, byPath)).ToList();
+        var folders = needed.Where(n => n.IsFolder).Select(n => n.Path).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var single = needed.Where(n => !n.IsFolder).Select(n => n.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         string packageDir = Directory.CreateDirectory(Path.Combine(work.FullName, "package")).FullName;
         IReadOnlyList<string> files = [];
         IReadOnlyList<PackageInf> packageInfs = [];
@@ -204,7 +223,7 @@ public static class AcerPacks
         if (folders.Count > 0)
         {
             progress?.Report(new AcerPackUnpacking());
-            files = CabinetExtractor.ExtractSome(cab, packageDir, f => folders.Any(d => InFolder(f, d)), MaxUnpackedBytes, ct, out _);
+            files = CabinetExtractor.ExtractSome(cab, packageDir, f => single.Contains(f) || folders.Any(d => InFolder(f, d)), MaxUnpackedBytes, ct, out _, MaxListedFiles);
             packageInfs = PackageVerifier.ReadInfs(packageDir, files, platform, out unreadable, OemPackage.MaxInfs);
         }
 
@@ -224,21 +243,26 @@ public static class AcerPacks
                 continue;
             }
 
-            if (PackageCheck.ChooseUpdate(packageInfs, files, device, template, platform, out string? reason, out _) is { } choice)
+            // WHY only the INF the first pass chose, over the whole pack: the second pass sees only the unpacked
+            // folders, so a device the whole pack refused (two INFs are an update) could otherwise get one of them
+            // because another device's folder was unpacked.
+            var first = firstPass[device];
+            var choice = PackageCheck.ChooseUpdate(packageInfs, files, device, template, platform, out string? reason, out _);
+            if (first.Choice is { } chosen && choice is not null
+                && string.Equals(choice.Inf.RelativePath, chosen.Inf.RelativePath, StringComparison.OrdinalIgnoreCase))
             {
                 results.Add(new DeviceResult(device, DriverRanker.Check(device, platform, [choice.Offer.Candidate]), null, false));
                 continue;
             }
 
             // No usable offer: up to date or not in the pack, unless the pack has an update the rules refuse
-            // (two INFs for the device, a file missing), which is shown as that device's error. WHY the first pass's
-            // reason when it refused: the device's folders were then not unpacked, so the second pass can only say
-            // that no INF lists it.
+            // (two INFs for the device, a file missing), which is shown as that device's error.
             var check = DriverRanker.Check(device, platform, candidates);
-            var first = firstPass[device];
-            results.Add(check.Best is null
+            string why = first.Choice is null ? first.Reason ?? "no INF in the package is an update for this device"
+                : reason ?? $"{choice!.Inf.RelativePath} would be chosen instead of {first.Choice.Inf.RelativePath}";
+            results.Add(check.Best is null && first.Choice is null
                 ? new DeviceResult(device, check, null, false)
-                : new DeviceResult(device, null, $"Acer's driver pack can't be used for this device: {(first.Choice is null ? first.Reason : reason)}", false));
+                : new DeviceResult(device, null, $"Acer's driver pack can't be used for this device: {why}", false));
         }
 
         var run = new CheckRun(results, notes, WuaFailed: false, gpus, components) { AcerPack = pack };
@@ -258,10 +282,16 @@ public static class AcerPacks
         Date = pack.Date,
     };
 
-    /// <summary>The folder of an INF and of every INF it copies along, package-relative.</summary>
-    private static IEnumerable<string> Folders(PackageInf inf)
+    /// <summary>
+    /// What the install of <paramref name="inf"/> needs from the pack, package-relative: its folder (with everything
+    /// below it), its catalog and source files wherever they are, and the same for every INF it copies along.
+    /// </summary>
+    private static IEnumerable<(string Path, bool IsFolder)> Needed(PackageInf inf, Dictionary<string, PackageInf> byPath)
     {
-        yield return Path.GetDirectoryName(inf.RelativePath) ?? "";
+        foreach (var item in Own(inf))
+        {
+            yield return item;
+        }
 
         IReadOnlyList<string> copied;
         try
@@ -276,7 +306,32 @@ public static class AcerPacks
 
         foreach (string path in copied)
         {
-            yield return Path.GetDirectoryName(path) ?? "";
+            if (byPath.TryGetValue(path, out var other))
+            {
+                foreach (var item in Own(other))
+                {
+                    yield return item;
+                }
+            }
+            else
+            {
+                yield return (Path.GetDirectoryName(path) ?? "", true);
+            }
+        }
+
+        static IEnumerable<(string, bool)> Own(PackageInf inf)
+        {
+            yield return (Path.GetDirectoryName(inf.RelativePath) ?? "", true);
+            yield return (inf.RelativePath, false);
+            if (inf.CatalogFile is { } catalog)
+            {
+                yield return (catalog, false);
+            }
+
+            foreach (string file in inf.SourceFiles)
+            {
+                yield return (file, false);
+            }
         }
     }
 

@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Net;
 using DriverLift.Core.Hardware;
 using DriverLift.Core.Inf;
 using DriverLift.Sources.Gpu;
@@ -126,11 +125,12 @@ public static class AcerSource
         async Task<AcerPack?> FindAsync()
         {
             using var http = new VendorHttpClient(AcerCatalog.SourceName, AcerCatalog.Hosts, AcerCatalog.MaxCatalogBytes, handler, log: log);
+            // WHY a 404 is an error here, not "no pack": the catalog is one fixed file for every model, so a missing
+            // file means Acer moved it, which must show up as a failure.
             return await http.GetBytesAsync(
                 AcerCatalog.CatalogUri,
-                (status, body) => status == HttpStatusCode.NotFound ? null : AcerCatalog.FindPack(new MemoryStream(body, writable: false), model, platform),
-                ct,
-                parseNotFound: true).ConfigureAwait(false);
+                (_, body) => AcerCatalog.FindPack(new MemoryStream(body, writable: false), model, platform),
+                ct).ConfigureAwait(false);
         }
     }
 }

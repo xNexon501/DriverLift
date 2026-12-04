@@ -139,7 +139,8 @@ public static class UpdateChecker
                 errors.GetValueOrDefault(d),
                 notChecked.Contains(d)))
             .ToArray();
-        return new CheckRun(results, notes, wuaFailed, gpus, components) { AcerPack = acerPack };
+        // WHY not from a dump: checking the pack works only on the PC it runs on (it ranks against this PC's devices).
+        return new CheckRun(results, notes, wuaFailed, gpus, components) { AcerPack = fromDump ? null : acerPack };
     }
 
     /// <summary>

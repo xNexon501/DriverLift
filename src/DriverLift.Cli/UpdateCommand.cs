@@ -160,7 +160,7 @@ internal static class UpdateCommand
         {
             pack = await AcerPacks.CheckAsync(found, dump, platform, history.Current, new SyncProgress<AcerPackEvent>(AcerProgress()), options.Log, ct).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is PackageDownloadException or PackageVerificationException)
+        catch (Exception ex) when (ex is PackageDownloadException or PackageVerificationException or IOException or UnauthorizedAccessException)
         {
             Console.Error.WriteLine($"Error: Acer's driver pack can't be used: {ex.Message}");
             return 3;

@@ -22,6 +22,9 @@ public sealed partial class DriversPage : Page
     /// <summary>Acer's driver pack the shown results come from; null for a normal check. Holds an unpacked folder.</summary>
     private AcerPackCheck? _acerPack;
 
+    /// <summary>Completes when a running Acer pack check has ended and cleaned up; null when none runs.</summary>
+    private TaskCompletionSource? _acerCheckDone;
+
     public DriversPage()
     {
         InitializeComponent();
@@ -119,6 +122,8 @@ public sealed partial class DriversPage : Page
         CancelCheckButton.IsEnabled = true;
         using var cancel = new CancellationTokenSource();
         _cancel = cancel;
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _acerCheckDone = done;
         try
         {
             var progress = new Progress<AcerPackEvent>(OnAcerPackEvent);
@@ -141,7 +146,26 @@ public sealed partial class DriversPage : Page
         finally
         {
             _cancel = null;
+            _acerCheckDone = null;
+            done.SetResult();
         }
+    }
+
+    /// <summary>
+    /// Stops a running Acer pack check; the task completes once it has deleted its download. Null when none runs.
+    /// WHY the window waits for it: closed halfway, the partial 2 GB download would stay in the work folder.
+    /// </summary>
+    internal Task? StopAcerPackCheck()
+    {
+        if (_acerCheckDone is not { } done)
+        {
+            return null;
+        }
+
+        CancelCheckButton.IsEnabled = false;
+        CheckStatus.Text = Strings.Get("Check_Cancelling");
+        _cancel?.Cancel();
+        return done.Task;
     }
 
     private void OnAcerPackEvent(AcerPackEvent e)

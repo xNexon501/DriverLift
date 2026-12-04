@@ -54,6 +54,15 @@ public sealed partial class MainWindow : Window
     {
         if (!Activity.Busy)
         {
+            if (DriversView.StopAcerPackCheck() is { } stopping)
+            {
+                // Closes again once the check has cleaned up; then no check runs.
+                args.Cancel = true;
+                await stopping;
+                Close();
+                return;
+            }
+
             // WHY: a checked Acer driver pack keeps its unpacked drivers in the work folder until it is discarded.
             DriversView.DiscardAcerPack();
             return;
