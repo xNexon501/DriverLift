@@ -192,12 +192,8 @@ public static class AcerPacks
 
         var (devices, gpus, components) = UpdateChecker.Checkable(dump.Devices);
         var template = Template(pack);
-        var tentative = devices
-            .Select(d => PackageCheck.ChooseUpdate(infs, all, d, template, platform, out _, out _))
-            .OfType<PackageChoice>()
-            .Select(c => c.Inf)
-            .Distinct()
-            .ToList();
+        var firstPass = devices.ToDictionary(d => d, d => (Choice: PackageCheck.ChooseUpdate(infs, all, d, template, platform, out string? why, out _), Reason: why));
+        var tentative = firstPass.Values.Select(v => v.Choice).OfType<PackageChoice>().Select(c => c.Inf).Distinct().ToList();
 
         // Second pass: the folders of those INFs and of the INFs they copy along (CopyINF), nothing else.
         var folders = tentative.SelectMany(Folders).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -235,11 +231,14 @@ public static class AcerPacks
             }
 
             // No usable offer: up to date or not in the pack, unless the pack has an update the rules refuse
-            // (two INFs for the device, a file missing), which is shown as that device's error.
+            // (two INFs for the device, a file missing), which is shown as that device's error. WHY the first pass's
+            // reason when it refused: the device's folders were then not unpacked, so the second pass can only say
+            // that no INF lists it.
             var check = DriverRanker.Check(device, platform, candidates);
+            var first = firstPass[device];
             results.Add(check.Best is null
                 ? new DeviceResult(device, check, null, false)
-                : new DeviceResult(device, null, $"Acer's driver pack can't be used for this device: {reason}", false));
+                : new DeviceResult(device, null, $"Acer's driver pack can't be used for this device: {(first.Choice is null ? first.Reason : reason)}", false));
         }
 
         var run = new CheckRun(results, notes, WuaFailed: false, gpus, components) { AcerPack = pack };
