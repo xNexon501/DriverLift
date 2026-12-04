@@ -55,6 +55,32 @@ public class DriverRankerTests
         Assert.False(result.ManualOnly);
     }
 
+    private static DriverCandidate FromSource(string source, string version = "24.70.0.3", bool makerPackage = false) =>
+        Candidate(version, "2026-09-01", id: source) with
+        {
+            Source = source,
+            Download = makerPackage ? new PackageDownload(new Uri("https://downloads.example.com/p.exe"), "p.exe", new byte[32], null) : null,
+        };
+
+    [Fact]
+    public void OnATie_TheMakersPackageWins_ThenTheCatalog_ThenWindowsUpdate()
+    {
+        var wua = FromSource(DriverCandidate.WindowsUpdateSourceName);
+        var catalog = FromSource("Microsoft Update Catalog");
+        var maker = FromSource("HP", makerPackage: true);
+
+        Assert.Same(maker, DriverRanker.Check(Ax210(), _win11, [wua, catalog, maker]).Best!.Candidate);
+        Assert.Same(catalog, DriverRanker.Check(Ax210(), _win11, [wua, catalog]).Best!.Candidate);
+    }
+
+    [Fact]
+    public void ANewerVersion_StillBeatsTheMakersPackage()
+    {
+        var newer = FromSource(DriverCandidate.WindowsUpdateSourceName, "24.80.0.1");
+
+        Assert.Same(newer, DriverRanker.Check(Ax210(), _win11, [FromSource("HP", makerPackage: true), newer]).Best!.Candidate);
+    }
+
     [Fact]
     public void SameVersion_IsUpToDate()
     {

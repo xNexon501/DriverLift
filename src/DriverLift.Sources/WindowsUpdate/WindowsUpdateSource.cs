@@ -10,7 +10,7 @@ namespace DriverLift.Sources.WindowsUpdate;
 /// </summary>
 public sealed class WindowsUpdateSource : IDriverSource
 {
-    public const string SourceName = "Windows Update";
+    public const string SourceName = DriverCandidate.WindowsUpdateSourceName;
 
     private readonly Func<CancellationToken, Task<IReadOnlyList<WuaDriverUpdate>>> _search;
     private readonly Lock _lock = new();

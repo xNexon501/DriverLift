@@ -6,6 +6,9 @@ namespace DriverLift.Core.Drivers;
 /// </summary>
 public sealed record DriverCandidate
 {
+    /// <summary>The <see cref="Source"/> of Windows Update's offers.</summary>
+    public const string WindowsUpdateSourceName = "Windows Update";
+
     /// <summary>Source name, e.g. "Microsoft Update Catalog".</summary>
     public required string Source { get; init; }
 

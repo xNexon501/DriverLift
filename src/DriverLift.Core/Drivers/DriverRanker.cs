@@ -53,6 +53,7 @@ public static class DriverRanker
             .OrderByDescending(o => o.Candidate.Version)
             .ThenByDescending(o => o.Candidate.Date)
             .ThenBy(o => o.MatchIndex)
+            .ThenBy(o => TiePriority(o.Candidate))
             .FirstOrDefault();
 
         var status = best is not null ? UpdateStatus.UpdateAvailable
@@ -105,6 +106,17 @@ public static class DriverRanker
             return (null, new DriverOffer(c, usableIds[index], index));
         }
     }
+
+    /// <summary>
+    /// Among offers equal in version, date and match: the PC maker's package first (made for this model), then the
+    /// Microsoft Update Catalog, then Windows Update. WHY the catalog before Windows Update: Windows Update gives no
+    /// download link for drivers, so its offer is fetched from the catalog anyway, at the cost of one more lookup from
+    /// the catalog's small per-run budget. A maker's offer is the one with a download of its own.
+    /// </summary>
+    private static int TiePriority(DriverCandidate candidate) =>
+        candidate.Download is not null ? 0
+        : candidate.Source == DriverCandidate.WindowsUpdateSourceName ? 2
+        : 1;
 
     /// <summary>
     /// Hardware IDs, then compatible IDs, most specific first. All compatible IDs only when the device has
