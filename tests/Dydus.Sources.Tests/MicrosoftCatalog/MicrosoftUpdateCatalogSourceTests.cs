@@ -189,8 +189,15 @@ public class MicrosoftUpdateCatalogSourceTests
         Assert.Equal(MicrosoftUpdateCatalogSource.MaxQueriesPerDevice, ids.Count);
     }
 
+    /// <summary>The dev PC's AX210 with an older driver than the catalog's newest, so its details page is read.</summary>
+    private static Device OlderAx210()
+    {
+        var device = Fixtures.DevPcAx210();
+        return device with { Driver = device.Driver! with { Version = "24.20.0.4" } };
+    }
+
     [Fact]
-    public async Task FindCandidates_UpToDateDevice_ReadsOneDetailsPage()
+    public async Task FindCandidates_UpToDateDevice_NeedsNoDetailsPage()
     {
         var handler = RecordedCatalog();
         using var source = new MicrosoftUpdateCatalogSource(FastClient(handler));
@@ -203,11 +210,45 @@ public class MicrosoftUpdateCatalogSourceTests
         Assert.Equal(new DriverVersion(24, 40, 0, 4), candidate.Version);
         Assert.Equal(26100, candidate.MinOsBuild);
         Assert.Equal(MicrosoftUpdateCatalogSource.SourceName, candidate.Source);
-        Assert.Equal(2, handler.Requests.Count);
-        Assert.All(handler.Requests, u => Assert.Equal("https://www.catalog.update.microsoft.com", u.GetLeftPart(UriPartial.Authority)));
+        Assert.Equal([Fixtures.Ax210Subsys], candidate.HardwareIds);
+        var search = Assert.Single(handler.Requests);
+        Assert.EndsWith("/Search.aspx", search.AbsolutePath, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("https://www.catalog.update.microsoft.com", search.GetLeftPart(UriPartial.Authority));
 
-        // The installed driver is exactly this version: the ranker reports the device as up to date.
-        Assert.Equal(UpdateStatus.UpToDate, DriverRanker.Check(device, _win11, candidates).Status);
+        // The installed driver is exactly this version: the ranker reports the device as up to date, with no offer.
+        var check = DriverRanker.Check(device, _win11, candidates);
+        Assert.Equal(UpdateStatus.UpToDate, check.Status);
+        Assert.Null(check.Best);
+    }
+
+    [Fact]
+    public async Task FindCandidates_OlderDriver_ReadsOneDetailsPageAndOffersIt()
+    {
+        var handler = RecordedCatalog();
+        using var source = new MicrosoftUpdateCatalogSource(FastClient(handler));
+        var device = OlderAx210();
+
+        var candidates = await source.FindCandidatesAsync(device, _win11, TestContext.Current.CancellationToken);
+
+        var candidate = Assert.Single(candidates);
+        Assert.Equal(new DriverVersion(24, 40, 0, 4), candidate.Version);
+        Assert.Contains(Fixtures.Ax210Subsys, candidate.HardwareIds, StringComparer.OrdinalIgnoreCase);
+        Assert.True(candidate.HardwareIds.Count > 1, "the hardware IDs come from the details page");
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Equal(UpdateStatus.UpdateAvailable, DriverRanker.Check(device, _win11, candidates).Status);
+    }
+
+    [Fact]
+    public void NotNewerFromSearch_NeverForADeviceWithoutADriverOrANewerRow()
+    {
+        var rows = CatalogParser.ParseSearch(Fixtures.SearchAx210)
+            .Select(r => (Row: r, MinBuild: CatalogProducts.MinBuild(r.Products)))
+            .ToList();
+
+        Assert.Null(MicrosoftUpdateCatalogSource.NotNewerFromSearch(rows, Fixtures.Ax210Subsys, Fixtures.DevPcAx210() with { Driver = null }, _win11));
+        Assert.Null(MicrosoftUpdateCatalogSource.NotNewerFromSearch(rows, Fixtures.Ax210Subsys, OlderAx210(), _win11));
+        Assert.Null(MicrosoftUpdateCatalogSource.NotNewerFromSearch(rows, Fixtures.Ax210Subsys, Fixtures.DevPcAx210(), new TargetPlatform("amd64", 10, 0, 10240)));
+        Assert.NotNull(MicrosoftUpdateCatalogSource.NotNewerFromSearch(rows, Fixtures.Ax210Subsys, Fixtures.DevPcAx210(), _win11));
     }
 
     [Fact]
@@ -300,7 +341,7 @@ public class MicrosoftUpdateCatalogSourceTests
             uri.AbsolutePath.EndsWith("Search.aspx", StringComparison.OrdinalIgnoreCase) ? FakeHandler.Html(Fixtures.SearchAx210) : ErrorPageRedirect());
         using var source = new MicrosoftUpdateCatalogSource(FastClient(handler));
 
-        var candidates = await source.FindCandidatesAsync(Fixtures.DevPcAx210(), _win11, TestContext.Current.CancellationToken);
+        var candidates = await source.FindCandidatesAsync(OlderAx210(), _win11, TestContext.Current.CancellationToken);
 
         Assert.Empty(candidates);
         Assert.Equal(2, handler.Requests.Count);
@@ -336,7 +377,7 @@ public class MicrosoftUpdateCatalogSourceTests
             uri.AbsolutePath.EndsWith("Search.aspx", StringComparison.OrdinalIgnoreCase) ? Fixtures.SearchAx210 : details));
         using var source = new MicrosoftUpdateCatalogSource(FastClient(handler));
 
-        var candidates = await source.FindCandidatesAsync(Fixtures.DevPcAx210(), _win11, TestContext.Current.CancellationToken);
+        var candidates = await source.FindCandidatesAsync(OlderAx210(), _win11, TestContext.Current.CancellationToken);
 
         Assert.Equal(new DriverVersion(24, 40, 0, 4), Assert.Single(candidates).Version);
     }
@@ -372,7 +413,7 @@ public class MicrosoftUpdateCatalogSourceTests
         await source.FindCandidatesAsync(device, _win11, TestContext.Current.CancellationToken);
         await source.FindCandidatesAsync(device, _win11, TestContext.Current.CancellationToken);
 
-        Assert.Equal(2, handler.Requests.Count);
+        Assert.Single(handler.Requests);
     }
 
     [Fact]
@@ -414,13 +455,13 @@ public class MicrosoftUpdateCatalogSourceTests
             var first = RecordedCatalog();
             using (var source = new MicrosoftUpdateCatalogSource(FastClient(first, cache)))
             {
-                await source.FindCandidatesAsync(Fixtures.DevPcAx210(), _win11, TestContext.Current.CancellationToken);
+                await source.FindCandidatesAsync(OlderAx210(), _win11, TestContext.Current.CancellationToken);
             }
 
             var second = new FakeHandler(_ => throw new InvalidOperationException("network used"));
             using (var source = new MicrosoftUpdateCatalogSource(FastClient(second, cache)))
             {
-                var candidates = await source.FindCandidatesAsync(Fixtures.DevPcAx210(), _win11, TestContext.Current.CancellationToken);
+                var candidates = await source.FindCandidatesAsync(OlderAx210(), _win11, TestContext.Current.CancellationToken);
                 Assert.Single(candidates);
             }
 

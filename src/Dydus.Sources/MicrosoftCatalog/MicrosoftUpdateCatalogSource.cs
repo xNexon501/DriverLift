@@ -67,6 +67,7 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
         ArgumentNullException.ThrowIfNull(platform);
 
         var rows = new Dictionary<Guid, (CatalogSearchRow Row, int? MinBuild)>();
+        string? foundBy = null;
         foreach (string query in QueryIds(device))
         {
             foreach (var row in await SearchAsync(query, cancellationToken).ConfigureAwait(false))
@@ -76,11 +77,17 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
 
             if (rows.Count > 0)
             {
+                foundBy = query;
                 break;
             }
         }
 
         var selected = SelectForDetails(rows.Values, device, platform);
+        if (selected.Count == 0)
+        {
+            return foundBy is not null && NotNewerFromSearch(rows.Values, foundBy, device, platform) is { } notNewer ? [notNewer] : [];
+        }
+
         var details = await Task.WhenAll(selected.Select(r => DetailsAsync(r.Row.UpdateId, cancellationToken))).ConfigureAwait(false);
 
         var candidates = new List<DriverCandidate>(details.Length);
@@ -208,30 +215,69 @@ public sealed class MicrosoftUpdateCatalogSource : IDriverSource, IDisposable
     }
 
     /// <summary>
-    /// Picks which search rows are worth a details request. WHY pre-filter here when the ranker decides
-    /// anyway: each row costs a request, and rows for another OS or with a version that isn't newer
-    /// can't win. One not-newer row is still read so the ranker can tell "up to date" from "not found".
+    /// Picks which search rows are worth a details request: only rows that could be an update. WHY pre-filter here when
+    /// the ranker decides anyway: each row costs a request, and rows for another OS or with a version that isn't newer
+    /// can't win. Empty when no row is newer than the installed driver (see <see cref="NotNewerFromSearch"/>).
     /// </summary>
     internal static List<(CatalogSearchRow Row, int? MinBuild)> SelectForDetails(
         IEnumerable<(CatalogSearchRow Row, int? MinBuild)> rows, Device device, TargetPlatform platform)
     {
         var installed = DriverVersion.ParseOrNull(device.Driver?.Version);
-        var fitting = rows
+        return Fitting(rows, platform)
+            .Where(r => device.Driver is null || (installed is { } iv && r.Version > iv))
+            .Take(MaxDetailsPerDevice)
+            .Select(r => (r.Row, r.MinBuild))
+            .ToList();
+    }
+
+    /// <summary>
+    /// For a device with a driver when no search row is newer: the newest row for this Windows as a candidate made
+    /// from the search alone, so the ranker reports the device as up to date instead of "nothing found". It names the
+    /// searched ID as its hardware ID and this PC's architecture, which the details page would have confirmed.
+    /// WHY without the details page: it would cost one more request from the catalog's small budget (about 18 per 5
+    /// minutes) only to tell "up to date" from "not found", and most devices are up to date. Such a candidate can never
+    /// become an offer: its version is not newer than the installed driver, and the ranker never offers that.
+    /// Null for a device without a driver (every fitting row is read then) or when no row fits this Windows.
+    /// </summary>
+    internal static DriverCandidate? NotNewerFromSearch(
+        IEnumerable<(CatalogSearchRow Row, int? MinBuild)> rows, string searchedId, Device device, TargetPlatform platform)
+    {
+        if (device.Driver is null || Fitting(rows, platform).FirstOrDefault() is not { Version: { } version } newest)
+        {
+            return null;
+        }
+
+        var installed = DriverVersion.ParseOrNull(device.Driver.Version);
+        if (installed is { } iv && version > iv)
+        {
+            // Not reached through FindCandidatesAsync (such a row gets its details page); kept so this can't offer anything.
+            return null;
+        }
+
+        return new DriverCandidate
+        {
+            Source = SourceName,
+            Id = newest.Row.UpdateId.ToString("D", CultureInfo.InvariantCulture),
+            Title = newest.Row.Title,
+            Version = version,
+            Date = newest.Row.LastUpdated ?? DateOnly.MinValue,
+            Architectures = [platform.Architecture],
+            MinOsBuild = newest.MinBuild,
+            HardwareIds = [searchedId],
+            SizeBytes = newest.Row.SizeBytes,
+        };
+    }
+
+    /// <summary>Rows for this Windows build with a known version, newest first.</summary>
+    private static List<(CatalogSearchRow Row, int? MinBuild, DriverVersion? Version)> Fitting(
+        IEnumerable<(CatalogSearchRow Row, int? MinBuild)> rows, TargetPlatform platform) =>
+        rows
             .Where(r => r.MinBuild is { } b && b <= platform.Build)
             .Select(r => (r.Row, r.MinBuild, Version: VersionOf(r.Row.Version, r.Row.Title)))
             .Where(r => r.Version is not null)
             .OrderByDescending(r => r.Version)
             .ThenByDescending(r => r.Row.LastUpdated)
             .ToList();
-
-        var newer = fitting
-            .Where(r => device.Driver is null || (installed is { } iv && r.Version > iv))
-            .Take(MaxDetailsPerDevice)
-            .Select(r => (r.Row, r.MinBuild))
-            .ToList();
-
-        return newer.Count > 0 ? newer : fitting.Take(1).Select(r => (r.Row, r.MinBuild)).ToList();
-    }
 
     private Task<IReadOnlyList<CatalogSearchRow>> SearchAsync(string hardwareId, CancellationToken cancellationToken) =>
         _searches.GetOrAdd(hardwareId, id => SearchOrSkipAsync(id, cancellationToken));
