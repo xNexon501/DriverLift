@@ -105,6 +105,12 @@
                         <Button x:Uid="Results_OpenGpuTab" Click="OnOpenGpuTabClick" />
                     </InfoBar.ActionButton>
                 </InfoBar>
+                <!-- Acer: its catalog names one whole-model driver pack, which is checked only on request (about 2 GB). -->
+                <InfoBar x:Name="AcerBar" Severity="Informational" IsOpen="False" IsClosable="False">
+                    <InfoBar.ActionButton>
+                        <Button x:Name="CheckAcerPackButton" x:Uid="Results_CheckAcerPack" Click="OnCheckAcerPackClick" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
             </StackPanel>
 
             <ScrollViewer Grid.Row="2">

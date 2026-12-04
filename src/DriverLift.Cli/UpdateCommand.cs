@@ -175,7 +175,7 @@ internal static class UpdateCommand
             pack.Dispose();
             if (pack.DeleteError is { } error)
             {
-                Console.Error.WriteLine($"Warning: {error}");
+                Console.Error.WriteLine($"Warning: could not delete {pack.WorkFolder}: {error}");
             }
         }
     }

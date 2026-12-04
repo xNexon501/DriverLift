@@ -19,6 +19,9 @@ public sealed partial class DriversPage : Page
     private CheckResults? _results;
     private bool _updatingSelection;
 
+    /// <summary>Acer's driver pack the shown results come from; null for a normal check. Holds an unpacked folder.</summary>
+    private AcerPackCheck? _acerPack;
+
     public DriversPage()
     {
         InitializeComponent();
@@ -54,6 +57,7 @@ public sealed partial class DriversPage : Page
 
     private async void OnScanClick(object sender, RoutedEventArgs e)
     {
+        DiscardAcerPack();
         ErrorBar.IsOpen = false;
         Show(CheckingPanel);
         CheckStatus.Text = Strings.Get("Check_Scanning");
@@ -96,6 +100,86 @@ public sealed partial class DriversPage : Page
     }
 
     private void OnOpenGpuTabClick(object sender, RoutedEventArgs e) => OpenGpuTabRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>
+    /// Downloads and checks Acer's driver pack for this model; its offers then replace the list. WHY only on request:
+    /// the pack is about 2 GB, and Acer's catalog says nothing about the drivers in it.
+    /// </summary>
+    private async void OnCheckAcerPackClick(object sender, RoutedEventArgs e)
+    {
+        if (_results is not { Run.AcerPack: { } found } results)
+        {
+            return;
+        }
+
+        ErrorBar.IsOpen = false;
+        Show(CheckingPanel);
+        CheckStatus.Text = Strings.Get("Check_AcerStarting");
+        CheckProgress.IsIndeterminate = true;
+        CancelCheckButton.IsEnabled = true;
+        using var cancel = new CancellationTokenSource();
+        _cancel = cancel;
+        try
+        {
+            var progress = new Progress<AcerPackEvent>(OnAcerPackEvent);
+            var history = HistoryFile.TryOpen(out _)?.Current;
+            var pack = await Task.Run(() => AcerPacks.CheckAsync(found, results.Dump, results.Platform, history, progress, log: null, cancel.Token), cancel.Token);
+            DiscardAcerPack();
+            _acerPack = pack;
+            ShowResults(results.Dump, results.Platform, pack.Run);
+        }
+        catch (OperationCanceledException)
+        {
+            Show(ResultsPanel);
+        }
+        catch (Exception ex)
+        {
+            // WHY every exception: an async void handler must not let one escape (download, MD5, unpacking, disk).
+            ShowRunError(Strings.Format("Error_AcerPack", ex.Message));
+            Show(ResultsPanel);
+        }
+        finally
+        {
+            _cancel = null;
+        }
+    }
+
+    private void OnAcerPackEvent(AcerPackEvent e)
+    {
+        switch (e)
+        {
+            case AcerPackDownloadProgressed { Progress: { TotalBytes: > 0 and { } total } p }:
+                CheckProgress.IsIndeterminate = false;
+                CheckProgress.Maximum = total;
+                CheckProgress.Value = p.Bytes;
+                CheckStatus.Text = Strings.Format("Check_AcerDownloading", p.Bytes >> 20, total >> 20);
+                break;
+            case AcerPackReading:
+                CheckProgress.IsIndeterminate = true;
+                CheckStatus.Text = Strings.Get("Check_AcerReading");
+                break;
+            case AcerPackUnpacking:
+                CheckProgress.IsIndeterminate = true;
+                CheckStatus.Text = Strings.Get("Check_AcerUnpacking");
+                break;
+        }
+    }
+
+    /// <summary>Deletes the unpacked Acer pack, if any (a new scan, after its update run, or when the window closes).</summary>
+    internal void DiscardAcerPack()
+    {
+        if (_acerPack is not { } pack)
+        {
+            return;
+        }
+
+        _acerPack = null;
+        pack.Dispose();
+        if (pack.DeleteError is { } error)
+        {
+            ShowWarning(Strings.Format("Warning_WorkFolder", pack.WorkFolder, error));
+        }
+    }
 
     private void OnCancelCheckClick(object sender, RoutedEventArgs e)
     {
@@ -154,6 +238,16 @@ public sealed partial class DriversPage : Page
                 ? " " + Strings.Format("Results_GpuComponents", string.Join(", ", run.GpuComponents.Select(d => d.DisplayName)))
                 : "");
         GpuBar.IsOpen = run.Gpus.Count > 0;
+
+        bool fromPack = _acerPack is not null && ReferenceEquals(_acerPack.Run, run);
+        if (run.AcerPack is { } acer)
+        {
+            string date = acer.Date.ToString("d", System.Globalization.CultureInfo.CurrentCulture);
+            AcerBar.Message = Strings.Format(fromPack ? "Results_FromAcerPack" : "Results_AcerPack", acer.Model, date);
+            CheckAcerPackButton.Visibility = fromPack ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        AcerBar.IsOpen = run.AcerPack is not null;
 
         UpdateSelection();
         Show(ResultsPanel);

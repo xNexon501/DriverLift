@@ -660,4 +660,28 @@
   <data name="Gpu_ConfirmBodyIntel" xml:space="preserve">
     <value>Instalowany jest sterownik ekranu Intel z certyfikatem WHQL z Microsoft Update Catalog, razem z komponentami pomocniczymi, które wnosi sam pakiet sterownika. Instalator Intela nie jest uruchamiany. Najpierw powstaje punkt przywracania. Podczas instalacji ekran może na chwilę zgasnąć.</value>
   </data>
+  <data name="Results_AcerPack" xml:space="preserve">
+    <value>Acer ma pakiet sterowników dla modelu {0} ({1}). Sprawdzenie pobiera cały pakiet, około 2 GB, i proponuje sterowniki z niego, które są nowsze od Twoich.</value>
+  </data>
+  <data name="Results_FromAcerPack" xml:space="preserve">
+    <value>Te wyniki pochodzą z pakietu sterowników Acera dla modelu {0} ({1}). Instalowane są z niego tylko sterowniki podpisane przez Microsoft (WHQL), a nic innego z pakietu nie jest uruchamiane.</value>
+  </data>
+  <data name="Results_CheckAcerPack.Content" xml:space="preserve">
+    <value>Sprawdź pakiet Acera</value>
+  </data>
+  <data name="Check_AcerStarting" xml:space="preserve">
+    <value>Pobieranie pakietu sterowników Acera...</value>
+  </data>
+  <data name="Check_AcerDownloading" xml:space="preserve">
+    <value>Pobieranie pakietu sterowników Acera: {0} z {1} MB</value>
+  </data>
+  <data name="Check_AcerReading" xml:space="preserve">
+    <value>Odczytywanie sterowników z pakietu Acera...</value>
+  </data>
+  <data name="Check_AcerUnpacking" xml:space="preserve">
+    <value>Rozpakowywanie nowszych sterowników...</value>
+  </data>
+  <data name="Error_AcerPack" xml:space="preserve">
+    <value>Nie można użyć pakietu sterowników Acera: {0}</value>
+  </data>
 </root>

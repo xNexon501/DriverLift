@@ -54,6 +54,8 @@ public sealed partial class MainWindow : Window
     {
         if (!Activity.Busy)
         {
+            // WHY: a checked Acer driver pack keeps its unpacked drivers in the work folder until it is discarded.
+            DriversView.DiscardAcerPack();
             return;
         }
 

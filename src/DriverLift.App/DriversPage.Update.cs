@@ -80,7 +80,12 @@ public sealed partial class DriversPage
         {
             var options = new UpdateOptions(AskWhenRestoreOff: AskRestoreOffAsync);
             var progress = new Progress<UpdateEvent>(OnUpdateEvent);
-            outcome = await Task.Run(() => Updater.RunAsync(plan.Items, results.Platform, history, options, progress, log: null, cancel.Token), CancellationToken.None);
+            var pack = _acerPack;
+            outcome = await Task.Run(
+                () => pack is null
+                    ? Updater.RunAsync(plan.Items, results.Platform, history, options, progress, log: null, cancel.Token)
+                    : Updater.RunAsync(plan.Items, pack, results.Platform, history, options, progress, log: null, cancel.Token),
+                CancellationToken.None);
         }
         catch (Exception ex)
         {
@@ -94,6 +99,9 @@ public sealed partial class DriversPage
             _cancel = null;
             _updating = false;
             Activity.Updating = false;
+
+            // WHY now: what was installed is in the driver store; the run view offers only "Scan again" from here.
+            DiscardAcerPack();
         }
 
         ShowSummary(outcome);

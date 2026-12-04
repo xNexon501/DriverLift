@@ -63,7 +63,10 @@ public sealed class AcerPackCheck : IDisposable
 
     internal IReadOnlyDictionary<string, string> Unreadable { get; }
 
-    /// <summary>Set when the work folder couldn't be deleted.</summary>
+    /// <summary>The work folder that holds the unpacked pack.</summary>
+    public string WorkFolder => _work.FullName;
+
+    /// <summary>Set when <see cref="WorkFolder"/> couldn't be deleted: the error.</summary>
     public string? DeleteError { get; private set; }
 
     public void Dispose()
@@ -74,7 +77,7 @@ public sealed class AcerPackCheck : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            DeleteError = $"could not delete {_work.FullName}: {ex.Message}";
+            DeleteError = ex.Message;
         }
     }
 }
