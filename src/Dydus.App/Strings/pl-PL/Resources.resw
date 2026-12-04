@@ -54,9 +54,6 @@
   <data name="Error_Architecture" xml:space="preserve">
     <value>Ta architektura procesora ({0}) nie jest obsługiwana.</value>
   </data>
-  <data name="Results_CheckRest.Content" xml:space="preserve">
-    <value>Sprawdź resztę</value>
-  </data>
   <data name="Results_SelectAll.Content" xml:space="preserve">
     <value>Zaznacz wszystko</value>
   </data>
@@ -77,9 +74,6 @@
   </data>
   <data name="Results_Failed" xml:space="preserve">
     <value>Sprawdzenie nie powiodło się dla urządzeń: {0}.</value>
-  </data>
-  <data name="Results_NotChecked" xml:space="preserve">
-    <value>Jeszcze niesprawdzone urządzenia: {0}. Microsoft Update Catalog odpowiada tylko na kilka zapytań co 5 minut. Resztę sprawdzisz, gdy przycisk stanie się aktywny.</value>
   </data>
   <data name="Results_Gpus" xml:space="preserve">
     <value>Kart graficznych nie ma na tej liście: aktualizuje się je tylko pakietem producenta, w zakładce Karta graficzna. Znalezione: {0}.</value>
@@ -683,5 +677,20 @@
   </data>
   <data name="Error_AcerPack" xml:space="preserve">
     <value>Nie można użyć pakietu sterowników Acera: {0}</value>
+  </data>
+  <data name="Results_NotCheckedWaiting" xml:space="preserve">
+    <value>Jeszcze niesprawdzone urządzenia: {0}. Microsoft Update Catalog odpowiada tylko na kilka zapytań co 5 minut. DYDUŚ sprawdzi je automatycznie za {1}.</value>
+  </data>
+  <data name="Results_NotCheckedWaitingOne" xml:space="preserve">
+    <value>Jedno urządzenie nie jest jeszcze sprawdzone: Microsoft Update Catalog odpowiada tylko na kilka zapytań co 5 minut. DYDUŚ sprawdzi je automatycznie za {0}.</value>
+  </data>
+  <data name="Results_NotCheckedChecking" xml:space="preserve">
+    <value>Sprawdzam pozostałe urządzenia w Microsoft Update Catalog ({0})...</value>
+  </data>
+  <data name="Results_NotCheckedCheckingOne" xml:space="preserve">
+    <value>Sprawdzam ostatnie urządzenie w Microsoft Update Catalog...</value>
+  </data>
+  <data name="Warning_ContinueFailed" xml:space="preserve">
+    <value>Nie udało się sprawdzić pozostałych urządzeń: {0} Skanuj ponownie, żeby je sprawdzić.</value>
   </data>
 </root>

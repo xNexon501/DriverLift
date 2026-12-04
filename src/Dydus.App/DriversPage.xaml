@@ -94,10 +94,9 @@
             </Grid>
 
             <StackPanel Grid.Row="1" Spacing="8">
+                <!-- Devices the catalog's budget didn't reach: checked automatically once it is free again. -->
                 <InfoBar x:Name="NotCheckedBar" Severity="Informational" IsOpen="False" IsClosable="False">
-                    <InfoBar.ActionButton>
-                        <Button x:Name="CheckRestButton" x:Uid="Results_CheckRest" Click="OnScanClick" />
-                    </InfoBar.ActionButton>
+                    <ProgressBar x:Name="ContinueProgress" Visibility="Collapsed" Margin="0,0,0,12" />
                 </InfoBar>
                 <!-- GPUs are left out of this list: they get their vendor's package on the graphics card tab. -->
                 <InfoBar x:Name="GpuBar" Severity="Informational" IsOpen="False" IsClosable="False">

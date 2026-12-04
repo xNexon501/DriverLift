@@ -44,6 +44,10 @@ public sealed partial class DriversPage
             return;
         }
 
+        // WHY after the confirm: cancelled, the remaining devices are still checked later. Confirmed, the update run
+        // needs the catalog itself (download lookups), so the background check stops; the plan is already fixed.
+        await StopContinuingAsync();
+
         ErrorBar.IsOpen = false;
         FileStream? runLock;
         try

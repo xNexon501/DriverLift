@@ -3,7 +3,6 @@ using Dydus.Core.Hardware;
 using Dydus.Core.Inf;
 using Dydus.Core.Settings;
 using Dydus.Engine;
-using Dydus.Sources.MicrosoftCatalog;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -29,8 +28,8 @@ public sealed partial class DriversPage : Page
     {
         InitializeComponent();
         _quotaTimer = DispatcherQueue.CreateTimer();
-        _quotaTimer.Interval = TimeSpan.FromSeconds(10);
-        _quotaTimer.Tick += (_, _) => RefreshCheckRestButton();
+        _quotaTimer.Interval = TimeSpan.FromSeconds(1);
+        _quotaTimer.Tick += (_, _) => OnQuotaTick();
         if (!Program.ComSecurityReady)
         {
             WarningBar.Message = Strings.Get("Warning_ComSecurity");
@@ -60,6 +59,7 @@ public sealed partial class DriversPage : Page
 
     private async void OnScanClick(object sender, RoutedEventArgs e)
     {
+        await StopContinuingAsync();
         DiscardAcerPack();
         ErrorBar.IsOpen = false;
         Show(CheckingPanel);
@@ -115,6 +115,7 @@ public sealed partial class DriversPage : Page
             return;
         }
 
+        await StopContinuingAsync();
         ErrorBar.IsOpen = false;
         Show(CheckingPanel);
         CheckStatus.Text = Strings.Get("Check_AcerStarting");
@@ -136,12 +137,14 @@ public sealed partial class DriversPage : Page
         catch (OperationCanceledException)
         {
             Show(ResultsPanel);
+            ScheduleContinue(results.Run.Results.Count(r => r.Status == DeviceStatus.NotChecked));
         }
         catch (Exception ex)
         {
             // WHY every exception: an async void handler must not let one escape (download, MD5, unpacking, disk).
             ShowRunError(Strings.Format("Error_AcerPack", ex.Message));
             Show(ResultsPanel);
+            ScheduleContinue(results.Run.Results.Count(r => r.Status == DeviceStatus.NotChecked));
         }
         finally
         {
@@ -245,17 +248,8 @@ public sealed partial class DriversPage : Page
             WarningBar.IsOpen = true;
         }
 
-        // WHY a bar and no automatic retry: the catalog allows about 18 requests per 5 minutes. Checking again
-        // later only asks about the rest; the devices already checked come from the cache.
-        int notChecked = run.Results.Count(r => r.Status == DeviceStatus.NotChecked);
-        NotCheckedBar.Message = Strings.Format("Results_NotChecked", notChecked);
-        NotCheckedBar.IsOpen = notChecked > 0;
-        _quotaTimer.Stop();
-        if (notChecked > 0)
-        {
-            RefreshCheckRestButton();
-            _quotaTimer.Start();
-        }
+        bool fromPack = _acerPack is not null && ReferenceEquals(_acerPack.Run, run);
+        ScheduleContinue(fromPack ? 0 : run.Results.Count(r => r.Status == DeviceStatus.NotChecked));
 
         GpuBar.Message = Strings.Format("Results_Gpus", string.Join(", ", run.Gpus.Select(g => g.Device.DisplayName)))
             + (run.GpuComponents.Count > 0
@@ -263,7 +257,6 @@ public sealed partial class DriversPage : Page
                 : "");
         GpuBar.IsOpen = run.Gpus.Count > 0;
 
-        bool fromPack = _acerPack is not null && ReferenceEquals(_acerPack.Run, run);
         if (run.AcerPack is { } acer)
         {
             string date = acer.Date.ToString("d", System.Globalization.CultureInfo.CurrentCulture);
@@ -356,16 +349,6 @@ public sealed partial class DriversPage : Page
         if (!AppConfig.TrySave(next, out string? error))
         {
             ShowRunError(Strings.Format("Error_SaveSettings", error ?? ""));
-        }
-    }
-
-    private void RefreshCheckRestButton()
-    {
-        bool ready = CatalogQuota.Default().Remaining > 0;
-        CheckRestButton.IsEnabled = ready;
-        if (ready)
-        {
-            _quotaTimer.Stop();
         }
     }
 
