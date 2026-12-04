@@ -317,7 +317,7 @@ internal static class UpdateCommand
         }
 
         int failed = check.Results.Count(r => r.Error is not null);
-        int notChecked = check.Results.Count(r => r.Status == DeviceStatus.NotChecked);
+        int notChecked = check.Results.Count(r => r.CatalogPending);
         if (failed > 0)
         {
             Console.Error.WriteLine($"Note: the check failed for {failed} device(s); 'dydus check' lists them.");

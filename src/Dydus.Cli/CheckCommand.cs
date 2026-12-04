@@ -231,7 +231,7 @@ internal static class CheckCommand
 
         int upToDate = results.Count(r => StatusOf(r) == "up-to-date");
         int notFound = results.Count(r => StatusOf(r) == "not-found");
-        int notChecked = results.Count(r => StatusOf(r) == "not-checked");
+        int notChecked = results.Count(r => r.CatalogPending);
         int ignored = updates.Count(r => settings.IgnoreRuleFor(r.Check!) is not null);
         string ignoredText = ignored > 0 ? $" ({ignored} ignored)" : "";
         Console.WriteLine($"{results.Count} devices: {updates.Count} {(updates.Count == 1 ? "update" : "updates")}{ignoredText}, {upToDate} up to date, {notFound} no update offered, {errors.Count} failed.");

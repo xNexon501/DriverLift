@@ -45,6 +45,22 @@ public class UpdateCheckerTests
     }
 
     [Fact]
+    public void CatalogPending_IncludesADeviceWithAMakerOffer()
+    {
+        var device = Dev("TEST_DEV_1", "1.0.0.0");
+        var makerOffer = DriverRanker.Check(device, _win11, [Candidate(device.InstanceId, "Maker", new DriverVersion(2, 0, 0, 0))]);
+
+        var pending = new DeviceResult(device, makerOffer, null, NotChecked: true);
+        var failed = new DeviceResult(device, null, "failed", NotChecked: true);
+        var checkedOne = new DeviceResult(device, makerOffer, null, NotChecked: false);
+
+        Assert.Equal(DeviceStatus.UpdateAvailable, pending.Status);
+        Assert.True(pending.CatalogPending);
+        Assert.False(failed.CatalogPending);
+        Assert.False(checkedOne.CatalogPending);
+    }
+
+    [Fact]
     public void Merge_RanksOnlyTheLookedUpDevicesAgain()
     {
         var done = Dev("TEST_DEV_1", "1.0.0.0");

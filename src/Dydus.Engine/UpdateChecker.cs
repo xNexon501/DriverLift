@@ -61,6 +61,13 @@ public sealed record DeviceResult(Device Device, DeviceUpdateCheck? Check, strin
         : NotChecked ? DeviceStatus.NotChecked
         : Check.Status == UpdateStatus.UpToDate ? DeviceStatus.UpToDate
         : DeviceStatus.NotFound;
+
+    /// <summary>
+    /// Still to be looked up in the Microsoft Update Catalog (<see cref="UpdateChecker.ContinueAsync"/> does that).
+    /// WHY not only <see cref="DeviceStatus.NotChecked"/>: a device with a PC maker's offer shows as an update, but
+    /// the catalog may still have a newer driver for it.
+    /// </summary>
+    public bool CatalogPending => NotChecked && Check is not null;
 }
 
 /// <param name="Notes">Source failures and skipped offers that don't belong to a single device.</param>
@@ -163,7 +170,7 @@ public static class UpdateChecker
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(previous);
-        var pending = previous.Results.Where(r => r.NotChecked && r.Check is not null).ToList();
+        var pending = previous.Results.Where(r => r.CatalogPending).ToList();
         if (pending.Count == 0)
         {
             return previous;

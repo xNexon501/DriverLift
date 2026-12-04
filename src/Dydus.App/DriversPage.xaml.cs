@@ -60,7 +60,11 @@ public sealed partial class DriversPage : Page
 
     private async void OnScanClick(object sender, RoutedEventArgs e)
     {
-        await StopContinuingAsync();
+        if (!await TakeOverAsync())
+        {
+            return;
+        }
+
         DiscardAcerPack();
         ErrorBar.IsOpen = false;
         var steps = ShowScanSteps();
@@ -121,7 +125,11 @@ public sealed partial class DriversPage : Page
             return;
         }
 
-        await StopContinuingAsync();
+        if (!await TakeOverAsync())
+        {
+            return;
+        }
+
         ErrorBar.IsOpen = false;
         var steps = ShowAcerSteps();
         steps.View.Run(steps.Download);
@@ -146,7 +154,7 @@ public sealed partial class DriversPage : Page
             // WHY in the shown check's log: its results stay on screen, so "Check details" shows that log.
             results.Log.Log("Acer driver pack check cancelled");
             Show(ResultsPanel);
-            ScheduleContinue(results.Run.Results.Count(r => r.Status == DeviceStatus.NotChecked));
+            ScheduleContinue(CatalogPendingCount(results.Run));
         }
         catch (Exception ex)
         {
@@ -154,7 +162,7 @@ public sealed partial class DriversPage : Page
             ShowRunError(Strings.Format("Error_AcerPack", ex.Message));
             results.Log.Log($"Acer driver pack check failed: {ex.Message}");
             Show(ResultsPanel);
-            ScheduleContinue(results.Run.Results.Count(r => r.Status == DeviceStatus.NotChecked));
+            ScheduleContinue(CatalogPendingCount(results.Run));
         }
         finally
         {
@@ -214,7 +222,7 @@ public sealed partial class DriversPage : Page
         }
 
         bool fromPack = _acerPack is not null && ReferenceEquals(_acerPack.Run, run);
-        ScheduleContinue(fromPack ? 0 : run.Results.Count(r => r.Status == DeviceStatus.NotChecked));
+        ScheduleContinue(fromPack ? 0 : CatalogPendingCount(run));
 
         GpuBar.Message = Strings.Format("Results_Gpus", string.Join(", ", run.Gpus.Select(g => g.Device.DisplayName)))
             + (run.GpuComponents.Count > 0

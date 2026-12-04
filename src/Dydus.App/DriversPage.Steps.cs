@@ -94,7 +94,7 @@ public sealed partial class DriversPage
     private static void LogSummary(CheckSteps view, CheckRun run)
     {
         int Count(DeviceStatus status) => run.Results.Count(r => r.Status == status);
-        int notChecked = Count(DeviceStatus.NotChecked);
+        int notChecked = run.Results.Count(r => r.CatalogPending);
         view.Log($"Done: {run.Results.Count} devices, {Count(DeviceStatus.UpdateAvailable)} with an update, {Count(DeviceStatus.UpToDate)} up to date, "
             + $"{Count(DeviceStatus.NotFound)} with no update offered, {Count(DeviceStatus.Error)} failed"
             + (notChecked > 0 ? $", {notChecked} not checked in the Microsoft Update Catalog yet" : ""));

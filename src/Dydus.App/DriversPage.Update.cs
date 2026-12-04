@@ -44,10 +44,6 @@ public sealed partial class DriversPage
             return;
         }
 
-        // WHY after the confirm: cancelled, the remaining devices are still checked later. Confirmed, the update run
-        // needs the catalog itself (download lookups), so the background check stops; the plan is already fixed.
-        await StopContinuingAsync();
-
         ErrorBar.IsOpen = false;
         FileStream? runLock;
         try
@@ -71,6 +67,14 @@ public sealed partial class DriversPage
         if (HistoryFile.TryOpen(out string? historyError) is not { } history)
         {
             ShowRunError(Strings.Format("Error_History", historyError ?? ""));
+            return;
+        }
+
+        // WHY last, right before the run: cancelled or refused above, the remaining devices are still checked later.
+        // Now the update run needs the catalog itself (download lookups), so the background check stops; the plan is
+        // already fixed.
+        if (!await TakeOverAsync())
+        {
             return;
         }
 

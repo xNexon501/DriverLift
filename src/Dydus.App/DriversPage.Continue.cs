@@ -14,6 +14,10 @@ public sealed partial class DriversPage
     private CancellationTokenSource? _continueCancel;
     private Task? _continuing;
     private int _pendingCount;
+    private bool _stopping;
+
+    /// <summary>When (<see cref="Environment.TickCount64"/>) the countdown reaches zero and the quota is read again.</summary>
+    private long _continueAt;
 
     /// <summary>Shows the not-checked bar and starts the countdown, or hides the bar when nothing is left.</summary>
     private void ScheduleContinue(int notChecked)
@@ -24,6 +28,7 @@ public sealed partial class DriversPage
         ContinueProgress.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
         if (notChecked > 0)
         {
+            _continueAt = 0;
             OnQuotaTick();
             _quotaTimer.Start();
         }
@@ -31,13 +36,22 @@ public sealed partial class DriversPage
 
     private void OnQuotaTick()
     {
-        if (_updating || _results is null || _continuing is not null)
+        // WHY _cancel too: a scan, an Acer pack check or an update run is going on; it takes over the list.
+        if (_updating || _results is null || _continuing is not null || _cancel is not null)
         {
             _quotaTimer.Stop();
             return;
         }
 
-        var wait = CatalogQuota.Default().UntilFull;
+        // WHY counted down in memory: the quota is a file, and reading it every second on the UI thread can stutter.
+        // It is read again when the countdown ends, in case another check (the GPU tab, the CLI) used the catalog.
+        var wait = TimeSpan.FromMilliseconds(_continueAt - Environment.TickCount64);
+        if (wait <= TimeSpan.Zero)
+        {
+            wait = CatalogQuota.Default().UntilFull;
+            _continueAt = Environment.TickCount64 + (long)wait.TotalMilliseconds;
+        }
+
         if (wait > TimeSpan.Zero)
         {
             // Rounded up: "0:00" would show while there is still a moment to wait.
@@ -50,7 +64,14 @@ public sealed partial class DriversPage
         }
 
         _quotaTimer.Stop();
-        _continuing = ContinueAsync();
+
+        // WHY only when still running: ContinueAsync clears _continuing when it ends, and if it ended before returning,
+        // a stored finished task would block every later round.
+        var round = ContinueAsync();
+        if (!round.IsCompleted)
+        {
+            _continuing = round;
+        }
     }
 
     private async Task ContinueAsync()
@@ -82,7 +103,10 @@ public sealed partial class DriversPage
             results.Log.Log($"Microsoft Update Catalog: checking the {_pendingCount} devices not checked yet");
             var log = LogTo(results.Log);
             var run = await Task.Run(() => UpdateChecker.ContinueAsync(results.Run, results.Platform, progress, log, cancel.Token), cancel.Token);
-            if (!ReferenceEquals(_results, results))
+
+            // WHY the cancel too: a round asked to stop can still finish (cancelled after its last request); what took
+            // over the list must not get this round's results or a new countdown.
+            if (cancel.IsCancellationRequested || !ReferenceEquals(_results, results))
             {
                 return;
             }
@@ -90,7 +114,7 @@ public sealed partial class DriversPage
             LogSummary(results.Log, run);
             _results = results with { Run = run };
             BuildList(Rows.Where(r => r.IsSelectable && r.Check is not null).ToDictionary(r => r.Check!.Device.InstanceId, r => r.IsSelected, StringComparer.OrdinalIgnoreCase));
-            left = run.Results.Count(r => r.Status == DeviceStatus.NotChecked);
+            left = CatalogPendingCount(run);
         }
         catch (OperationCanceledException)
         {
@@ -114,6 +138,33 @@ public sealed partial class DriversPage
         {
             ScheduleContinue(n);
         }
+    }
+
+    private static int CatalogPendingCount(CheckRun run) => run.Results.Count(r => r.CatalogPending);
+
+    /// <summary>
+    /// Stops the background check before a scan, an Acer pack check or an update run takes over the list. False when
+    /// another click already waits for that. WHY: the results stay clickable while a running round stops, and two
+    /// clicks must not start two runs.
+    /// </summary>
+    private async Task<bool> TakeOverAsync()
+    {
+        if (_stopping)
+        {
+            return false;
+        }
+
+        _stopping = true;
+        try
+        {
+            await StopContinuingAsync();
+        }
+        finally
+        {
+            _stopping = false;
+        }
+
+        return true;
     }
 
     /// <summary>Stops the countdown and a running continuation, and waits until it has ended.</summary>
