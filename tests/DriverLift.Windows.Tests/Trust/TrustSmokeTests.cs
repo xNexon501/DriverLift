@@ -68,6 +68,52 @@ public sealed class TrustSmokeTests : IDisposable
     }
 
     [Fact]
+    public void ExtractSome_WritesOnlyTheChosenFiles_AndListsAll()
+    {
+        string source = Directory.CreateDirectory(Path.Combine(_dir, "src")).FullName;
+        string inf = Path.Combine(source, "a.inf");
+        string sys = Path.Combine(source, "b.sys");
+        File.WriteAllText(inf, "[Version]\r\n");
+        File.WriteAllBytes(sys, new byte[50_000]);
+        string cab = MakeCab((inf, "wifi\\a.inf"), (sys, "wifi\\b.sys"), (sys, "vga\\big.sys"));
+
+        string target = Directory.CreateDirectory(Path.Combine(_dir, "out")).FullName;
+        var files = CabinetExtractor.ExtractSome(cab, target, f => f.StartsWith("wifi\\", StringComparison.OrdinalIgnoreCase), 1 << 20, TestContext.Current.CancellationToken, out var all);
+
+        Assert.Equal(["wifi\\a.inf", "wifi\\b.sys"], files);
+        Assert.Equal(["vga\\big.sys", "wifi\\a.inf", "wifi\\b.sys"], all);
+        Assert.False(Directory.Exists(Path.Combine(target, "vga")));
+    }
+
+    [Fact]
+    public void ExtractSome_LimitCountsOnlyTheChosenFiles()
+    {
+        string source = Directory.CreateDirectory(Path.Combine(_dir, "src")).FullName;
+        string sys = Path.Combine(source, "b.sys");
+        File.WriteAllBytes(sys, new byte[50_000]);
+        string cab = MakeCab((sys, "a.sys"), (sys, "b.sys"));
+        string target = Directory.CreateDirectory(Path.Combine(_dir, "out")).FullName;
+
+        Assert.Single(CabinetExtractor.ExtractSome(cab, target, f => f == "a.sys", 60_000, TestContext.Current.CancellationToken, out _));
+
+        string again = Directory.CreateDirectory(Path.Combine(_dir, "out2")).FullName;
+        Assert.Throws<PackageVerificationException>(() => CabinetExtractor.ExtractSome(cab, again, _ => true, 60_000, TestContext.Current.CancellationToken, out _));
+    }
+
+    [Fact]
+    public void ExtractSome_Cancelled_Throws()
+    {
+        string source = Directory.CreateDirectory(Path.Combine(_dir, "src")).FullName;
+        string sys = Path.Combine(source, "b.sys");
+        File.WriteAllBytes(sys, new byte[1000]);
+        string cab = MakeCab((sys, "b.sys"));
+        string target = Directory.CreateDirectory(Path.Combine(_dir, "out")).FullName;
+
+        Assert.Throws<OperationCanceledException>(() => CabinetExtractor.ExtractSome(cab, target, _ => true, 1 << 20, new CancellationToken(canceled: true), out _));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(target));
+    }
+
+    [Fact]
     public void Extract_FileAndFolderWithTheSameName_IsRefusedWithoutCrashing()
     {
         string source = Directory.CreateDirectory(Path.Combine(_dir, "src")).FullName;

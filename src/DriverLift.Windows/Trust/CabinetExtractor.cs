@@ -23,15 +23,34 @@ public static unsafe class CabinetExtractor
     /// and returns the extracted files as paths relative to it.
     /// </summary>
     /// <exception cref="PackageVerificationException">A bad name, a limit exceeded, or SetupAPI failed.</exception>
-    public static IReadOnlyList<string> Extract(string cabinetPath, string targetDirectory)
+    public static IReadOnlyList<string> Extract(string cabinetPath, string targetDirectory) =>
+        ExtractSome(cabinetPath, targetDirectory, _ => true, MaxTotalBytes, CancellationToken.None, out _);
+
+    /// <summary>
+    /// Extracts only the files <paramref name="include"/> accepts (given the path relative to the target folder) and
+    /// returns them; <paramref name="allFiles"/> lists every file in the cabinet. Every name is checked, extracted or
+    /// not. WHY: a whole-model driver pack unpacks to more than 5 GB, most of which (graphics, firmware, applications)
+    /// is never installed, so only what is needed is written.
+    /// </summary>
+    /// <param name="maxTotalBytes">Limit on the uncompressed size of the extracted files.</param>
+    /// <exception cref="PackageVerificationException">A bad name, a limit exceeded, or SetupAPI failed.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
+    public static IReadOnlyList<string> ExtractSome(
+        string cabinetPath,
+        string targetDirectory,
+        Func<string, bool> include,
+        long maxTotalBytes,
+        CancellationToken ct,
+        out IReadOnlyList<string> allFiles)
     {
+        ArgumentNullException.ThrowIfNull(include);
         string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(targetDirectory)) + Path.DirectorySeparatorChar;
         if (Directory.EnumerateFileSystemEntries(root).Any())
         {
             throw new PackageVerificationException($"Extraction folder is not empty: {root}");
         }
 
-        var state = new State(root);
+        var state = new State(root, include, maxTotalBytes, ct);
         PSP_FILE_CALLBACK_W callback = state.Callback;
         bool ok;
         try
@@ -44,6 +63,7 @@ public static unsafe class CabinetExtractor
         }
 
         int lastError = Marshal.GetLastPInvokeError();
+        ct.ThrowIfCancellationRequested();
         if (state.Error is { } error)
         {
             throw new PackageVerificationException($"Refusing {Path.GetFileName(cabinetPath)}: {error}");
@@ -55,13 +75,18 @@ public static unsafe class CabinetExtractor
         }
 
         ExtractionPath.CheckOnDisk(root, state.Files, Path.GetFileName(cabinetPath));
+        allFiles = [.. state.All.Order(StringComparer.OrdinalIgnoreCase)];
         return [.. state.Files.Order(StringComparer.OrdinalIgnoreCase)];
     }
 
-    private sealed class State(string root)
+    private sealed class State(string root, Func<string, bool> include, long maxTotalBytes, CancellationToken ct)
     {
         private long _totalBytes;
 
+        /// <summary>Every file in the cabinet.</summary>
+        public HashSet<string> All { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>The files extracted.</summary>
         public HashSet<string> Files { get; } = new(StringComparer.OrdinalIgnoreCase);
 
         public string? Error { get; private set; }
@@ -108,6 +133,11 @@ public static unsafe class CabinetExtractor
 
         private uint FileInCabinet(FILE_IN_CABINET_INFO_W* info)
         {
+            if (ct.IsCancellationRequested)
+            {
+                Error ??= "cancelled";
+            }
+
             if (Error is not null)
             {
                 // WHY skip instead of abort: skipping is documented for this notification; the error is raised
@@ -122,17 +152,21 @@ public static unsafe class CabinetExtractor
             {
                 Error = reason;
             }
-            else if (!Files.Add(relative))
+            else if (!All.Add(relative))
             {
                 Error = $"the cabinet lists '{name}' twice";
             }
-            else if (Files.Count > MaxFiles)
+            else if (All.Count > MaxFiles)
             {
                 Error = $"more than {MaxFiles} files";
             }
-            else if ((_totalBytes += info->FileSize) > MaxTotalBytes)
+            else if (!include(relative))
             {
-                Error = $"more than {MaxTotalBytes} bytes uncompressed";
+                return PInvoke.FILEOP_SKIP;
+            }
+            else if ((_totalBytes += info->FileSize) > maxTotalBytes)
+            {
+                Error = $"more than {maxTotalBytes} bytes uncompressed";
             }
             else if (File.Exists(target) || Directory.Exists(target))
             {
@@ -143,6 +177,8 @@ public static unsafe class CabinetExtractor
             {
                 return PInvoke.FILEOP_SKIP;
             }
+
+            Files.Add(relative);
 
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             var span = info->FullTargetName.AsSpan();
