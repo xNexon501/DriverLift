@@ -77,12 +77,15 @@ static int PrintUsage(TextWriter writer, int exitCode)
     writer.WriteLine("  dydus fix <instance-id> restart|reinstall|enable [--yes]");
     writer.WriteLine("      Restart the device, uninstall it and let Windows find it again with the best driver it");
     writer.WriteLine("      already has, or enable a disabled device (administrator terminal). Nothing is downloaded.");
-    writer.WriteLine("  dydus cleanup [--not-connected]");
+    writer.WriteLine("  dydus cleanup [--not-connected] [--extensions]");
     writer.WriteLine("      List old third-party driver packages in the driver store: older versions no device uses.");
     writer.WriteLine("      --not-connected also lists packages used only by devices that are not connected.");
-    writer.WriteLine("  dydus cleanup --remove [--not-connected] [--yes] [--skip-restore-point]");
+    writer.WriteLine("      --extensions also lists older extension packages (Windows does not say which version a");
+    writer.WriteLine("      device uses, so they are left out by default).");
+    writer.WriteLine("  dydus cleanup --remove [--not-connected] [--extensions] [--yes] [--skip-restore-point]");
     writer.WriteLine("      Remove the listed packages after a restore point (administrator terminal). Devices that");
-    writer.WriteLine("      are not connected are uninstalled first. Windows refuses a package a device still uses.");
+    writer.WriteLine("      are not connected are uninstalled first. Right before each removal it checks again that");
+    writer.WriteLine("      no device uses the package.");
     writer.WriteLine("  dydus --version");
     return exitCode;
 }

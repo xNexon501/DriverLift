@@ -71,7 +71,8 @@ public sealed partial class ToolsPage : Page
 
     private async void OnFixClick(object sender, RoutedEventArgs e)
     {
-        if (_busy || sender is not FrameworkElement { DataContext: ProblemRow row, Tag: string tag }
+        // WHY also while the driver store is read: the fix's busy state would hide that read's progress.
+        if (_busy || _finding || sender is not FrameworkElement { DataContext: ProblemRow row, Tag: string tag }
             || !Enum.TryParse(tag, out DeviceFix fix))
         {
             return;
@@ -225,14 +226,14 @@ public sealed partial class ToolsPage : Page
         _busyText = cleanup ? CleanupBusyText : BusyText;
         _busyText.Text = text;
         BusyPanel.Visibility = busy && !cleanup ? Visibility.Visible : Visibility.Collapsed;
-        CleanupBusyPanel.Visibility = busy && cleanup ? Visibility.Visible : Visibility.Collapsed;
+        CleanupBusyPanel.Visibility = (busy && cleanup) || _finding ? Visibility.Visible : Visibility.Collapsed;
 
         // WHY disable both lists: one fix or removal at a time (both change devices), and the rows are read again
         // when it ends.
         ProblemList.IsEnabled = !busy;
         RefreshButton.IsEnabled = !busy;
         CleanupList.IsEnabled = !busy;
-        FindButton.IsEnabled = !busy;
+        FindButton.IsEnabled = !busy && !_finding;
         NotConnectedBox.IsEnabled = !busy;
         UpdateCleanupTotal();
         if (busy && Activity.CloseWhenDone)

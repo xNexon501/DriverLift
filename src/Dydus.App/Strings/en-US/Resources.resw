@@ -1004,7 +1004,7 @@
     <value>Remove the selected driver packages ({0})?</value>
   </data>
   <data name="Cleanup_ConfirmBody" xml:space="preserve">
-    <value>This frees {0}. A restore point is created first. Device Manager's "Roll back driver" can't go back to a removed version; drivers DYDUŚ replaced stay in its own backup (History tab). Windows refuses to remove a package a device still uses.</value>
+    <value>This frees {0}. A restore point is created first. Device Manager's "Roll back driver" can't go back to a removed version; drivers DYDUŚ replaced stay in its own backup (History tab). Right before each removal DYDUŚ checks again that no device uses the package.</value>
   </data>
   <data name="Cleanup_ConfirmNotConnected" xml:space="preserve">
     <value>Devices that are not connected are uninstalled first. When one is connected again, Windows installs the best driver it then has, or looks for one on Windows Update.</value>
@@ -1032,6 +1032,9 @@
   </data>
   <data name="Cleanup_FailedOne" xml:space="preserve">
     <value>{0}: failed ({1}).</value>
+  </data>
+  <data name="Cleanup_ExtensionNote" xml:space="preserve">
+    <value>This is an extension package; Windows does not say which version a device uses, so it is not selected.</value>
   </data>
   <data name="Cleanup_RestartWindows" xml:space="preserve">
     <value>Restart Windows to finish uninstalling the devices that were not connected.</value>

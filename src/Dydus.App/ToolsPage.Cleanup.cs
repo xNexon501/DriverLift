@@ -15,6 +15,9 @@ public sealed partial class ToolsPage
 
     /// <summary>Third-party packages in the store at the last read; 0 before the first read.</summary>
     private int _packageCount;
+
+    /// <summary>The store was read at least once: an empty list then says so instead of showing nothing.</summary>
+    private bool _cleanupRead;
     private bool _finding;
 
     private List<CleanupRow> VisibleCleanupRows =>
@@ -72,6 +75,7 @@ public sealed partial class ToolsPage
     {
         _cleanupRows = [.. list.Candidates.Select(c => new CleanupRow(c))];
         _packageCount = list.PackageCount;
+        _cleanupRead = true;
         ApplyCleanupFilter();
         if (list.Unread.Count > 0 && !(afterRemoval && CleanupResultBar.IsOpen))
         {
@@ -91,10 +95,9 @@ public sealed partial class ToolsPage
         var visible = VisibleCleanupRows;
         CleanupList.ItemsSource = visible;
         int hidden = _cleanupRows.Count - visible.Count;
-        bool read = _cleanupRows.Count > 0 || _packageCount > 0;
         CleanupEmptyText.Text = Strings.Format("Cleanup_Empty", _packageCount)
             + (hidden > 0 ? " " + Strings.Format("Cleanup_EmptyHidden", hidden) : "");
-        CleanupEmptyText.Visibility = read && visible.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        CleanupEmptyText.Visibility = _cleanupRead && visible.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         CleanupFooter.Visibility = visible.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         UpdateCleanupTotal();
     }
@@ -115,7 +118,7 @@ public sealed partial class ToolsPage
         }
 
         CleanupResultBar.IsOpen = false;
-        using var runLock = TakeLock(ShowCleanupResult);
+        using var runLock = TakeLock((severity, title, message) => ShowCleanupResult(severity, title, message));
         if (runLock is null)
         {
             return;
@@ -223,14 +226,19 @@ public sealed partial class ToolsPage
         ShowCleanupResult(
             all ? InfoBarSeverity.Success : InfoBarSeverity.Warning,
             Strings.Get(all ? "Cleanup_Removed" : "Cleanup_PartlyRemoved"),
-            message.ToString());
+            message.ToString(),
+            showRestart: outcome.RestartWindows);
     }
 
-    private void ShowCleanupResult(InfoBarSeverity severity, string title, string message)
+    private void OnCleanupRestartClick(object sender, RoutedEventArgs e) =>
+        RunDialogs.Restart(message => ShowCleanupResult(InfoBarSeverity.Error, Strings.Get("Error_Title"), message));
+
+    private void ShowCleanupResult(InfoBarSeverity severity, string title, string message, bool showRestart = false)
     {
         CleanupResultBar.Severity = severity;
         CleanupResultBar.Title = title;
         CleanupResultBar.Message = message;
+        CleanupRestartButton.Visibility = showRestart ? Visibility.Visible : Visibility.Collapsed;
         CleanupResultBar.IsOpen = true;
     }
 

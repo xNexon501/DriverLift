@@ -1003,7 +1003,7 @@
     <value>Usunąć zaznaczone pakiety sterowników ({0})?</value>
   </data>
   <data name="Cleanup_ConfirmBody" xml:space="preserve">
-    <value>Zwolni to {0}. Najpierw zostanie utworzony punkt przywracania. Opcja "Przywróć sterownik" w Menedżerze urządzeń nie wróci do usuniętej wersji; sterowniki zastąpione przez DYDUŚ zostają w jego własnej kopii zapasowej (karta Historia). Windows odmówi usunięcia pakietu, którego urządzenie nadal używa.</value>
+    <value>Zwolni to {0}. Najpierw zostanie utworzony punkt przywracania. Opcja "Przywróć sterownik" w Menedżerze urządzeń nie wróci do usuniętej wersji; sterowniki zastąpione przez DYDUŚ zostają w jego własnej kopii zapasowej (karta Historia). Tuż przed usunięciem każdego pakietu DYDUŚ jeszcze raz sprawdza, czy nie używa go żadne urządzenie.</value>
   </data>
   <data name="Cleanup_ConfirmNotConnected" xml:space="preserve">
     <value>Niepodłączone urządzenia zostaną najpierw odinstalowane. Gdy któreś zostanie znów podłączone, Windows zainstaluje najlepszy sterownik, jaki wtedy ma, albo poszuka go w Windows Update.</value>
@@ -1031,6 +1031,9 @@
   </data>
   <data name="Cleanup_FailedOne" xml:space="preserve">
     <value>{0}: błąd ({1}).</value>
+  </data>
+  <data name="Cleanup_ExtensionNote" xml:space="preserve">
+    <value>To pakiet rozszerzenia; Windows nie podaje, której wersji używa urządzenie, więc nie jest zaznaczony.</value>
   </data>
   <data name="Cleanup_RestartWindows" xml:space="preserve">
     <value>Uruchom ponownie Windows, aby dokończyć odinstalowanie niepodłączonych urządzeń.</value>

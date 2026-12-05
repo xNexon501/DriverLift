@@ -5,12 +5,12 @@ using Dydus.Windows;
 
 namespace Dydus.Cli;
 
-/// <summary><c>dydus cleanup [--not-connected]</c> lists old driver packages; with <c>--remove</c> it removes them.</summary>
+/// <summary><c>dydus cleanup [--not-connected] [--extensions]</c> lists old driver packages; with <c>--remove</c> it removes them.</summary>
 internal static class CleanupCommand
 {
     public static async Task<int> RunAsync(string[] options)
     {
-        bool remove = false, notConnected = false, yes = false, skipRestorePoint = false;
+        bool remove = false, notConnected = false, extensions = false, yes = false, skipRestorePoint = false;
         foreach (string option in options)
         {
             switch (option)
@@ -20,6 +20,9 @@ internal static class CleanupCommand
                     break;
                 case "--not-connected":
                     notConnected = true;
+                    break;
+                case "--extensions":
+                    extensions = true;
                     break;
                 case "--yes":
                     yes = true;
@@ -61,15 +64,18 @@ internal static class CleanupCommand
         }
 
         var list = StoreCleaner.Find();
-        var shown = list.Candidates.Where(c => notConnected || c.Reason == CleanupReason.OlderVersion).ToList();
-        int hidden = list.Candidates.Count - shown.Count;
-        Print(list, shown, hidden);
+        var shown = list.Candidates
+            .Where(c => (notConnected || c.Reason == CleanupReason.OlderVersion) && (extensions || !c.IsExtension))
+            .ToList();
+        int hiddenNotConnected = notConnected ? 0 : list.Candidates.Count(c => c.Reason == CleanupReason.NotConnectedOnly);
+        int hiddenExtensions = extensions ? 0 : list.Candidates.Count(c => c.IsExtension && c.Reason == CleanupReason.OlderVersion);
+        Print(list, shown, hiddenNotConnected, hiddenExtensions);
         if (!remove || shown.Count == 0)
         {
             if (!remove && shown.Count > 0)
             {
-                Console.WriteLine("Remove them with 'dydus cleanup --remove' in an administrator terminal"
-                    + (notConnected ? " (add --not-connected for those too)." : "."));
+                string again = string.Concat(notConnected ? " --not-connected" : "", extensions ? " --extensions" : "");
+                Console.WriteLine($"Remove them with 'dydus cleanup --remove{again}' in an administrator terminal.");
             }
 
             return 0;
@@ -134,7 +140,7 @@ internal static class CleanupCommand
         return outcome.Removals.All(r => r.Result == PackageRemovalResult.Removed) ? 0 : 3;
     }
 
-    private static void Print(CleanupList list, List<CleanupCandidate> shown, int hidden)
+    private static void Print(CleanupList list, List<CleanupCandidate> shown, int hiddenNotConnected, int hiddenExtensions)
     {
         foreach (var unread in list.Unread)
         {
@@ -156,7 +162,7 @@ internal static class CleanupCommand
             {
                 CleanupReason.OlderVersion => $"older version, {candidate.Newer!.Inf.DriverVersion} is in the driver store ({candidate.Newer.PublishedName})",
                 _ => $"only for a device that is not connected: {string.Join(", ", candidate.NotConnectedDevices.Select(d => d.DisplayName).Distinct())}",
-            });
+            } + (candidate.IsExtension ? "; extension package, Windows does not say which version a device uses" : ""));
         }
 
         if (shown.Count > 0)
@@ -164,9 +170,14 @@ internal static class CleanupCommand
             Console.WriteLine($"{shown.Count} packages, {Size(StoreCleanup.TotalSize(shown))}.");
         }
 
-        if (hidden > 0)
+        if (hiddenNotConnected > 0)
         {
-            Console.WriteLine($"{hidden} more only for devices that are not connected: add --not-connected to list them.");
+            Console.WriteLine($"{hiddenNotConnected} more only for devices that are not connected: add --not-connected to list them.");
+        }
+
+        if (hiddenExtensions > 0)
+        {
+            Console.WriteLine($"{hiddenExtensions} older extension packages: add --extensions to list them (Windows does not say which version a device uses).");
         }
     }
 

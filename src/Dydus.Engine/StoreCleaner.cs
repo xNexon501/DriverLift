@@ -63,7 +63,14 @@ public static class StoreCleaner
             return new CleanupOutcome([], UpdateStop.Completed);
         }
 
-        var fresh = await Task.Run(Find, ct).ConfigureAwait(false);
+        // WHY not ct here: Task.Run throws when the token is already cancelled; a cancel before anything changed is
+        // the Cancelled result, not an exception.
+        var fresh = await Task.Run(Find, CancellationToken.None).ConfigureAwait(false);
+        if (ct.IsCancellationRequested)
+        {
+            return new CleanupOutcome([], UpdateStop.Cancelled);
+        }
+
         var removals = new List<PackageRemoval>();
         var still = new List<(CleanupCandidate Chosen, CleanupCandidate Now)>();
         foreach (var candidate in chosen)
@@ -126,8 +133,19 @@ public static class StoreCleaner
     {
         string name = candidate.Package.PublishedName;
         bool restart = false;
+
+        // The devices that are not connected and are uninstalled with the package: they don't count as users.
+        var listed = candidate.NotConnectedDevices.Select(d => d.InstanceId).ToHashSet(StringComparer.OrdinalIgnoreCase);
         try
         {
+            // WHY before uninstalling anything: uninstalling a device can't be undone, so a package that is kept
+            // after all must not cost the user its devices that are not connected (e.g. the same model was plugged
+            // into another port while the restore point was being made, or one of the listed devices is back).
+            if (DeviceUsing(name, listed) is { } user)
+            {
+                return (new PackageRemoval(candidate, PackageRemovalResult.InUse, user.DisplayName), restart);
+            }
+
             foreach (var device in candidate.NotConnectedDevices)
             {
                 var uninstalled = DeviceActions.UninstallNotPresent(device.InstanceId);
@@ -142,10 +160,11 @@ public static class StoreCleaner
             // WHY check again right before the call: SetupUninstallOEMInfW without SUOI_FORCEDELETE is documented to
             // keep an INF that a device was installed with, but on Windows 11 it removed a package while its present
             // device used it, and uninstalled that device too. So nothing may rely on Windows refusing: a device that
-            // appeared or changed since the list was read keeps its package.
-            if (DeviceUsing(name) is { } user)
+            // appeared or changed since the list was read keeps its package. The devices just uninstalled are left
+            // out: when Windows needs a restart to finish, they can still be listed until then.
+            if (DeviceUsing(name, listed) is { } lateUser)
             {
-                return (new PackageRemoval(candidate, PackageRemovalResult.InUse, user.DisplayName), restart);
+                return (new PackageRemoval(candidate, PackageRemovalResult.InUse, lateUser.DisplayName), restart);
             }
 
             if (DriverStore.Remove(name, out string? error))
@@ -153,7 +172,7 @@ public static class StoreCleaner
                 return (new PackageRemoval(candidate, PackageRemovalResult.Removed, null), restart);
             }
 
-            return DeviceUsing(name) is { } stillUser
+            return DeviceUsing(name, listed) is { } stillUser
                 ? (new PackageRemoval(candidate, PackageRemovalResult.InUse, stillUser.DisplayName), restart)
                 : (new PackageRemoval(candidate, PackageRemovalResult.Failed, error ?? "Windows kept the package."), restart);
         }
@@ -163,12 +182,16 @@ public static class StoreCleaner
         }
     }
 
-    /// <summary>A device, connected or not, whose driver was installed from this published INF, or null.</summary>
-    private static Device? DeviceUsing(string publishedName)
+    /// <summary>
+    /// A device whose driver was installed from this published INF, or null: any connected one, and any that is not
+    /// connected except <paramref name="uninstalledWithIt"/> (a listed device that is connected again counts).
+    /// </summary>
+    private static Device? DeviceUsing(string publishedName, HashSet<string> uninstalledWithIt)
     {
         var (present, notPresent) = DeviceScanner.ScanWithNotPresent();
-        return present.Concat(notPresent).FirstOrDefault(d =>
-            string.Equals(Path.GetFileName(d.Driver?.InfPath), publishedName, StringComparison.OrdinalIgnoreCase));
+        return present
+            .Concat(notPresent.Where(d => !uninstalledWithIt.Contains(d.InstanceId)))
+            .FirstOrDefault(d => string.Equals(Path.GetFileName(d.Driver?.InfPath), publishedName, StringComparison.OrdinalIgnoreCase));
     }
 }
 

@@ -52,6 +52,18 @@ public sealed record CleanupCandidate(
             && Package.Inf.DriverVersion == other.Package.Inf.DriverVersion
             && Package.Inf.DriverDate == other.Package.Inf.DriverDate;
     }
+
+    /// <summary>An extension INF (it adds to a device's driver and is never a device's own driver).</summary>
+    public bool IsExtension => Package.Inf.ExtensionId is not null;
+
+    /// <summary>
+    /// Whether the package is chosen for removal unless the user picks otherwise. Not for a package used by devices
+    /// that are not connected (the user asks for those on purpose), and not for an extension INF: no documented
+    /// device property says which extension INFs Windows applied, so a newer extension that is only staged in the
+    /// store (not applied yet) makes the applied older one look unused, and the check right before removal only sees
+    /// a device's own INF.
+    /// </summary>
+    public bool ChosenByDefault => Reason == CleanupReason.OlderVersion && !IsExtension;
 }
 
 /// <summary>
@@ -119,7 +131,7 @@ public static class StoreCleanup
 
             var newest = package.Inf.ExtensionId is not null
                 ? NewestExtensionCovering(package, removable, allDevices, platform)
-                : NewestVersionOf(package, removable);
+                : NewestVersionOf(package, removable, platform);
             if (newest is not null)
             {
                 result.Add(new CleanupCandidate(package, CleanupReason.OlderVersion, newest, []));
@@ -172,22 +184,26 @@ public static class StoreCleanup
 
     /// <summary>
     /// The newest other package with the same original INF name, provider and class that is newer than
-    /// <paramref name="package"/> (version first, then date), or null. WHY all three: two vendors can ship an INF
-    /// with the same file name, and only the same vendor's newer package replaces the old one.
+    /// <paramref name="package"/> (version first, then date) and supports all of its hardware, or null. WHY the
+    /// name, provider and class: two vendors can ship an INF with the same file name, and only the same vendor's newer
+    /// package replaces the old one. WHY all of its hardware: a newer version can drop old devices (e.g. a graphics
+    /// driver that no longer covers an old chip); the old package is then the only driver for them.
     /// </summary>
-    private static StorePackage? NewestVersionOf(StorePackage package, IReadOnlyList<StorePackage> packages)
+    private static StorePackage? NewestVersionOf(StorePackage package, IReadOnlyList<StorePackage> packages, TargetPlatform platform)
     {
         if (string.IsNullOrWhiteSpace(package.Inf.Provider))
         {
             return null;
         }
 
+        var olderIds = ModelIds(package.Inf, platform);
         return packages
             .Where(p => p.Inf.ExtensionId is null
                 && string.Equals(p.OriginalName, package.OriginalName, StringComparison.OrdinalIgnoreCase)
                 && string.Equals(p.Inf.Provider?.Trim(), package.Inf.Provider.Trim(), StringComparison.OrdinalIgnoreCase)
                 && SameClass(p.Inf, package.Inf)
-                && CompareVersionThenDate(p.Inf, package.Inf) > 0)
+                && CompareVersionThenDate(p.Inf, package.Inf) > 0
+                && ModelIds(p.Inf, platform).IsSupersetOf(olderIds))
             .OrderByDescending(p => p.Inf.DriverVersion)
             .ThenByDescending(p => p.Inf.DriverDate)
             .FirstOrDefault();

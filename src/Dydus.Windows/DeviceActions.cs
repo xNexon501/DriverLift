@@ -27,6 +27,9 @@ public static unsafe class DeviceActions
     /// </summary>
     private static readonly TimeSpan _installWait = TimeSpan.FromSeconds(60);
 
+    /// <summary>The device could not be opened because Windows no longer knows it (ERROR_NO_SUCH_DEVINST).</summary>
+    private static readonly DeviceActionResult _notThere = DeviceActionResult.Fail("the device is not there any more");
+
     /// <summary>
     /// Stops and starts the device (<c>DIF_PROPERTYCHANGE</c> with <c>DICS_PROPCHANGE</c>). WHY not DICS_STOP +
     /// DICS_START or CM_Disable/CM_Enable: the SP_PROPCHANGE_PARAMS docs say components should use DICS_PROPCHANGE
@@ -111,7 +114,9 @@ public static unsafe class DeviceActions
         using var opened = Open(instanceId, out var hdi, out var device, out var failure);
         if (opened is null)
         {
-            return failure!;
+            // WHY done: the device is already gone, which is what was asked; e.g. uninstalling a parent device that
+            // is not connected can take its child devices with it.
+            return ReferenceEquals(failure, _notThere) ? DeviceActionResult.Done(false) : failure!;
         }
 
         if (IsPresent(instanceId))
@@ -203,7 +208,7 @@ public static unsafe class DeviceActions
         {
             var error = (WIN32_ERROR)Marshal.GetLastPInvokeError();
             failure = error == WIN32_ERROR.ERROR_NO_SUCH_DEVINST
-                ? DeviceActionResult.Fail("the device is not there any more")
+                ? _notThere
                 : DeviceActionResult.Fail($"SetupDiOpenDeviceInfo failed: {Describe(error)}");
             set.Dispose();
             return null;

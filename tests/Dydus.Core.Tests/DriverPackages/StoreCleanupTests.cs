@@ -152,6 +152,54 @@ public class StoreCleanupTests
         Assert.Single(candidates);
     }
 
+    [Fact]
+    public void NewerPackage_MustSupportAllHardwareOfTheOlder()
+    {
+        // The newer version dropped the second device: the older package is the only driver for it.
+        Assert.Empty(Find([
+            Package("oem1.inf", "1.0.0.0", ids: $@"{DeviceId}, PCI\VEN_1234&DEV_0002"),
+            Package("oem2.inf", "2.0.0.0"),
+        ]));
+    }
+
+    [Fact]
+    public void NewerPackage_SupportingMoreHardware_MakesOlderCandidate()
+    {
+        var candidate = Assert.Single(Find([
+            Package("oem1.inf", "1.0.0.0"),
+            Package("oem2.inf", "2.0.0.0", ids: $@"{DeviceId}, PCI\VEN_1234&DEV_0002"),
+        ]));
+
+        Assert.Equal("oem1.inf", candidate.Package.PublishedName);
+    }
+
+    [Fact]
+    public void Newer_IsTheNewestThatSupportsAllHardware()
+    {
+        var candidates = Find([
+            Package("oem1.inf", "1.0.0.0", ids: $@"{DeviceId}, PCI\VEN_1234&DEV_0002"),
+            Package("oem2.inf", "2.0.0.0", ids: $@"{DeviceId}, PCI\VEN_1234&DEV_0002"),
+            Package("oem3.inf", "3.0.0.0"),
+        ]);
+
+        var candidate = Assert.Single(candidates);
+        Assert.Equal("oem1.inf", candidate.Package.PublishedName);
+        Assert.Equal("oem2.inf", candidate.Newer!.PublishedName);
+    }
+
+    [Fact]
+    public void ChosenByDefault_OnlyOlderDriverPackages()
+    {
+        var driver = new CleanupCandidate(Package("oem1.inf", "1.0.0.0"), CleanupReason.OlderVersion, null, []);
+        var extension = driver with { Package = Extension("oem2.inf", "1.0.0.0", "01/01/2026") };
+
+        Assert.True(driver.ChosenByDefault);
+        Assert.False(driver.IsExtension);
+        Assert.False((driver with { Reason = CleanupReason.NotConnectedOnly }).ChosenByDefault);
+        Assert.False(extension.ChosenByDefault);
+        Assert.True(extension.IsExtension);
+    }
+
     [Theory]
     [InlineData("Printer", "{4d36e979-e325-11ce-bfc1-08002be10318}")]
     [InlineData("NetService", "{4d36e974-e325-11ce-bfc1-08002be10318}")]
@@ -211,7 +259,7 @@ public class StoreCleanupTests
     [Fact]
     public void OlderVersion_UsedByNotConnectedDevice_IsNotConnectedCandidate()
     {
-        // SetupUninstallOEMInf refuses a package a non-present device was installed with, so the device goes first.
+        // The device that is not connected still uses it, so it is uninstalled before the package goes.
         var candidates = Find([Package("oem1.inf", "1.0.0.0"), Package("oem2.inf", "2.0.0.0")], notPresent: [DeviceUsing("oem1.inf")]);
 
         Assert.Equal(CleanupReason.NotConnectedOnly, Assert.Single(candidates).Reason);

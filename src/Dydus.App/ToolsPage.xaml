@@ -99,7 +99,11 @@
                 <ProgressRing IsActive="True" Width="20" Height="20" />
                 <TextBlock x:Name="CleanupBusyText" VerticalAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
-            <InfoBar x:Name="CleanupResultBar" IsOpen="False" IsClosable="True" />
+            <InfoBar x:Name="CleanupResultBar" IsOpen="False" IsClosable="True">
+                <InfoBar.ActionButton>
+                    <Button x:Name="CleanupRestartButton" x:Uid="Update_RestartNow" Click="OnCleanupRestartClick" Visibility="Collapsed" />
+                </InfoBar.ActionButton>
+            </InfoBar>
 
             <TextBlock x:Name="CleanupEmptyText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
             <ItemsControl x:Name="CleanupList" ItemTemplate="{StaticResource CleanupRowTemplate}" />

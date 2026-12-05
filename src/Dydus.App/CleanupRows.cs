@@ -13,12 +13,15 @@ public sealed class CleanupRow
         var package = candidate.Package;
         var inf = package.Inf;
 
-        // WHY packages for devices that are not connected start unchecked: the user asks for those on purpose.
-        Selected = candidate.Reason == CleanupReason.OlderVersion;
+        Selected = candidate.ChosenByDefault;
         Name = package.OriginalName;
         Reason = candidate.Reason == CleanupReason.OlderVersion
             ? Strings.Format("Cleanup_ReasonOlder", candidate.Newer!.Inf.DriverVersion?.ToString() ?? "")
             : Strings.Format("Cleanup_ReasonNotConnected", string.Join(", ", candidate.NotConnectedDevices.Select(d => d.DisplayName).Distinct()));
+        if (candidate.IsExtension)
+        {
+            Reason += " " + Strings.Get("Cleanup_ExtensionNote");
+        }
         Details = string.Join("  |  ", new[]
         {
             inf.Provider,
