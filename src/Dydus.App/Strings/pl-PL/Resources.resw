@@ -1024,7 +1024,7 @@
     <value>Usunięte pakiety: {0}, zwolniono {1}.</value>
   </data>
   <data name="Cleanup_InUse" xml:space="preserve">
-    <value>{0}: Windows go zostawił, używa go urządzenie ({1}).</value>
+    <value>{0}: zostawiony, wciąż używa go urządzenie ({1}).</value>
   </data>
   <data name="Cleanup_Changed" xml:space="preserve">
     <value>{0}: nie usunięto, zmienił się od odczytania listy.</value>

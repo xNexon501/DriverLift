@@ -112,7 +112,7 @@ internal static class CleanupCommand
             Console.WriteLine($"{package.PublishedName} ({package.OriginalName}): " + removal.Result switch
             {
                 PackageRemovalResult.Removed => "removed",
-                PackageRemovalResult.InUse => $"Windows kept it, it is in use ({removal.Message})",
+                PackageRemovalResult.InUse => $"kept, a device still uses it ({removal.Message})",
                 PackageRemovalResult.Changed => $"not removed: {removal.Message}",
                 _ => $"FAILED: {removal.Message}",
             });

@@ -1,4 +1,5 @@
 using Dydus.Core.DriverPackages;
+using Dydus.Core.Hardware;
 using Dydus.Core.Inf;
 using Dydus.Windows;
 
@@ -11,7 +12,7 @@ public enum PackageRemovalResult
 {
     Removed,
 
-    /// <summary>Windows kept the package because a device uses it.</summary>
+    /// <summary>Kept because a device still uses it (seen right before the removal, or after Windows kept it).</summary>
     InUse,
 
     /// <summary>The package is no longer a candidate (the store or the devices changed since the list was read). Nothing was changed.</summary>
@@ -138,22 +139,36 @@ public static class StoreCleaner
                 restart |= uninstalled.RebootRequired;
             }
 
+            // WHY check again right before the call: SetupUninstallOEMInfW without SUOI_FORCEDELETE is documented to
+            // keep an INF that a device was installed with, but on Windows 11 it removed a package while its present
+            // device used it, and uninstalled that device too. So nothing may rely on Windows refusing: a device that
+            // appeared or changed since the list was read keeps its package.
+            if (DeviceUsing(name) is { } user)
+            {
+                return (new PackageRemoval(candidate, PackageRemovalResult.InUse, user.DisplayName), restart);
+            }
+
             if (DriverStore.Remove(name, out string? error))
             {
                 return (new PackageRemoval(candidate, PackageRemovalResult.Removed, null), restart);
             }
 
-            var (present, notPresent) = DeviceScanner.ScanWithNotPresent();
-            var user = present.Concat(notPresent).FirstOrDefault(d =>
-                string.Equals(Path.GetFileName(d.Driver?.InfPath), name, StringComparison.OrdinalIgnoreCase));
-            return user is not null
-                ? (new PackageRemoval(candidate, PackageRemovalResult.InUse, $"used by {user.DisplayName}"), restart)
+            return DeviceUsing(name) is { } stillUser
+                ? (new PackageRemoval(candidate, PackageRemovalResult.InUse, stillUser.DisplayName), restart)
                 : (new PackageRemoval(candidate, PackageRemovalResult.Failed, error ?? "Windows kept the package."), restart);
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException)
         {
             return (new PackageRemoval(candidate, PackageRemovalResult.Failed, ex.Message), restart);
         }
+    }
+
+    /// <summary>A device, connected or not, whose driver was installed from this published INF, or null.</summary>
+    private static Device? DeviceUsing(string publishedName)
+    {
+        var (present, notPresent) = DeviceScanner.ScanWithNotPresent();
+        return present.Concat(notPresent).FirstOrDefault(d =>
+            string.Equals(Path.GetFileName(d.Driver?.InfPath), publishedName, StringComparison.OrdinalIgnoreCase));
     }
 }
 

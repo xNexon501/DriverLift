@@ -59,9 +59,10 @@ public static partial class DriverStore
     /// <summary>
     /// Removes one third-party package with <c>SetupUninstallOEMInfW</c>, flags 0. True when its published INF is gone
     /// afterwards. WHY no <c>SUOI_FORCEDELETE</c>: without it, Microsoft Learn says the INF is not removed when a
-    /// device, present or not, was installed with it, a second safety net behind the candidate rules. WHY not
-    /// <c>DiUninstallDriverW</c>: it also moves the devices that use the package to another driver, and a package
-    /// that is still in use must stay. Needs an elevated process.
+    /// device, present or not, was installed with it. Do not rely on that: on Windows 11 the call removed a package
+    /// whose present device used it and uninstalled the device with it. The caller must check right before this call
+    /// that no device uses the INF. WHY not <c>DiUninstallDriverW</c>: it also moves the devices that use the package
+    /// to another driver, and a package that is still in use must stay. Needs an elevated process.
     /// </summary>
     /// <param name="error">Why the call failed, or null when it succeeded.</param>
     public static unsafe bool Remove(string publishedName, out string? error)

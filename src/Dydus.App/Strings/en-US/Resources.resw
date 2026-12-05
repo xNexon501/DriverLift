@@ -1025,7 +1025,7 @@
     <value>Removed packages: {0}, {1} freed.</value>
   </data>
   <data name="Cleanup_InUse" xml:space="preserve">
-    <value>{0}: Windows kept it, a device uses it ({1}).</value>
+    <value>{0}: kept, a device still uses it ({1}).</value>
   </data>
   <data name="Cleanup_Changed" xml:space="preserve">
     <value>{0}: not removed, it changed since the list was read.</value>
